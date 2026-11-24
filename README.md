@@ -1,3 +1,3 @@
 # telemetry-overlay
 
-`telemetry-overlay` is a small application for displaying ArduPilot telemetry data as an on-screen overlay.
+`telemetry-overlay` is a small application for displaying  telemetry data as an on-screen overlay.
