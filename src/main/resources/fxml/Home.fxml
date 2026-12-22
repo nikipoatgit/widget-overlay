@@ -6,15 +6,18 @@
 <VBox xmlns="http://javafx.com/javafx/21"
       xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.nikipo.ardupilotoverlay.ui.controllers.HomeController"
+      fx:id="root"
       alignment="CENTER"
-      spacing="20">
+      spacing="12">
 
     <Button
             text="New Project"
+            styleClass="large-button"
             onAction="#onNewProject"/>
 
     <Button
             text="Open Project"
+            styleClass="large-button"
             onAction="#onOpenProject"/>
 
 </VBox>

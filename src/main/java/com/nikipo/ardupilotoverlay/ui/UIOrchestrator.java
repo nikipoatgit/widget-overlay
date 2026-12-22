@@ -1,150 +1,102 @@
 package com.nikipo.ardupilotoverlay.ui;
 
-import com.nikipo.ardupilotoverlay.logging.AppLogger;
 import com.nikipo.ardupilotoverlay.project.Project;
 import com.nikipo.ardupilotoverlay.project.ProjectManager;
+import com.nikipo.ardupilotoverlay.project.WizardStep;
 import com.nikipo.ardupilotoverlay.ui.controllers.MainLayoutController;
+import javafx.concurrent.Task;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
-import javafx.scene.control.Alert;
-import javafx.application.Platform;
 import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Objects;
 
+/** Moves between wizard pages. Must be used on the JavaFX thread. */
 public class UIOrchestrator {
 
-    private final MainLayoutController layout;
-    private static final Logger logger = AppLogger.getLogger(UIOrchestrator.class);
-    private final Map<String, Page> cache = new HashMap<>();
+    private static final Logger logger = LoggerFactory.getLogger(UIOrchestrator.class);
 
-    private static class Page {
-        final Parent root;
-
-        Page(Parent root) {
-            this.root = root;
-        }
+    /** Slow work that may fail with a message for the user. */
+    public interface Work {
+        void run() throws Exception;
     }
+
+    private final MainLayoutController layout;
+    private Navigable currentPage;
 
     public UIOrchestrator(MainLayoutController layout) {
         this.layout = layout;
     }
 
-    public void showHome() {
-        loadSafely("/fxml/Home.fxml");
-    }
-
-    public void showMediaSelector() {
-        loadSafely("/fxml/MediaSelector.fxml");
-    }
-
-    public void showProjectConfig() {
-        if (canNavigateTo(WizardStep.PROJECT)) {
-            loadSafely("/fxml/ProjectConfig.fxml");
+    /**
+     * Opens a page. Pages are created fresh each time and keep their state in
+     * the project, so they are never out of date.
+     */
+    public void show(WizardStep step) {
+        if (!canNavigateTo(step)) {
+            return;
         }
-    }
-
-    public void showTelemetrySelector() {
-        if (canNavigateTo(WizardStep.TELEMETRY)) {
-            loadSafely("/fxml/TelemetrySelector.fxml");
+        // Closed first, because both pages may play the same video.
+        if (currentPage != null) {
+            currentPage.close();
+            currentPage = null;
         }
-    }
-
-    public void showOverlay() {
-        Runnable show = () -> {
-            Project project = ProjectManager.getInstance().getCurrentProject();
-            if (project == null || project.getTelemetry() == null
-                    || project.getVideoFile() == null
-                    || ProjectManager.getInstance().getVideoEngine() == null
-                    || !ProjectManager.getInstance().getVideoEngine().isOpen()) {
-                Alert alert = new Alert(Alert.AlertType.ERROR);
-                alert.setTitle("Cannot show overlay");
-                alert.setHeaderText("Project, telemetry, and video are required");
-                alert.setContentText("Load a video and parse telemetry before opening the overlay.");
-                alert.show();
-                return;
-            }
-            if (canNavigateTo(WizardStep.OVERLAY)) {
-                loadSafely("/fxml/Overlay.fxml");
-            }
-        };
-        if (Platform.isFxApplicationThread()) {
-            show.run();
-        } else {
-            Platform.runLater(show);
-        }
-    }
-
-    public void showExport() {
-        if (canNavigateTo(WizardStep.EXPORT)) {
-            loadSafely("/fxml/Export.fxml");
+        try {
+            FXMLLoader loader = new FXMLLoader(Objects.requireNonNull(
+                    getClass().getResource(fxmlFor(step))));
+            Parent root = loader.load();
+            currentPage = loader.getController();
+            currentPage.setOrchestrator(this);
+            layout.showPage(root, step);
+        } catch (IOException e) {
+            logger.error("Failed to load page {}", step, e);
+            Dialogs.showError("Cannot open page", "The " + step + " page failed to load.");
         }
     }
 
     public boolean canNavigateTo(WizardStep step) {
-        if (step == WizardStep.HOME) {
-            return true;
-        }
-
         Project project = ProjectManager.getInstance().getCurrentProject();
-        if (step == WizardStep.VIDEO) {
-            return project != null;
-        }
-
-        return project != null
-                && project.getCurrentStep().ordinal() >= step.ordinal() - 1;
+        return switch (step) {
+            case HOME, VIDEO -> true;
+            case PROJECT, TELEMETRY -> project != null;
+            case OVERLAY, EXPORT -> project != null && project.getTelemetry() != null;
+        };
     }
 
-    public void clearPage(String fxml) {
-        cache.remove(fxml);
-    }
-
-    public void clearAllPages() {
-        cache.clear();
-    }
-
-    private void loadSafely(String fxml) {
-        try {
-            load(fxml);
-        } catch (IOException e) {
-            logger.error("Failed to load UI page {}", fxml, e);
-        }
-    }
-
-    private void load(String fxml) throws IOException {
-        Page page = cache.get(fxml);
-        if (page == null) {
-            FXMLLoader loader = new FXMLLoader(
-                    Objects.requireNonNull(getClass().getResource(fxml))
-            );
-
-            Parent root = loader.load();
-            Object controller = loader.getController();
-
-            if (controller instanceof Navigable navigable) {
-                navigable.setOrchestrator(this);
+    /** Runs slow work while the window shows that it is loading. */
+    public void runInBackground(String errorTitle, Work work, Runnable onSuccess) {
+        Task<Void> task = new Task<>() {
+            @Override
+            protected Void call() throws Exception {
+                work.run();
+                return null;
             }
-
-            page = new Page(root);
-            cache.put(fxml, page);
-        }
-
-        layout.setContent(page.root);
-        layout.refreshNavigation(stepFor(fxml));
+        };
+        task.setOnSucceeded(event -> {
+            layout.setLoading(false);
+            onSuccess.run();
+        });
+        task.setOnFailed(event -> {
+            layout.setLoading(false);
+            logger.error(errorTitle, task.getException());
+            Dialogs.showError(errorTitle, task.getException().getMessage());
+        });
+        layout.setLoading(true);
+        Thread thread = new Thread(task, "loader");
+        thread.setDaemon(true);
+        thread.start();
     }
 
-    private static WizardStep stepFor(String fxml) {
-        return switch (fxml) {
-            case "/fxml/Home.fxml" -> WizardStep.HOME;
-            case "/fxml/MediaSelector.fxml" -> WizardStep.VIDEO;
-            case "/fxml/ProjectConfig.fxml" -> WizardStep.PROJECT;
-            case "/fxml/TelemetrySelector.fxml" -> WizardStep.TELEMETRY;
-            case "/fxml/Overlay.fxml" -> WizardStep.OVERLAY;
-            case "/fxml/Export.fxml" -> WizardStep.EXPORT;
-            default -> WizardStep.HOME;
+    private static String fxmlFor(WizardStep step) {
+        return switch (step) {
+            case HOME -> "/fxml/Home.fxml";
+            case VIDEO -> "/fxml/MediaSelector.fxml";
+            case PROJECT -> "/fxml/ProjectConfig.fxml";
+            case TELEMETRY -> "/fxml/TelemetrySelector.fxml";
+            case OVERLAY -> "/fxml/Overlay.fxml";
+            case EXPORT -> "/fxml/Export.fxml";
         };
     }
 }

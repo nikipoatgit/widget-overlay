@@ -1,5 +1,6 @@
 package com.nikipo.ardupilotoverlay.ui.controllers;
 
+import com.nikipo.ardupilotoverlay.project.WizardStep;
 import com.nikipo.ardupilotoverlay.ui.Navigable;
 import com.nikipo.ardupilotoverlay.ui.UIOrchestrator;
 import javafx.event.ActionEvent;
@@ -16,6 +17,6 @@ public class ExportController implements Navigable {
 
     @FXML
     private void onBackToOverlay(ActionEvent event) {
-        orchestrator.showOverlay();
+        orchestrator.show(WizardStep.OVERLAY);
     }
 }

@@ -1,15 +1,17 @@
 package com.nikipo.ardupilotoverlay.telemetry.parser;
 
 import com.nikipo.ardupilotoverlay.telemetry.Telemetry;
-import com.nikipo.ardupilotoverlay.telemetry.dataType.Home;
-import com.nikipo.ardupilotoverlay.telemetry.dataType.TelemetryCapability;
+import com.nikipo.ardupilotoverlay.telemetry.Home;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
+
+import static com.nikipo.ardupilotoverlay.telemetry.TelemetryCapability.*;
 
 /**
  * Parses ArduPilot dataflash (.bin) logs into a {@link Telemetry} object.
@@ -32,10 +34,6 @@ import java.util.Map;
  *   - which message carries RSSI (RAD vs RSSI vs none at all)
  *   - the EV (event) ids used to detect armed/disarmed
  *   - what ORGN.Type means (we just take the first ORGN record as home)
- *
- * Two TelemetryCapability values currently have no corresponding Telemetry
- * field (BATTERY_MAH_USED, RC_CHANNELS) and are intentionally left unused
- * here rather than guessing where they should live on Telemetry.
  */
 public class BinParser implements TelemetryParser {
 
@@ -50,55 +48,9 @@ public class BinParser implements TelemetryParser {
     private static final int EVENT_ARMED = 10;
     private static final int EVENT_DISARMED = 11;
 
-    private static final Map<Integer, String> MODE_MAP_PLANE = Map.ofEntries(
-            Map.entry(0, "MANUAL"), Map.entry(1, "CIRCLE"), Map.entry(2, "STABILIZE"),
-            Map.entry(3, "TRAINING"), Map.entry(4, "ACRO"), Map.entry(5, "FBWA"),
-            Map.entry(6, "FBWB"), Map.entry(7, "CRUISE"), Map.entry(8, "AUTOTUNE"),
-            Map.entry(10, "AUTO"), Map.entry(11, "RTL"), Map.entry(12, "LOITER"),
-            Map.entry(13, "TAKEOFF"), Map.entry(14, "AVOID_ADSB"), Map.entry(15, "GUIDED"),
-            Map.entry(16, "INITIALISING"), Map.entry(17, "QSTABILIZE"), Map.entry(18, "QHOVER"),
-            Map.entry(19, "QLOITER"), Map.entry(20, "QLAND"), Map.entry(21, "QRTL"),
-            Map.entry(22, "QAUTOTUNE"), Map.entry(23, "QACRO"), Map.entry(24, "THERMAL")
-    );
-
-    private static final Map<Integer, String> MODE_MAP_COPTER = Map.ofEntries(
-            Map.entry(0, "STABILIZE"), Map.entry(1, "ACRO"), Map.entry(2, "ALT_HOLD"),
-            Map.entry(3, "AUTO"), Map.entry(4, "GUIDED"), Map.entry(5, "LOITER"),
-            Map.entry(6, "RTL"), Map.entry(7, "CIRCLE"), Map.entry(9, "LAND"),
-            Map.entry(11, "DRIFT"), Map.entry(13, "SPORT"), Map.entry(14, "FLIP"),
-            Map.entry(15, "AUTOTUNE"), Map.entry(16, "POSHOLD"), Map.entry(17, "BRAKE"),
-            Map.entry(18, "THROW"), Map.entry(19, "AVOID_ADSB"), Map.entry(20, "GUIDED_NOGPS"),
-            Map.entry(21, "SMART_RTL"), Map.entry(22, "FLOWHOLD"), Map.entry(23, "FOLLOW"),
-            Map.entry(24, "ZIGZAG"), Map.entry(25, "SYSTEMID"), Map.entry(26, "AUTOROTATE")
-    );
-
-    private static final Map<Integer, String> MODE_MAP_ROVER = Map.ofEntries(
-            Map.entry(0, "MANUAL"), Map.entry(1, "ACRO"), Map.entry(3, "STEERING"),
-            Map.entry(4, "HOLD"), Map.entry(5, "LOITER"), Map.entry(6, "FOLLOW"),
-            Map.entry(7, "SIMPLE"), Map.entry(8, "DOCK"), Map.entry(9, "CIRCLE"),
-            Map.entry(10, "AUTO"), Map.entry(11, "RTL"), Map.entry(12, "SMART_RTL"),
-            Map.entry(15, "GUIDED"), Map.entry(16, "INITIALISING")
-    );
-
-    private static final Map<Integer, String> MODE_MAP_TRACKER = Map.ofEntries(
-            Map.entry(0, "MANUAL"), Map.entry(1, "STOP"), Map.entry(2, "SCAN"),
-            Map.entry(3, "SERVO_TEST"), Map.entry(10, "AUTO"), Map.entry(16, "INITIALISING")
-    );
-
-    private static final Map<Integer, String> MODE_MAP_SUB = Map.ofEntries(
-            Map.entry(0, "STABILIZE"), Map.entry(1, "ACRO"), Map.entry(2, "ALT_HOLD"),
-            Map.entry(3, "AUTO"), Map.entry(4, "GUIDED"), Map.entry(7, "CIRCLE"),
-            Map.entry(9, "SURFACE"), Map.entry(16, "POSHOLD"), Map.entry(19, "MANUAL"),
-            Map.entry(20, "MOTOR_DETECT")
-    );
-
     private final Map<Integer, FormatDef> formats = new HashMap<>();
-    private String vehicleType; // "plane" | "copter" | "rover" | "tracker" | "sub" | null
+    private Vehicle vehicle;
     private boolean homeSet = false;
-
-    public BinParser(Path file) {
-        // no-op: all state that depends on the file is built up in parse()
-    }
 
     @Override
     public Telemetry parse(Path file) throws IOException, ParserException {
@@ -187,100 +139,59 @@ public class BinParser implements TelemetryParser {
 
         switch (name) {
 
-            case "MSG" -> detectVehicleType(String.valueOf(fields.get("Message")));
+            case "MSG" -> detectVehicle(String.valueOf(fields.get("Message")));
 
             case "ATT" -> {
                 if (timeUs == null) break;
                 Float roll = asFloat(fields.get("Roll"));
                 Float pitch = asFloat(fields.get("Pitch"));
                 Float yaw = asFloat(fields.get("Yaw"));
-                if (roll != null) {
-                    t.roll.add(timeUs, roll);
-                    t.addCapability(TelemetryCapability.ROLL_PITCH);
-                }
-                if (pitch != null) {
-                    t.pitch.add(timeUs, pitch);
-                    t.addCapability(TelemetryCapability.ROLL_PITCH);
-                }
-                if (yaw != null) {
-                    t.heading.add(timeUs, yaw);
-                    t.addCapability(TelemetryCapability.HEADING);
-                }
+                t.add(ROLL_PITCH, t.roll, timeUs, roll);
+                t.add(ROLL_PITCH, t.pitch, timeUs, pitch);
+                t.add(HEADING, t.heading, timeUs, yaw);
             }
 
-            case "GPS", "GPS2" -> {
-                if (timeUs == null) break;
+            case "GPS" -> {
+                if (timeUs == null || !isFirstInstance(fields)) break;
                 // ASSUMPTION: Lat/Lng stored as raw int32 degrees*1e7 ('L').
                 Object latRaw = fields.get("Lat");
                 Object lngRaw = firstField(fields, "Lng", "Lon");
-                if (latRaw != null) {
-                    float lat = (float) (((Number) latRaw).longValue() / 1.0e7);
-                    t.latitude.add(timeUs, lat);
-                    t.addCapability(TelemetryCapability.LATITUDE);
-                }
-                if (lngRaw != null) {
-                    float lng = (float) (((Number) lngRaw).longValue() / 1.0e7);
-                    t.longitude.add(timeUs, lng);
-                    t.addCapability(TelemetryCapability.LONGITUDE);
-                }
+                t.addPosition(timeUs,
+                        latRaw == null ? null : ((Number) latRaw).longValue() / 1.0e7,
+                        lngRaw == null ? null : ((Number) lngRaw).longValue() / 1.0e7);
                 Float alt = asFloat(fields.get("Alt"));
-                if (alt != null) {
-                    t.altitude.add(timeUs, alt);
-                    t.addCapability(TelemetryCapability.ALTITUDE);
-                }
+                t.add(ALTITUDE, t.altitude, timeUs, alt);
                 Float spd = asFloat(fields.get("Spd"));
-                if (spd != null) {
-                    t.groundSpeed.add(timeUs, spd);
-                    t.addCapability(TelemetryCapability.GROUND_SPEED);
-                }
+                t.add(GROUND_SPEED, t.groundSpeed, timeUs, spd);
                 Integer status = asInt(fields.get("Status"));
-                if (status != null) {
-                    t.gpsFix.add(timeUs, status);
-                    t.addCapability(TelemetryCapability.GPS);
-                }
+                t.add(GPS, t.gpsFix, timeUs, status);
                 Integer nsats = asInt(firstField(fields, "NSats"));
-                if (nsats != null) {
-                    t.satellites.add(timeUs, nsats);
-                    t.addCapability(TelemetryCapability.SATELLITES);
-                }
+                t.add(SATELLITES, t.satellites, timeUs, nsats);
             }
 
             case "POS" -> {
                 if (timeUs == null) break;
                 Float relAlt = asFloat(firstField(fields, "RelHomeAlt", "RelOriginAlt"));
-                if (relAlt != null) {
-                    t.relativeAltitude.add(timeUs, relAlt);
-                    t.addCapability(TelemetryCapability.RELATIVE_ALTITUDE);
-                }
+                t.add(RELATIVE_ALTITUDE, t.relativeAltitude, timeUs, relAlt);
             }
 
             case "CTUN" -> {
                 if (timeUs == null) break;
                 Float climb = asFloat(firstField(fields, "ClimbRate", "CRt"));
-                if (climb != null) {
-                    t.climbRate.add(timeUs, climb);
-                    t.addCapability(TelemetryCapability.CLIMB_RATE);
-                }
+                t.add(CLIMB_RATE, t.climbRate, timeUs, climb);
                 Float vspd = asFloat(fields.get("VSpd"));
-                if (vspd != null) {
-                    t.verticalSpeed.add(timeUs, vspd);
-                    t.addCapability(TelemetryCapability.VERTICAL_SPEED);
-                }
+                t.add(VERTICAL_SPEED, t.verticalSpeed, timeUs, vspd);
             }
 
             case "ARSP" -> {
-                if (timeUs == null) break;
+                if (timeUs == null || !isFirstInstance(fields)) break;
                 Float airspeed = asFloat(fields.get("Airspeed"));
-                if (airspeed != null) {
-                    t.airSpeed.add(timeUs, airspeed);
-                    t.addCapability(TelemetryCapability.AIR_SPEED);
-                }
+                t.add(AIR_SPEED, t.airSpeed, timeUs, airspeed);
             }
 
             case "BAT" -> {
                 if (timeUs == null) break;
-                Integer instance = asInt(fields.get("Instance"));
-                if (instance == null || instance == 0) {
+                if (isFirstInstance(fields)) {
                     addBatteryFields(t, timeUs, fields);
                 }
             }
@@ -294,45 +205,31 @@ public class BinParser implements TelemetryParser {
                 if (timeUs == null) break;
                 Float speed = asFloat(fields.get("Speed"));
                 Float dir = asFloat(fields.get("Direction"));
-                if (speed != null) {
-                    t.windSpeed.add(timeUs, speed);
-                    t.addCapability(TelemetryCapability.WIND_SPEED);
-                }
-                if (dir != null) {
-                    t.windDirection.add(timeUs, dir);
-                    t.addCapability(TelemetryCapability.WIND_DIRECTION);
-                }
+                t.add(WIND_SPEED, t.windSpeed, timeUs, speed);
+                t.add(WIND_DIRECTION, t.windDirection, timeUs, dir);
             }
 
             // ASSUMPTION: RSSI comes from either a "RAD" (telemetry radio)
-            // or "RSSI" record depending on firmware/setup. Value is left
-            // as whatever raw scale the log uses (not normalized to 0-100).
+            // or "RSSI" record depending on firmware/setup. The value
+            // is converted to percent.
             case "RAD" -> {
                 if (timeUs == null) break;
                 Integer rssi = asInt(fields.get("RSSI"));
-                if (rssi != null) {
-                    t.rssi.add(timeUs, rssi);
-                    t.addCapability(TelemetryCapability.RSSI);
-                }
+                t.add(RSSI, t.rssi, timeUs, rssi == null ? null : Math.round(rssi * 100 / 254f));
             }
             case "RSSI" -> {
                 if (timeUs == null) break;
-                Integer rssi = asInt(firstField(fields, "RXRSSI", "RSSI"));
-                if (rssi != null) {
-                    t.rssi.add(timeUs, rssi);
-                    t.addCapability(TelemetryCapability.RSSI);
-                }
+                // ASSUMPTION: the receiver's signal strength is a fraction from 0 to 1.
+                Float rssi = asFloat(firstField(fields, "RXRSSI", "RSSI"));
+                t.add(RSSI, t.rssi, timeUs, rssi == null ? null : Math.round(rssi * 100));
             }
 
             case "MODE" -> {
                 if (timeUs == null) break;
                 Integer mode = asInt(fields.get("Mode"));
                 if (mode != null) {
-                    String modeName = modeToString(mode);
-                    if (modeName != null) {
-                        t.flightMode.add(timeUs, modeName);
-                        t.addCapability(TelemetryCapability.FLIGHT_MODE);
-                    }
+                    String modeName = (vehicle == null ? Vehicle.COPTER : vehicle).modeName(mode);
+                    t.add(FLIGHT_MODE, t.flightMode, timeUs, modeName);
                 }
             }
 
@@ -342,8 +239,12 @@ public class BinParser implements TelemetryParser {
                 if (timeUs == null) break;
                 Integer id = asInt(fields.get("Id"));
                 if (id != null && (id == EVENT_ARMED || id == EVENT_DISARMED)) {
-                    t.armed.add(timeUs, id == EVENT_ARMED);
-                    t.addCapability(TelemetryCapability.ARMED);
+                    if (t.armed.isEmpty()) {
+                        // Only changes are logged, so the state before the first
+                        // change is its opposite.
+                        t.add(ARMED, t.armed, t.getStartTimeUs(), id != EVENT_ARMED);
+                    }
+                    t.add(ARMED, t.armed, timeUs, id == EVENT_ARMED);
                 }
             }
 
@@ -359,7 +260,6 @@ public class BinParser implements TelemetryParser {
                         Object altRaw = fields.get("Alt");
                         double alt = altRaw != null ? ((Number) altRaw).doubleValue() : 0.0;
                         t.setHome(new Home(lat, lng, alt));
-                        t.addCapability(TelemetryCapability.HOME);
                         homeSet = true;
                     }
                 }
@@ -375,39 +275,25 @@ public class BinParser implements TelemetryParser {
         Float volt = asFloat(fields.get("Volt"));
         Float curr = asFloat(fields.get("Curr"));
         Integer remPct = asInt(fields.get("RemPct"));
-        if (volt != null) {
-            t.batteryVoltage.add(timeUs, volt);
-            t.addCapability(TelemetryCapability.BATTERY_VOLTAGE);
-        }
-        if (curr != null) {
-            t.batteryCurrent.add(timeUs, curr);
-            t.addCapability(TelemetryCapability.BATTERY_CURRENT);
-        }
-        if (remPct != null) {
-            t.batteryRemaining.add(timeUs, remPct);
-            t.addCapability(TelemetryCapability.BATTERY_REMAINING);
+        t.add(BATTERY_VOLTAGE, t.batteryVoltage, timeUs, volt);
+        t.add(BATTERY_CURRENT, t.batteryCurrent, timeUs, curr);
+        t.add(BATTERY_REMAINING, t.batteryRemaining, timeUs, remPct);
+    }
+
+    private void detectVehicle(String message) {
+        String text = message.toLowerCase(Locale.ROOT);
+        for (Vehicle candidate : Vehicle.values()) {
+            // The first match wins: later messages may mention other names.
+            if (vehicle == null && text.contains(candidate.firmwareName())) {
+                vehicle = candidate;
+            }
         }
     }
 
-    private String modeToString(int mode) {
-        Map<Integer, String> map = switch (vehicleType == null ? "copter" : vehicleType) {
-            case "plane" -> MODE_MAP_PLANE;
-            case "rover" -> MODE_MAP_ROVER;
-            case "tracker" -> MODE_MAP_TRACKER;
-            case "sub" -> MODE_MAP_SUB;
-            default -> MODE_MAP_COPTER;
-        };
-        return map.get(mode);
-    }
-
-    private void detectVehicleType(String message) {
-        if (message == null || vehicleType != null) return; // keep first match
-        String m = message.toLowerCase();
-        if (m.contains("arduplane")) vehicleType = "plane";
-        else if (m.contains("arducopter")) vehicleType = "copter";
-        else if (m.contains("ardusub")) vehicleType = "sub";
-        else if (m.contains("rover")) vehicleType = "rover";
-        else if (m.contains("tracker")) vehicleType = "tracker";
+    /** Logs repeat a message for each sensor; the overlay shows the first one. */
+    private static boolean isFirstInstance(Map<String, Object> fields) {
+        Integer instance = asInt(firstField(fields, "I", "Inst", "Instance"));
+        return instance == null || instance == 0;
     }
 
     // -------------------------------------------------------------------

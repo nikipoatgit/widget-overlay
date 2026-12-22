@@ -1,21 +1,32 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
 <?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
 
 <BorderPane xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
-            fx:id="root"
             fx:controller="com.nikipo.ardupilotoverlay.ui.controllers.MainLayoutController">
 
+    <top>
+        <fx:include fx:id="navigationBar" source="NavigationBar.fxml"/>
+    </top>
 
-        <top>
-            <fx:include fx:id="navigationBar" source="NavigationBar.fxml"/>
-        </top>
+    <center>
+        <StackPane>
+            <StackPane fx:id="pageArea"/>
+            <VBox fx:id="loadingPane" alignment="CENTER" spacing="12" visible="false"
+                  styleClass="loading-pane">
+                <ProgressIndicator maxWidth="40" maxHeight="40"/>
+                <Label text="Loading..."/>
+            </VBox>
+        </StackPane>
+    </center>
 
-        <bottom>
-            <Label text="  version 1.0.0"/>
-        </bottom>
-
+    <bottom>
+        <Label text="Version 1.0.0" styleClass="version"/>
+    </bottom>
 
 </BorderPane>

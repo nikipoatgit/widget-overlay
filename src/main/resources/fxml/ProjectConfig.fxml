@@ -5,6 +5,8 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.*?>
 <?import javafx.scene.control.*?>
+<?import com.nikipo.ardupilotoverlay.ui.SymbolButton?>
+<?import com.nikipo.ardupilotoverlay.ui.TimelineSlider?>
 <?import com.nikipo.ardupilotoverlay.ui.VideoStage?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.shape.Rectangle?>
@@ -12,8 +14,7 @@
 <AnchorPane xmlns="http://javafx.com/javafx"
             xmlns:fx="http://javafx.com/fxml"
             fx:controller="com.nikipo.ardupilotoverlay.ui.controllers.ProjectConfigController"
-            prefHeight="960.0" prefWidth="1920.0"
-            stylesheets="@../css/style.css">
+            prefHeight="960.0" prefWidth="1920.0">
 
     <children>
 
@@ -23,11 +24,11 @@
 
             <items>
 
-                <SplitPane fx:id="editorSplitPane" orientation="VERTICAL" dividerPositions="0.78">
+                <SplitPane orientation="VERTICAL" dividerPositions="0.78">
                     <items>
 
                         <!-- ===== VIDEO PREVIEW AREA ===== -->
-                        <StackPane fx:id="previewStack" style="-fx-background-color: black;">
+                        <StackPane style="-fx-background-color: black;">
                             <children>
                                 <VideoStage fx:id="videoStage" />
                                 <Label fx:id="previewMessageLabel"
@@ -37,83 +38,57 @@
                         </StackPane>
 
                         <!-- ===== TIMELINE AREA ===== -->
-                        <VBox fx:id="timelineBox" minHeight="140" prefHeight="160" maxHeight="160"
+                        <VBox fx:id="timelineBox" minHeight="140" prefHeight="150" maxHeight="150"
                               SplitPane.resizableWithParent="false"
-                              spacing="4" style="-fx-background-color: white;">
+                              spacing="6">
                             <padding>
                                 <Insets top="8" right="12" bottom="8" left="12" />
                             </padding>
-                            <children>
 
-                                <!-- Ruler / scrub track with time labels -->
-                                <HBox fx:id="rulerBox"
-                                      spacing="0"
-                                      alignment="CENTER_LEFT">
+                            <HBox>
+                                <Label fx:id="currentTimeLabel" styleClass="playback-time" text="00:00"/>
+                                <Pane HBox.hgrow="ALWAYS"/>
+                                <Label fx:id="durationLabel" styleClass="playback-time" text="00:00"/>
+                            </HBox>
 
-                                    <children>
+                            <StackPane alignment="TOP_LEFT">
+                                <TimelineSlider fx:id="timeline"/>
+                                <Label fx:id="hoverTimeLabel" visible="false" mouseTransparent="true"
+                                       styleClass="hover-time"/>
+                            </StackPane>
 
-                                        <Label fx:id="startTimeLabel"
-                                               text="00:00"/>
+                            <!-- The part of the video that will be used -->
+                            <StackPane>
+                                <padding>
+                                    <Insets right="8" left="8"/>
+                                </padding>
+                                <Pane fx:id="trimBar" minHeight="18" prefHeight="18" maxHeight="18"
+                                      styleClass="trim-bar">
+                                    <Rectangle fx:id="trimRange" height="18" styleClass="trim-range"/>
+                                </Pane>
+                                <Label fx:id="trimLabel" styleClass="trim-label" mouseTransparent="true"/>
+                            </StackPane>
 
-                                        <Pane HBox.hgrow="ALWAYS"/>
-
-                                        <Label fx:id="endTimeLabel"
-                                               text="35:32"/>
-
-                                    </children>
-
-                                </HBox>
-
-                                <!-- Scrub bar -->
-                                <StackPane alignment="TOP_LEFT">
-                                    <children>
-                                        <Slider fx:id="scrubSlider"
-                                                min="0"
-                                                max="100"
-                                                value="0"
-                                                blockIncrement="1"
-                                                styleClass="timeline-slider"/>
-
-                                        <Label fx:id="hoverTimeLabel"
-                                               visible="false"
-                                               mouseTransparent="true"
-                                               text="00:00"
-                                               style="-fx-background-color: #2a2a2a; -fx-text-fill: white; -fx-padding: 2 6 2 6; -fx-background-radius: 4; -fx-font-size: 11px; -fx-font-weight: bold;"/>
-                                    </children>
-                                </StackPane>
-
-                                <!-- In/Out points bar -->
-                                <StackPane fx:id="inOutStack" prefHeight="40">
-                                    <children>
-                                        <Rectangle fx:id="inOutTrack" height="18" fill="#dddddd" />
-                                        <Label fx:id="inOutLabel" text="Project In and Out points" />
-                                    </children>
-                                </StackPane>
-
-                                <!-- Transport controls row -->
-                                <HBox fx:id="transportBox" spacing="6" alignment="CENTER_LEFT">
-                                    <children>
-                                        <Button fx:id="playPauseButton" text="Play" />
-                                        <Button fx:id="setStartButton" text="Set Start" />
-                                        <Button fx:id="setEndButton" text="Set End" />
-                                        <Button fx:id="stepBackButton" text="-1f" />
-                                        <Button fx:id="stepForwardButton" text="+1f" />
-                                        <Pane fx:id="transportSpacer" HBox.hgrow="ALWAYS" />
-                                        <Button fx:id="muteButton" text="Mute" />
-                                        <Button fx:id="prevMarkerButton" text="|&lt;" />
-                                        <Button fx:id="nextMarkerButton" text="&gt;|" />
-                                    </children>
-                                </HBox>
-                            </children>
+                            <!-- Play and mute are added by the controller -->
+                            <HBox fx:id="playerButtons" spacing="4" alignment="CENTER_LEFT">
+                                <SymbolButton symbol="FRAME_BACK" tip="One frame back" onAction="#onStepBack"/>
+                                <SymbolButton symbol="FRAME_FORWARD" tip="One frame forward" onAction="#onStepForward"/>
+                                <Pane HBox.hgrow="ALWAYS"/>
+                                <SymbolButton symbol="TO_START" tip="Go to the start" onAction="#onGoToStart"/>
+                                <Button text="Set Start" onAction="#onSetStart"/>
+                                <Button text="Set End" onAction="#onSetEnd"/>
+                                <SymbolButton symbol="TO_END" tip="Go to the end" onAction="#onGoToEnd"/>
+                                <Pane HBox.hgrow="ALWAYS"/>
+                            </HBox>
                         </VBox>
 
                     </items>
                 </SplitPane>
 
-                <ScrollPane fx:id="propertiesScrollPane" minWidth="320" prefWidth="380" maxWidth="520"
+                <ScrollPane minWidth="320" prefWidth="380" maxWidth="520"
                             SplitPane.resizableWithParent="false" fitToWidth="true">
                     <content>
-                        <VBox fx:id="propertiesBox" spacing="16">
+                        <VBox spacing="16">
                             <padding>
                                 <Insets top="16" right="16" bottom="16" left="16" />
                             </padding>
@@ -122,7 +97,7 @@
                                 <!-- ===== PROJECT NAME SECTION ===== -->
                                 <VBox spacing="8">
                                     <children>
-                                        <Label text="Project name" style="-fx-font-weight: bold;" />
+                                        <Label text="Project name" styleClass="panel-header" />
                                         <TextField fx:id="projectNameField" promptText="Project name" />
                                     </children>
                                 </VBox>
@@ -132,7 +107,7 @@
                                 <!-- ===== VIDEO SECTION ===== -->
                                 <VBox spacing="8">
                                     <children>
-                                        <Label text="Video" style="-fx-font-weight: bold;" />
+                                        <Label text="Video" styleClass="panel-header" />
 
                                         <GridPane hgap="16" vgap="4">
                                             <columnConstraints>
@@ -157,7 +132,7 @@
                                 <!-- ===== COLOR GRADING SECTION ===== -->
                                 <VBox spacing="8">
                                     <children>
-                                        <Label text="Color grading" style="-fx-font-weight: bold;" />
+                                        <Label text="Colour" styleClass="panel-header" />
 
                                         <GridPane hgap="16" vgap="4">
                                             <columnConstraints>
@@ -183,7 +158,7 @@
                                                 <Slider fx:id="tintSlider" min="-200" max="200" value="0"
                                                         GridPane.rowIndex="5" GridPane.columnIndex="0" />
 
-                                                <Button fx:id="resetGradingButton" text="Reset"
+                                                <Button text="Reset" onAction="#onReset"
                                                         GridPane.rowIndex="5" GridPane.columnIndex="1"
                                                         maxWidth="Infinity" />
                                             </children>
@@ -199,7 +174,7 @@
             </items>
         </SplitPane>
 
-        <Button fx:id="nextButton"
+        <Button onAction="#onNext"
                 text="Next"
                 prefWidth="112"
                 prefHeight="40"

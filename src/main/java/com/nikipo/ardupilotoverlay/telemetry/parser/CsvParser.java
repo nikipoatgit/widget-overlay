@@ -2,7 +2,7 @@ package com.nikipo.ardupilotoverlay.telemetry.parser;
 
 import com.nikipo.ardupilotoverlay.telemetry.Telemetry;
 import com.nikipo.ardupilotoverlay.telemetry.ContinuousTimeSeries;
-import com.nikipo.ardupilotoverlay.telemetry.dataType.TelemetryCapability;
+import com.nikipo.ardupilotoverlay.telemetry.TelemetryCapability;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
@@ -14,10 +14,7 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
-public class CsvParser implements TelemetryParser{
-    public CsvParser(Path file) {
-    }
-
+public class CsvParser implements TelemetryParser {
     @Override
     public Telemetry parse(Path file) throws IOException, ParserException {
         if (file == null) {
@@ -34,6 +31,8 @@ public class CsvParser implements TelemetryParser{
         try (CSVParser parser = CSVParser.parse(file, StandardCharsets.UTF_8, format)) {
             Map<String, String> headers = new HashMap<>();
             for (String header : parser.getHeaderNames()) {
+                // Normalization lets exports vary in punctuation and casing
+                // without duplicating every accepted spelling.
                 headers.put(normalize(header), header);
             }
 
@@ -59,7 +58,7 @@ public class CsvParser implements TelemetryParser{
                 }
             }
 
-            if (hasNoSamples(telemetry)) {
+            if (telemetry.getCapabilities().isEmpty()) {
                 throw new ParserException("CSV contains no telemetry samples");
             }
             return telemetry;
@@ -71,8 +70,8 @@ public class CsvParser implements TelemetryParser{
         addFloat(record, headers, timeUs, telemetry, telemetry.roll, TelemetryCapability.ROLL_PITCH, "roll");
         addFloat(record, headers, timeUs, telemetry, telemetry.pitch, TelemetryCapability.ROLL_PITCH, "pitch");
         addFloat(record, headers, timeUs, telemetry, telemetry.heading, TelemetryCapability.HEADING, "heading", "yaw");
-        addFloat(record, headers, timeUs, telemetry, telemetry.latitude, TelemetryCapability.LATITUDE, "latitude", "lat");
-        addFloat(record, headers, timeUs, telemetry, telemetry.longitude, TelemetryCapability.LONGITUDE, "longitude", "lng", "lon");
+        telemetry.addPosition(timeUs, readDouble(record, headers, "latitude", "lat"),
+                readDouble(record, headers, "longitude", "lng", "lon"));
         addFloat(record, headers, timeUs, telemetry, telemetry.altitude, TelemetryCapability.ALTITUDE, "altitude", "alt");
         addFloat(record, headers, timeUs, telemetry, telemetry.relativeAltitude, TelemetryCapability.RELATIVE_ALTITUDE, "relativealtitude", "relalt");
         addFloat(record, headers, timeUs, telemetry, telemetry.groundSpeed, TelemetryCapability.GROUND_SPEED, "groundspeed", "speed");
@@ -98,14 +97,12 @@ public class CsvParser implements TelemetryParser{
 
         String armedHeader = findHeader(headers, "armed");
         if (armedHeader != null && hasValue(record, armedHeader)) {
-            telemetry.armed.add(timeUs, parseBoolean(record.get(armedHeader)));
-            telemetry.addCapability(TelemetryCapability.ARMED);
+            telemetry.add(TelemetryCapability.ARMED, telemetry.armed, timeUs, parseBoolean(record.get(armedHeader)));
         }
 
         String modeHeader = findHeader(headers, "flightmode", "mode");
         if (modeHeader != null && hasValue(record, modeHeader)) {
-            telemetry.flightMode.add(timeUs, record.get(modeHeader));
-            telemetry.addCapability(TelemetryCapability.FLIGHT_MODE);
+            telemetry.add(TelemetryCapability.FLIGHT_MODE, telemetry.flightMode, timeUs, record.get(modeHeader));
         }
     }
 
@@ -114,9 +111,14 @@ public class CsvParser implements TelemetryParser{
                                  TelemetryCapability capability, String... names) {
         String header = findHeader(headers, names);
         if (header != null && hasValue(record, header)) {
-            series.add(timeUs, Float.parseFloat(record.get(header)));
-            telemetry.addCapability(capability);
+            telemetry.add(capability, series, timeUs, Float.parseFloat(record.get(header)));
         }
+    }
+
+    /** The value of the first matching column, or null. */
+    private static Double readDouble(CSVRecord record, Map<String, String> headers, String... names) {
+        String header = findHeader(headers, names);
+        return header != null && hasValue(record, header) ? Double.valueOf(record.get(header)) : null;
     }
 
     private static void addInteger(CSVRecord record, Map<String, String> headers, long timeUs,
@@ -124,8 +126,7 @@ public class CsvParser implements TelemetryParser{
                                    TelemetryCapability capability, String... names) {
         String header = findHeader(headers, names);
         if (header != null && hasValue(record, header)) {
-            series.add(timeUs, Integer.parseInt(record.get(header)));
-            telemetry.addCapability(capability);
+            telemetry.add(capability, series, timeUs, Integer.parseInt(record.get(header)));
         }
     }
 
@@ -145,6 +146,8 @@ public class CsvParser implements TelemetryParser{
 
     private static long parseTime(String value, String normalizedHeader) {
         double numeric = Double.parseDouble(value);
+        // Internally all telemetry uses microseconds, while CSV exports often
+        // use human-readable seconds or explicitly named microseconds.
         if (normalizedHeader.endsWith("us")) {
             return Math.round(numeric);
         }
@@ -163,14 +166,4 @@ public class CsvParser implements TelemetryParser{
         return value.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
     }
 
-    private static boolean hasNoSamples(Telemetry telemetry) {
-        return telemetry.roll.size() == 0
-                && telemetry.pitch.size() == 0
-                && telemetry.heading.size() == 0
-                && telemetry.latitude.size() == 0
-                && telemetry.longitude.size() == 0
-                && telemetry.altitude.size() == 0
-                && telemetry.batteryVoltage.size() == 0
-                && telemetry.flightMode.size() == 0;
-    }
 }

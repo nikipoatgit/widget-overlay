@@ -1,10 +1,12 @@
 package com.nikipo.ardupilotoverlay.ui;
 
+import com.nikipo.ardupilotoverlay.project.WizardStep;
 import com.nikipo.ardupilotoverlay.ui.controllers.MainLayoutController;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.input.KeyCombination;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
 
@@ -15,7 +17,6 @@ public class MainWindow {
 
     private final Stage stage;
     private final Scene scene;
-        private final UIOrchestrator orchestrator;
 
     public MainWindow(Stage stage) throws IOException {
 
@@ -39,34 +40,30 @@ public class MainWindow {
                 Math.max(700, bounds.getHeight() * 0.8)
         );
 
-        scene.getStylesheets().add(
-                Objects.requireNonNull(
-                        getClass().getResource("/css/theme.css")
-                ).toExternalForm()
-        );
-        scene.getStylesheets().add(
-                Objects.requireNonNull(
-                        getClass().getResource("/css/overlay.css")
-                ).toExternalForm()
-        );
+        scene.getStylesheets().add(Dialogs.THEME);
 
-        orchestrator = new UIOrchestrator(controller);
+        UIOrchestrator orchestrator = new UIOrchestrator(controller);
         controller.setOrchestrator(orchestrator);
 
-        orchestrator.showHome();
+        orchestrator.show(WizardStep.HOME);
 
         stage.setTitle("Ardupilot Overlay");
-        // since scene has max dim of 1100 and 700  set stage min dim to it
+        // Prevent controls from being compressed below the layout dimensions
+        // used by the FXML view.
         stage.setMinWidth(1100);
         stage.setMinHeight(700);
         stage.setScene(scene);
+
+        scene.getAccelerators().put(KeyCombination.keyCombination("Shortcut+S"), controller::saveProject);
+        ProjectSaver.startAutosave();
+        stage.setOnCloseRequest(event -> {
+            if (!ProjectSaver.confirmLeavingProject(stage)) {
+                event.consume();
+            }
+        });
     }
 
     public void show() {
         stage.show();
-    }
-
-    public UIOrchestrator getOrchestrator() {
-        return orchestrator;
     }
 }

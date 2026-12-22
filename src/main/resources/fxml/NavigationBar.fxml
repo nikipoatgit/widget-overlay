@@ -4,29 +4,35 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 
 <HBox xmlns="http://javafx.com/javafx/21"
       xmlns:fx="http://javafx.com/fxml/1"
-    fx:controller="com.nikipo.ardupilotoverlay.ui.navigation.NavigationBarController"
+    fx:controller="com.nikipo.ardupilotoverlay.ui.controllers.NavigationBarController"
       alignment="CENTER_LEFT"
-      spacing="10"
-      prefHeight="50"
+      spacing="4"
+      prefHeight="40"
       styleClass="navigation-bar">
 
     <padding>
-        <Insets top="8" right="10" bottom="8" left="10"/>
+        <Insets top="4" right="10" bottom="4" left="10"/>
     </padding>
 
-    <Button fx:id="homeButton" text="Home" onAction="#onHome"/>
-    <Label text=">>" styleClass="breadcrumb-separator"/>
-    <Button fx:id="videoButton" text="Video" onAction="#onVideo"/>
-    <Label text=">>" styleClass="breadcrumb-separator"/>
-    <Button fx:id="projectButton" text="Project" onAction="#onProject"/>
-    <Label text=">>" styleClass="breadcrumb-separator"/>
-    <Button fx:id="telemetryButton" text="Telemetry" onAction="#onTelemetry"/>
-    <Label text=">>" styleClass="breadcrumb-separator"/>
-    <Button fx:id="overlayButton" text="Overlay" onAction="#onOverlay"/>
-    <Label text=">>" styleClass="breadcrumb-separator"/>
-    <Button fx:id="exportButton" text="Export" onAction="#onExport"/>
+    <Button fx:id="homeButton" text="Home"/>
+    <Label text="›" styleClass="breadcrumb-separator"/>
+    <Button fx:id="videoButton" text="Video"/>
+    <Label text="›" styleClass="breadcrumb-separator"/>
+    <Button fx:id="projectButton" text="Project"/>
+    <Label text="›" styleClass="breadcrumb-separator"/>
+    <Button fx:id="telemetryButton" text="Telemetry"/>
+    <Label text="›" styleClass="breadcrumb-separator"/>
+    <Button fx:id="overlayButton" text="Overlay"/>
+    <Label text="›" styleClass="breadcrumb-separator"/>
+    <Button fx:id="exportButton" text="Export"/>
+
+    <Region HBox.hgrow="ALWAYS"/>
+    <Label fx:id="savedLabel" text="Saved" styleClass="secondary-label" visible="false"/>
+    <Button fx:id="saveButton" text="Save Project" onAction="#save"/>
+    <Button text="Settings" onAction="#openSettings"/>
 
 </HBox>

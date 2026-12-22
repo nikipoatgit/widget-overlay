@@ -1,54 +1,65 @@
 package com.nikipo.ardupilotoverlay.project;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import com.nikipo.ardupilotoverlay.overlay.model.OverlayDocument;
 import com.nikipo.ardupilotoverlay.telemetry.Telemetry;
-import com.nikipo.ardupilotoverlay.ui.WizardStep;
 import com.nikipo.ardupilotoverlay.videoplayer.VideoInfo;
 
 import java.nio.file.Path;
 
 import static com.nikipo.ardupilotoverlay.util.FileUtility.getFileNameWithoutExtension;
-import static com.nikipo.ardupilotoverlay.util.Utility.currentTimeMillis;
 
+/** Everything the user has set up. Saved as JSON by {@link ProjectStore}. */
+@JsonPropertyOrder({"version", "name", "videoFile", "telemetryFile", "videoInfo", "overlay"})
 public class Project {
-    private WizardStep currentStep;
 
-    private final Path videoFile;
+    static final int CURRENT_VERSION = 2;
+
+    private int version = CURRENT_VERSION;
+    private String name;
+    private Path videoFile;
     private Path telemetryFile;
-    private final ProjectConfig config;
+    private VideoInfo videoInfo = new VideoInfo(0.0);
+    private OverlayDocument overlay = new OverlayDocument();
+
+    // Runtime state, rebuilt when a project is opened.
+    private Path file;
     private Telemetry telemetry;
-    private VideoInfo videoInfo;
+    private byte[] savedContent;
 
-    public Project(Path videoFile) {
-
-        String projectName;
-        this.videoFile = videoFile;
-
-        if (videoFile != null) {
-            projectName = getFileNameWithoutExtension(videoFile);
-        }
-        else {
-            projectName = "UNTITLED_" + currentTimeMillis() + (currentTimeMillis()%56616);
-        }
-
-        this.config = new ProjectConfig(projectName);
-        this.videoInfo = new VideoInfo(0.0);
-        currentStep = WizardStep.VIDEO;
+    private Project() {
     }
 
-    public ProjectConfig getConfig() {
-        return config;
+    /** @param videoFile the flight video, or null when the user skips it */
+    public Project(Path videoFile) {
+        this.videoFile = videoFile;
+        this.name = videoFile == null ? "Untitled" : getFileNameWithoutExtension(videoFile);
+    }
+
+    /** Format version, so later releases can recognise older project files. */
+    public int getVersion() {
+        return version;
+    }
+
+    public void setVersion(int version) {
+        this.version = version;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
     }
 
     public Path getVideoFile() {
         return videoFile;
     }
 
-    public VideoInfo getVideoInfo() {
-        return videoInfo;
-    }
-
-    public void setVideoInfo(VideoInfo videoInfo) {
-        this.videoInfo = videoInfo;
+    public void setVideoFile(Path videoFile) {
+        this.videoFile = videoFile;
     }
 
     public Path getTelemetryFile() {
@@ -59,18 +70,48 @@ public class Project {
         this.telemetryFile = telemetryFile;
     }
 
-    public WizardStep getCurrentStep() {
-        return currentStep;
+    public VideoInfo getVideoInfo() {
+        return videoInfo;
     }
 
-    public void setCurrentStep(WizardStep currentStep) {
-        this.currentStep = currentStep;
+    public void setVideoInfo(VideoInfo videoInfo) {
+        this.videoInfo = videoInfo;
     }
 
+    public OverlayDocument getOverlay() {
+        return overlay;
+    }
+
+    public void setOverlay(OverlayDocument overlay) {
+        this.overlay = overlay;
+    }
+
+    /** Where the project was last saved, or null if it never was. */
+    @JsonIgnore
+    public Path getFile() {
+        return file;
+    }
+
+    public void setFile(Path file) {
+        this.file = file;
+    }
+
+    @JsonIgnore
     public Telemetry getTelemetry() {
         return telemetry;
     }
+
     public void setTelemetry(Telemetry telemetry) {
         this.telemetry = telemetry;
+    }
+
+    /** The JSON last read from or written to {@link #getFile()}, or null. */
+    @JsonIgnore
+    byte[] getSavedContent() {
+        return savedContent;
+    }
+
+    void setSavedContent(byte[] savedContent) {
+        this.savedContent = savedContent;
     }
 }

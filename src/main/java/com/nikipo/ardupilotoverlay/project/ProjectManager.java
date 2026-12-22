@@ -1,140 +1,112 @@
 package com.nikipo.ardupilotoverlay.project;
 
-import com.nikipo.ardupilotoverlay.logging.AppLogger;
-import com.nikipo.ardupilotoverlay.telemetry.ContinuousTimeSeries;
-import com.nikipo.ardupilotoverlay.telemetry.DiscreteTimeSeries;
-import com.nikipo.ardupilotoverlay.telemetry.Telemetry;
+import com.nikipo.ardupilotoverlay.overlay.model.OverlayDocument;
+import com.nikipo.ardupilotoverlay.telemetry.parser.ParserException;
+import com.nikipo.ardupilotoverlay.telemetry.parser.TelemetryLoader;
 import com.nikipo.ardupilotoverlay.videoplayer.VideoEngine;
 import com.nikipo.ardupilotoverlay.videoplayer.VideoInfo;
 import org.bytedeco.javacv.FFmpegFrameGrabber;
-import org.slf4j.Logger;
 
+import java.io.IOException;
 import java.nio.file.Path;
 
-public class ProjectManager {
+import static com.nikipo.ardupilotoverlay.util.FileUtility.requireReadableFile;
+
+/**
+ * Holds the current project and the video opened for it. Loading methods are
+ * slow and may run in the background, but never while a page plays the video.
+ * If loading fails, the current project stays as it was.
+ */
+public final class ProjectManager {
     private static final ProjectManager INSTANCE = new ProjectManager();
-    private static final Logger logger = AppLogger.getLogger(ProjectManager.class);
 
     private Project currentProject;
     private VideoEngine videoEngine;
 
-    private ProjectManager() {}
+    private ProjectManager() {
+    }
 
     public static ProjectManager getInstance() {
         return INSTANCE;
-    }
-
-    public void newProject(Path videoPath) {
-        closeProject();
-        currentProject = new Project(videoPath);
-        openVideo(videoPath);
     }
 
     public Project getCurrentProject() {
         return currentProject;
     }
 
-    public boolean hasProject() {
-        return currentProject != null;
-    }
-
+    /** Returns null when the project has no video. */
     public VideoEngine getVideoEngine() {
         return videoEngine;
     }
 
-    public void debugDumpTelemetry() {
-        Telemetry telemetry = currentProject == null ? null : currentProject.getTelemetry();
-        if (telemetry == null) {
-            logger.info("Telemetry: none loaded");
-            return;
-        }
+    public void newProjectWithoutVideo() {
+        setCurrent(new Project(null), null);
+    }
 
-        logger.info("""
-                Telemetry:
-                  capabilities={}
-                  home={}
-                  roll={}
-                  pitch={}
-                  heading={}
-                  latitude={}
-                  longitude={}
-                  altitude={}
-                  relativeAltitude={}
-                  groundSpeed={}
-                  airSpeed={}
-                  verticalSpeed={}
-                  climbRate={}
-                  batteryVoltage={}
-                  batteryCurrent={}
-                  batteryRemaining={}
-                  satellites={}
-                  gpsFix={}
-                  rssi={}
-                  windSpeed={}
-                  windDirection={}
-                  armed={}
-                  flightMode={}
-                """,
-                telemetry.getCapabilities(),
-                telemetry.getHome(),
-                describe(telemetry.roll),
-                describe(telemetry.pitch),
-                describe(telemetry.heading),
-                describe(telemetry.latitude),
-                describe(telemetry.longitude),
-                describe(telemetry.altitude),
-                describe(telemetry.relativeAltitude),
-                describe(telemetry.groundSpeed),
-                describe(telemetry.airSpeed),
-                describe(telemetry.verticalSpeed),
-                describe(telemetry.climbRate),
-                describe(telemetry.batteryVoltage),
-                describe(telemetry.batteryCurrent),
-                describe(telemetry.batteryRemaining),
-                describe(telemetry.satellites),
-                describe(telemetry.gpsFix),
-                describe(telemetry.rssi),
-                describe(telemetry.windSpeed),
-                describe(telemetry.windDirection),
-                describe(telemetry.armed),
-                describe(telemetry.flightMode));
+    /** Sets the current project's video, or starts a new project with it. */
+    public void loadVideo(Path file) throws IOException {
+        VideoEngine engine = openVideo(file);
+        Project project = currentProject;
+        if (project == null) {
+            project = new Project(file);
+        } else {
+            project.setVideoFile(file);
+            project.getOverlay().setSyncOffsetMs(0);
+        }
+        VideoInfo info = new VideoInfo(engine.getDuration());
+        info.setRotationDegrees(engine.getRotationDegrees());
+        project.setVideoInfo(info);
+        setCurrent(project, engine);
+    }
+
+    public void loadTelemetry(Path file) throws IOException, ParserException {
+        loadTelemetry(currentProject, file);
+        currentProject.getOverlay().setSyncOffsetMs(0);
+    }
+
+    public void openProject(Path file) throws IOException, ParserException {
+        Project project = ProjectStore.load(file);
+        if (project.getTelemetryFile() != null) {
+            loadTelemetry(project, project.getTelemetryFile());
+        }
+        upgrade(project);
+        setCurrent(project, project.getVideoFile() == null ? null : openVideo(project.getVideoFile()));
     }
 
     public void closeProject() {
+        setCurrent(null, null);
+    }
+
+    private static void loadTelemetry(Project project, Path file) throws IOException, ParserException {
+        requireReadableFile(file);
+        project.setTelemetry(TelemetryLoader.load(file));
+        project.setTelemetryFile(file);
+    }
+
+    /** Version 1 counted the sync offset from the autopilot's boot, not from the start of the log. */
+    private static void upgrade(Project project) {
+        OverlayDocument overlay = project.getOverlay();
+        if (project.getVersion() < 2 && project.getTelemetry() != null && overlay.getSyncOffsetMs() != 0) {
+            overlay.setSyncOffsetMs(overlay.getSyncOffsetMs()
+                    - project.getTelemetry().getStartTimeUs() / 1000);
+        }
+        project.setVersion(Project.CURRENT_VERSION);
+    }
+
+    private void setCurrent(Project project, VideoEngine engine) {
         if (videoEngine != null) {
             videoEngine.close();
-            videoEngine = null;
         }
-        currentProject = null;
+        videoEngine = engine;
+        currentProject = project;
     }
 
-    private void openVideo(Path videoPath) {
-        if (videoPath == null) {
-            currentProject.setVideoInfo(new VideoInfo(0.0));
-            return;
-        }
-
-        VideoEngine engine = new VideoEngine();
+    private static VideoEngine openVideo(Path file) throws IOException {
+        requireReadableFile(file);
         try {
-            engine.open(videoPath);
-            videoEngine = engine;
-            currentProject.setVideoInfo(new VideoInfo(engine.getDuration()));
+            return new VideoEngine(file);
         } catch (FFmpegFrameGrabber.Exception e) {
-            logger.error("Failed to open video file {}", videoPath, e);
-            engine.close();
-            currentProject.setVideoInfo(new VideoInfo(0.0));
+            throw new IOException("This video cannot be played: " + file.getFileName(), e);
         }
-    }
-
-    private static <T extends Number> String describe(ContinuousTimeSeries<T> series) {
-        return series.size() == 0
-                ? "samples=0"
-                : "samples=" + series.size() + ", latest=" + series.latest();
-    }
-
-    private static <T> String describe(DiscreteTimeSeries<T> series) {
-        return series.size() == 0
-                ? "samples=0"
-                : "samples=" + series.size() + ", latest=" + series.latest();
     }
 }

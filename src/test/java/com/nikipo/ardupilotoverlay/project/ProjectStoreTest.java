@@ -1,0 +1,170 @@
+package com.nikipo.ardupilotoverlay.project;
+
+import com.nikipo.ardupilotoverlay.overlay.model.UnitSystem;
+import com.nikipo.ardupilotoverlay.overlay.model.WidgetInstance;
+import com.nikipo.ardupilotoverlay.telemetry.TelemetryCapability;
+import com.nikipo.ardupilotoverlay.videoplayer.VideoInfo;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class ProjectStoreTest {
+
+    @TempDir
+    Path directory;
+
+    @Test
+    void restoresEverythingThatWasSaved() throws IOException {
+        Project project = new Project(Path.of("/videos/my flight.mp4"));
+        project.setName("Test flight");
+        project.setTelemetryFile(Path.of("/logs/flight 1.bin"));
+        VideoInfo video = new VideoInfo(60);
+        video.setStartSeconds(5);
+        video.setEndSeconds(50);
+        video.setMuted(true);
+        video.setRotationDegrees(90);
+        video.setContrast(120);
+        project.setVideoInfo(video);
+        WidgetInstance widget = new WidgetInstance("w1", TelemetryCapability.ALTITUDE);
+        widget.setX(0.25);
+        widget.setVisible(false);
+        widget.setStyle("text");
+        widget.setProperty("size", 150.0);
+        widget.setProperty("background", "#11223344");
+        project.getOverlay().addTop(widget);
+        project.getOverlay().setSyncOffsetMs(438_000);
+        project.getOverlay().setUnitSystem(UnitSystem.IMPERIAL);
+        Path file = directory.resolve("project.json");
+
+        ProjectStore.save(project, file);
+        Project loaded = ProjectStore.load(file);
+
+        assertEquals(file, loaded.getFile());
+        assertEquals("Test flight", loaded.getName());
+        assertEquals(project.getVideoFile(), loaded.getVideoFile());
+        assertEquals(project.getTelemetryFile(), loaded.getTelemetryFile());
+        assertEquals(60, loaded.getVideoInfo().getDurationSeconds());
+        assertEquals(5, loaded.getVideoInfo().getStartSeconds());
+        assertEquals(50, loaded.getVideoInfo().getEndSeconds());
+        assertTrue(loaded.getVideoInfo().isMuted());
+        assertEquals(90, loaded.getVideoInfo().getRotationDegrees());
+        assertEquals(120, loaded.getVideoInfo().getContrast());
+        assertEquals(438_000, loaded.getOverlay().getSyncOffsetMs());
+        assertEquals(UnitSystem.IMPERIAL, loaded.getOverlay().getUnitSystem());
+        assertEquals(1, loaded.getOverlay().getWidgets().size());
+        WidgetInstance loadedWidget = loaded.getOverlay().getWidgets().getFirst();
+        assertEquals("w1", loadedWidget.getId());
+        assertEquals(TelemetryCapability.ALTITUDE, loadedWidget.getCapability());
+        assertEquals(0.25, loadedWidget.getX());
+        assertFalse(loadedWidget.isVisible());
+        assertEquals("text", loadedWidget.getStyle());
+        assertEquals(widget.getProperties(), loadedWidget.getProperties());
+    }
+
+    @Test
+    void supportsProjectsWithoutVideo() throws IOException {
+        Path file = directory.resolve("project.json");
+        ProjectStore.save(new Project(null), file);
+
+        assertNull(ProjectStore.load(file).getVideoFile());
+    }
+
+    @Test
+    void rejectsFilesThatAreNotProjects() throws IOException {
+        Path file = Files.writeString(directory.resolve("bad.json"), "not json");
+
+        assertThrows(IOException.class, () -> ProjectStore.load(file));
+    }
+
+    @Test
+    void openingRestoresTelemetryAndFailsCleanlyWhenAFileIsMissing() throws Exception {
+        ProjectManager manager = ProjectManager.getInstance();
+        Project project = new Project(null);
+        project.setTelemetryFile(Path.of("doc/log_0_2026-7-10-15-49-50.bin").toAbsolutePath());
+        Path good = directory.resolve("good.json");
+        ProjectStore.save(project, good);
+        project.setTelemetryFile(directory.resolve("missing.bin"));
+        Path broken = directory.resolve("broken.json");
+        ProjectStore.save(project, broken);
+
+        manager.openProject(good);
+        Project opened = manager.getCurrentProject();
+
+        assertEquals(913, opened.getTelemetry().roll.size());
+        assertThrows(IOException.class, () -> manager.openProject(broken));
+        assertSame(opened, manager.getCurrentProject());
+    }
+
+    @Test
+    void savesChangesToTheFileTheProjectWasOpenedFrom() throws IOException {
+        Path file = directory.resolve("renamed by the user.json");
+        Project original = new Project(null);
+        original.setName("flight video");
+        ProjectStore.save(original, file);
+
+        Project opened = ProjectStore.load(file);
+        opened.getOverlay().setSyncOffsetMs(1234);
+        ProjectStore.saveChanges(opened);
+
+        assertEquals(1234, ProjectStore.load(file).getOverlay().getSyncOffsetMs());
+        assertEquals("flight video", ProjectStore.load(file).getName());
+        try (var files = Files.list(directory)) {
+            assertEquals(1, files.count(), "no second file");
+        }
+    }
+
+    @Test
+    void doesNotSaveChangesOfAProjectWithoutAFile() throws IOException {
+        Project project = new Project(null);
+        ProjectStore.saveChanges(project);
+        assertTrue(ProjectStore.hasUnsavedChanges(project));
+    }
+
+    @Test
+    void noticesUnsavedChanges() throws IOException {
+        Project project = new Project(null);
+        assertTrue(ProjectStore.hasUnsavedChanges(project), "never saved");
+
+        Path file = directory.resolve("project.json");
+        ProjectStore.save(project, file);
+        assertFalse(ProjectStore.hasUnsavedChanges(project));
+        assertFalse(ProjectStore.hasUnsavedChanges(ProjectStore.load(file)));
+
+        project.getOverlay().addTop(new WidgetInstance("w1", TelemetryCapability.HEADING));
+        assertTrue(ProjectStore.hasUnsavedChanges(project));
+    }
+
+    @Test
+    void convertsTheSyncOffsetOfVersion1Projects() throws Exception {
+        Project project = new Project(null);
+        project.setVersion(1);
+        project.setTelemetryFile(Path.of("doc/log_0_2026-7-10-15-49-50.bin").toAbsolutePath());
+        project.getOverlay().setSyncOffsetMs(440_077);
+        Path file = directory.resolve("old.json");
+        ProjectStore.save(project, file);
+
+        ProjectManager.getInstance().openProject(file);
+
+        // This log starts 438.077 s after boot.
+        assertEquals(2000, ProjectManager.getInstance().getCurrentProject().getOverlay().getSyncOffsetMs());
+    }
+
+    @Test
+    void keepsWidgetSettingsSavedBeforeStylesExisted() throws IOException {
+        Path file = Files.writeString(directory.resolve("old.json"), """
+                {"version": 2, "overlay": {"widgets": [{"id": "w1", "capability": "ALTITUDE", "x": 0.2, "y": 0.3,
+                 "binding": {"scale": 2.0, "offset": 5.0, "unit": " km", "decimals": 3}}]}}""");
+
+        WidgetInstance widget = ProjectStore.load(file).getOverlay().getWidgets().getFirst();
+
+        assertEquals(0.2, widget.getX());
+        assertEquals(Map.of("scale", 2.0, "offset", 5.0, "unit", " km", "decimals", 3),
+                widget.getProperties());
+    }
+}

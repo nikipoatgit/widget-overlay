@@ -18,19 +18,11 @@ javafx {
 
     modules = listOf(
         "javafx.controls",
-        "javafx.fxml",
-        "javafx.swing"
+        "javafx.fxml"
     )
 }
+
 dependencies {
-
-    // ============================
-    // JavaFX
-    // ============================
-
-    implementation("org.openjfx:javafx-controls:21.0.8")
-    implementation("org.openjfx:javafx-fxml:21.0.8")
-    implementation("org.openjfx:javafx-swing:21.0.8")
 
     // ============================
     // Video (FFmpeg)
@@ -42,8 +34,8 @@ dependencies {
     // JSON
     // ============================
 
-
     implementation("com.fasterxml.jackson.core:jackson-databind:2.20.0")
+
     // ============================
     // CSV
     // ============================
@@ -51,29 +43,11 @@ dependencies {
     implementation("org.apache.commons:commons-csv:1.14.1")
 
     // ============================
-    // Extra JavaFX Controls
-    // ============================
-
-    implementation("org.controlsfx:controlsfx:11.2.2")
-
-    // ============================
-    // File Utilities
-    // ============================
-
-    implementation("commons-io:commons-io:2.20.0")
-
-    // ============================
     // Logging
     // ============================
 
     implementation("org.slf4j:slf4j-api:2.0.17")
     runtimeOnly("ch.qos.logback:logback-classic:1.5.18")
-
-    // ============================
-    // App Directories
-    // ============================
-
-    implementation("net.harawata:appdirs:1.2.2")
 
     // ============================
     // Testing

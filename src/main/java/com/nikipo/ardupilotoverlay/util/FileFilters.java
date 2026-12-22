@@ -30,13 +30,7 @@ public class FileFilters {
 
     public static final FileChooser.ExtensionFilter PROJECT =
             new FileChooser.ExtensionFilter(
-                    "ArduOverlay Project",
+                    "Overlay Project",
                     "*.json"
-            );
-
-    public static final FileChooser.ExtensionFilter ALL =
-            new FileChooser.ExtensionFilter(
-                    "All Files",
-                    "*.*"
             );
 }

@@ -1,6 +1,12 @@
 package com.nikipo.ardupilotoverlay.videoplayer;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 public class VideoInfo {
+    /** Keeps the trimmed video long enough to play. */
+    private static final double MIN_LENGTH_SECONDS = 0.1;
+
     private final double durationSeconds;
 
     private double startSeconds;
@@ -15,7 +21,8 @@ public class VideoInfo {
     private double temperature;
     private double tint;
 
-    public VideoInfo(double durationSeconds) {
+    @JsonCreator
+    public VideoInfo(@JsonProperty("durationSeconds") double durationSeconds) {
         this.durationSeconds = Math.max(0.0, durationSeconds);
         this.startSeconds = 0.0;
         this.endSeconds = this.durationSeconds;
@@ -38,7 +45,7 @@ public class VideoInfo {
     }
 
     public void setStartSeconds(double startSeconds) {
-        this.startSeconds = clamp(startSeconds, 0.0, endSeconds);
+        this.startSeconds = clamp(startSeconds, 0.0, Math.max(0.0, endSeconds - MIN_LENGTH_SECONDS));
     }
 
     public double getEndSeconds() {
@@ -46,7 +53,7 @@ public class VideoInfo {
     }
 
     public void setEndSeconds(double endSeconds) {
-        this.endSeconds = clamp(endSeconds, startSeconds, durationSeconds);
+        this.endSeconds = clamp(endSeconds, Math.min(startSeconds + MIN_LENGTH_SECONDS, durationSeconds), durationSeconds);
     }
 
     public boolean isMuted() {

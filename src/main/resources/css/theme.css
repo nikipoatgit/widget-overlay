@@ -1,310 +1,645 @@
-/* ==========================================================
-   Telemetry Overlay Theme
-   ========================================================== */
+/* The look of the app: white, flat and quiet. Greys only; blue marks the keyboard focus. */
 
-/* ==========================================================
-   Root & Theme Variables
-   ========================================================== */
+/* ===== Colours ===== */
 
 .root {
-
     -fx-font-family: "Noto Sans";
 
-    /* Application Colors */
-
-    -app-background: #f3f4f6;
-    -panel-background: #ffffff;
-
-    -toolbar-background: #34495e;
-    -toolbar-hover: #45627f;
-
-    -border-color: #d8d8d8;
-
-    -primary-color: #2e86de;
-
+    -panel-background: white;
+    -border-color: #e4e6e9;
     -text-color: #222222;
     -secondary-text: #666666;
+    -primary-color: #2e86de;
 
-    -fx-background-color: -app-background;
-}
+    /* Buttons, fields and lists */
+    -control: #f3f4f6;
+    -control-hover: #e9ebee;
+    -control-pressed: #dfe2e6;
+    /* Parts that must stand out from a control, such as the line of a slider */
+    -strong: #c4c8ce;
 
-.navigation-bar {
     -fx-background-color: -panel-background;
-    -fx-border-color: transparent transparent -border-color transparent;
-    -fx-border-width: 0 0 1 0;
+    -fx-accent: -control-pressed;
+    -fx-focus-color: -primary-color;
+    -fx-faint-focus-color: transparent;
 }
 
-.navigation-bar .button {
+/* ===== Text ===== */
+
+.label {
+    -fx-text-fill: -text-color;
+}
+
+.secondary-label,
+.version,
+.playback-time {
+    -fx-text-fill: -secondary-text;
+}
+
+.version {
+    -fx-font-size: 11px;
+    -fx-padding: 4 12;
+}
+
+.page-title {
+    -fx-font-size: 22px;
+}
+
+.panel-header {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+.hyperlink,
+.hyperlink:visited {
+    -fx-text-fill: -secondary-text;
+    -fx-border-color: transparent;
+    -fx-underline: false;
+}
+
+.hyperlink:hover,
+.hyperlink:focus-visible {
+    -fx-text-fill: -text-color;
+    -fx-underline: true;
+}
+
+/* ===== Buttons ===== */
+
+.button,
+.toggle-button {
+    -fx-background-color: -control;
+    -fx-background-insets: 0;
+    -fx-background-radius: 6;
+    -fx-border-color: transparent;
+    -fx-border-radius: 6;
+    -fx-text-fill: -text-color;
+    -fx-padding: 6 12;
+}
+
+.button:hover,
+.toggle-button:hover {
+    -fx-background-color: -control-hover;
+}
+
+.button:pressed,
+.toggle-button:selected {
+    -fx-background-color: -control-pressed;
+}
+
+.button:focus-visible,
+.toggle-button:focus-visible {
+    -fx-border-color: -primary-color;
+}
+
+.large-button {
+    -fx-pref-width: 220;
+    -fx-pref-height: 40;
+}
+
+.symbol-button {
+    -fx-background-color: transparent;
+    -fx-min-width: 32;
+    -fx-min-height: 32;
+    -fx-max-width: 32;
+    -fx-max-height: 32;
+    -fx-padding: 0;
+}
+
+.symbol {
+    -fx-fill: null;
+    -fx-stroke: -secondary-text;
+    -fx-stroke-width: 1.5;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+}
+
+.symbol-filled {
+    -fx-fill: -secondary-text;
+}
+
+.symbol-button:hover .symbol {
+    -fx-stroke: -text-color;
+}
+
+.symbol-button:hover .symbol-filled {
+    -fx-fill: -text-color;
+}
+
+/* ===== Fields and lists ===== */
+
+.text-field,
+.spinner,
+.combo-box-base,
+.choice-box {
+    -fx-background-color: -control;
+    -fx-background-insets: 0;
+    -fx-background-radius: 6;
+    -fx-border-color: transparent;
+    -fx-border-radius: 6;
+    -fx-text-fill: -text-color;
+}
+
+.text-field {
+    -fx-highlight-fill: -strong;
+    -fx-highlight-text-fill: -text-color;
+    -fx-padding: 6 8;
+}
+
+.combo-box-base,
+.choice-box {
+    -fx-min-height: 32;
+}
+
+.combo-box-base:hover,
+.choice-box:hover {
+    -fx-background-color: -control-hover;
+}
+
+.text-field:focused,
+.spinner:focused,
+.combo-box-base:focus-visible,
+.choice-box:focus-visible {
+    -fx-border-color: -primary-color;
+}
+
+.spinner .text-field {
     -fx-background-color: transparent;
     -fx-border-color: transparent;
-    -fx-text-fill: -secondary-text;
-    -fx-font-size: 12px;
-    -fx-font-weight: normal;
-    -fx-padding: 7 8;
+}
+
+.spinner .increment-arrow-button,
+.spinner .decrement-arrow-button,
+.combo-box-base > .arrow-button {
+    -fx-background-color: transparent;
+}
+
+.color-picker > .color-picker-label {
+    -fx-padding: 5 0 5 8;
+}
+
+.spinner .increment-arrow,
+.spinner .decrement-arrow,
+.combo-box-base > .arrow-button > .arrow,
+.choice-box > .open-button > .arrow,
+.titled-pane > .title > .arrow-button > .arrow {
+    -fx-background-color: -secondary-text;
+    -fx-background-insets: 0;
+    -fx-shape: "M0 1 L1 0 L5 4 L9 0 L10 1 L5 6 Z";
+    -fx-effect: null;
+    -fx-padding: 2.5 4;
+}
+
+.spinner .increment-arrow,
+.spinner .decrement-arrow {
+    -fx-padding: 1.8 3;
+}
+
+.spinner .increment-arrow {
+    -fx-shape: "M0 5 L1 6 L5 2 L9 6 L10 5 L5 0 Z";
+}
+
+.context-menu,
+.color-palette,
+.combo-box-popup > .list-view {
+    -fx-background-color: -panel-background;
+    -fx-background-insets: 0;
+    -fx-background-radius: 6;
+    -fx-border-color: -border-color;
+    -fx-border-radius: 6;
+    -fx-padding: 4;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.12), 12, 0, 0, 3);
+}
+
+.color-palette {
+    -fx-padding: 10;
+}
+
+.color-palette-region > .color-square.hover-square {
+    -fx-background-color: -panel-background;
+    -fx-border-color: -secondary-text;
+}
+
+.menu-item,
+.combo-box-popup > .list-view .list-cell {
+    -fx-background-color: transparent;
     -fx-background-radius: 4;
+    -fx-text-fill: -text-color;
+    -fx-padding: 6 10;
+}
+
+.menu-item:focused,
+.combo-box-popup > .list-view .list-cell:filled:hover,
+.combo-box-popup > .list-view .list-cell:filled:selected {
+    -fx-background-color: -control;
+}
+
+.menu-item:focused > .label {
+    -fx-text-fill: -text-color;
+}
+
+/* ===== Check boxes and switches ===== */
+
+.check-box > .box {
+    -fx-background-color: -strong, -panel-background;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 4, 3;
+    -fx-padding: 4;
+}
+
+.check-box:selected > .box {
+    -fx-background-color: -secondary-text;
+    -fx-background-insets: 0;
+}
+
+.check-box > .box > .mark {
+    -fx-shape: "M0 4 L1.2 2.8 L3.5 5 L8.3 0 L9.5 1.2 L3.5 7.4 Z";
+    -fx-padding: 3.5 4.5;
+}
+
+.check-box:selected > .box > .mark {
+    -fx-background-color: white;
+    -fx-background-insets: 0;
+}
+
+.check-box:focus-visible > .box {
+    -fx-background-color: -primary-color, -panel-background;
+}
+
+.check-box:focus-visible:selected > .box {
+    -fx-background-color: -primary-color, -secondary-text;
+    -fx-background-insets: 0, 2;
+}
+
+/* A check box drawn as a switch: the mark is the knob, moved by the padding. */
+.switch > .box {
+    -fx-background-color: -strong;
+    -fx-background-insets: 0;
+    -fx-background-radius: 11;
+    -fx-padding: 2 18 2 2;
+}
+
+.switch:selected > .box {
+    -fx-background-radius: 11;
+    -fx-padding: 2 2 2 18;
+}
+
+.switch > .box > .mark,
+.switch:selected > .box > .mark {
+    -fx-background-color: white;
+    -fx-background-radius: 9;
+    -fx-shape: null;
+    -fx-padding: 9;
+}
+
+.switch:focus-visible > .box {
+    -fx-background-color: -primary-color, -strong;
+    -fx-background-insets: 0, 2;
+}
+
+.switch:focus-visible:selected > .box {
+    -fx-background-color: -primary-color, -secondary-text;
+}
+
+/* ===== Sliders ===== */
+
+.slider > .track {
+    -fx-background-color: -control-pressed;
+    -fx-background-insets: 0;
+    -fx-background-radius: 2;
+    -fx-padding: 2;
+}
+
+.slider > .thumb {
+    -fx-background-color: -strong, -panel-background;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 8;
+    -fx-padding: 7;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.12), 3, 0, 0, 1);
+}
+
+.slider:hover > .thumb {
+    -fx-background-color: -secondary-text, -panel-background;
+}
+
+.slider:focus-visible > .thumb {
+    -fx-background-color: -primary-color, -panel-background;
+}
+
+.timeline > .passed {
+    -fx-background-color: -secondary-text;
+    -fx-background-radius: 2;
+}
+
+.timeline > .thumb,
+.timeline:hover > .thumb {
+    -fx-background-color: -secondary-text;
+    -fx-background-insets: 0;
+    -fx-padding: 6;
+    -fx-effect: null;
+}
+
+.timeline:focus-visible > .thumb {
+    -fx-background-color: -primary-color;
+}
+
+/* ===== Scrolling, dividers and other parts ===== */
+
+.scroll-pane,
+.scroll-pane > .viewport {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.scroll-bar {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.scroll-bar > .track,
+.scroll-bar > .increment-button,
+.scroll-bar > .decrement-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.scroll-bar .increment-arrow,
+.scroll-bar .decrement-arrow {
+    -fx-shape: null;
+    -fx-padding: 0;
+}
+
+.scroll-bar:vertical {
+    -fx-pref-width: 10;
+}
+
+.scroll-bar:horizontal {
+    -fx-pref-height: 10;
+}
+
+.scroll-bar > .thumb {
+    -fx-background-color: -control-pressed;
+    -fx-background-insets: 2;
+    -fx-background-radius: 5;
+}
+
+.scroll-bar > .thumb:hover,
+.scroll-bar > .thumb:pressed {
+    -fx-background-color: -strong;
+}
+
+.split-pane {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+/* A thin line at the start of a wider area that can be grabbed */
+.split-pane > .split-pane-divider {
+    -fx-background-color: transparent;
+    -fx-padding: 0 3;
+}
+
+.split-pane:horizontal > .split-pane-divider {
+    -fx-border-color: transparent transparent transparent -border-color;
+}
+
+.split-pane:vertical > .split-pane-divider {
+    -fx-border-color: -border-color transparent transparent transparent;
+}
+
+.split-pane > .split-pane-divider > .horizontal-grabber,
+.split-pane > .split-pane-divider > .vertical-grabber {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.separator > .line {
+    -fx-border-color: -border-color transparent transparent transparent;
+    -fx-border-insets: 0;
+}
+
+.tooltip {
+    -fx-background-color: #333333;
+    -fx-background-radius: 4;
+    -fx-text-fill: white;
+    -fx-font-size: 11px;
+    -fx-padding: 4 8;
+    -fx-effect: null;
+}
+
+.progress-indicator {
+    -fx-progress-color: -secondary-text;
+}
+
+.loading-pane {
+    -fx-background-color: rgba(255, 255, 255, 0.8);
+}
+
+/* ===== Dialogs ===== */
+
+.dialog-pane {
+    -fx-background-color: -panel-background;
+    -fx-padding: 12;
+}
+
+.dialog-pane:header > .header-panel {
+    -fx-background-color: transparent;
+    -fx-padding: 12 12 0 12;
+}
+
+.dialog-pane:header > .header-panel > .label {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+.dialog-pane > .content,
+.dialog-pane > .content.label {
+    -fx-padding: 12;
+}
+
+/* ===== Navigation bar ===== */
+
+.navigation-bar {
+    -fx-border-color: transparent transparent -border-color transparent;
+}
+
+/* Plain text steps: the current one is bold, the rest are grey. */
+.navigation-bar .button {
+    -fx-background-color: transparent;
+    -fx-text-fill: -secondary-text;
+    -fx-font-size: 13px;
+    -fx-padding: 4 6;
 }
 
 .navigation-bar .button:hover,
-.navigation-bar .button:focused {
-    -fx-background-color: #eef2f6;
+.navigation-bar .button:focused,
+.navigation-bar .button.breadcrumb-active {
     -fx-text-fill: -text-color;
 }
 
 .navigation-bar .button.breadcrumb-active {
-    -fx-text-fill: -primary-color;
     -fx-font-weight: bold;
-    -fx-border-color: transparent transparent -primary-color transparent;
-    -fx-border-width: 0 0 2 0;
 }
 
 .navigation-bar .button:disabled {
-    -fx-opacity: 0.42;
+    -fx-opacity: 0.5;
 }
 
-.breadcrumb-separator {
-    -fx-text-fill: #a4adb8;
+.navigation-bar .breadcrumb-separator {
+    -fx-text-fill: -strong;
+    -fx-font-size: 13px;
+}
+
+/* ===== Player ===== */
+
+.playback-time {
+    -fx-font-size: 12px;
+    -fx-min-width: 36;
+    -fx-alignment: center;
+}
+
+.hover-time {
+    -fx-background-color: #333333;
+    -fx-background-radius: 4;
+    -fx-text-fill: white;
+    -fx-font-size: 11px;
+    -fx-padding: 2 6;
+}
+
+.trim-bar {
+    -fx-background-color: -control;
+    -fx-background-radius: 4;
+}
+
+.trim-range {
+    -fx-fill: -control-pressed;
+    -fx-arc-width: 8;
+    -fx-arc-height: 8;
+}
+
+.trim-label {
     -fx-font-size: 11px;
 }
 
-.page-title {
-    -fx-font-size: 24px;
+/* ===== Overlay editor ===== */
+
+.overlay-video-column {
+    -fx-padding: 12 12 6 12;
+}
+
+.overlay-properties-column {
+    -fx-padding: 0 6 12 12;
+}
+
+.overlay-settings-content {
+    -fx-padding: 12 12 12 0;
+}
+
+.overlay-sidebar {
+    -fx-padding: 12 8;
+    -fx-pref-width: 104;
+}
+
+.overlay-sidebar .toggle-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: -secondary-text;
+    -fx-alignment: center-left;
+}
+
+.overlay-sidebar .toggle-button:hover,
+.overlay-sidebar .toggle-button:selected {
+    -fx-background-color: -control;
+    -fx-text-fill: -text-color;
+}
+
+.overlay-sidebar-content {
+    -fx-padding: 12 12 0 4;
+}
+
+.widget-card {
+    -fx-alignment: center-left;
+}
+
+.widget-card-name {
     -fx-font-weight: bold;
 }
 
-.status-error {
-    -fx-text-fill: #b42318;
-    -fx-wrap-text: true;
+.widget-card-description {
+    -fx-text-fill: -secondary-text;
+    -fx-font-size: 11px;
 }
 
-/* ==========================================================
-   Menu Bar
-   ========================================================== */
-
-.menu-bar {
-
-    -fx-background-color: -toolbar-background;
-
-    -fx-padding: 2 4 2 4;
-
+.layer-row {
+    -fx-background-radius: 6;
+    -fx-padding: 1 4 1 12;
 }
 
-.menu-bar .label {
-
-    -fx-text-fill: white;
-
+.layer-row:hover {
+    -fx-background-color: -control;
 }
 
-.menu:hover,
-.menu:showing {
-
-    -fx-background-color: -toolbar-hover;
-
-}
-
-.context-menu {
-
-    -fx-background-color: white;
-
-    -fx-border-color: -border-color;
-
-}
-
-/* ==========================================================
-   Tool Bar
-   ========================================================== */
-
-.tool-bar {
-
-    -fx-background-color: -toolbar-background;
-
-    -fx-padding: 8;
-
-    -fx-spacing: 8;
-
-}
-
-/* ==========================================================
-   Buttons
-   ========================================================== */
-
-.button {
-
-    -fx-background-color: white;
-
-    -fx-text-fill: -text-color;
-
-    -fx-background-radius: 4;
-
-    -fx-border-radius: 4;
-
-    -fx-border-color: -border-color;
-
-    -fx-padding: 6 12;
-
-    -fx-focus-color: -primary-color;
-
-    -fx-faint-focus-color: transparent;
-
-}
-
-.button:hover {
-
-    -fx-background-color: #edf4fb;
-
-}
-
-.button:pressed {
-
-    -fx-background-color: #d6e7fa;
-
-}
-
-/* ==========================================================
-   Labels
-   ========================================================== */
-
-.label {
-
-    -fx-text-fill: -text-color;
-
-}
-
-/* ==========================================================
-   Text Fields
-   ========================================================== */
-
-.text-field {
-
-    -fx-background-color: white;
-
-    -fx-text-fill: -text-color;
-
-    -fx-padding: 6 8;
-
-    -fx-background-radius: 4;
-
-    -fx-border-radius: 4;
-
-    -fx-border-color: -border-color;
-
-    -fx-focus-color: -primary-color;
-
-    -fx-faint-focus-color: transparent;
-
-}
-
-/* ==========================================================
-   SplitPane
-   ========================================================== */
-
-.split-pane {
-
+.inspector-section > .title {
     -fx-background-color: transparent;
-
+    -fx-border-color: -border-color transparent transparent transparent;
+    -fx-padding: 10 0;
 }
 
-.split-pane-divider {
-
-    -fx-background-color: -border-color;
-
+.inspector-section:focus-visible > .title > .arrow-button > .arrow {
+    -fx-background-color: -primary-color;
 }
 
-/* ==========================================================
-   ScrollPane
-   ========================================================== */
-
-.scroll-pane {
-
+.inspector-section > .content {
     -fx-background-color: transparent;
-
+    -fx-border-color: transparent;
+    -fx-padding: 6 0 16 0;
 }
 
-.scroll-pane > .viewport {
-
-    -fx-background-color: -panel-background;
-
+.inspector-section > .content > * {
+    -fx-padding: 0;
 }
 
-/* ==========================================================
-   Generic Panels
-   ========================================================== */
+.reset-button {
+    -fx-min-width: 20;
+    -fx-min-height: 20;
+    -fx-max-width: 20;
+    -fx-max-height: 20;
+}
 
-.panel {
+.overlay-grid-line {
+    -fx-stroke: rgba(255, 255, 255, 0.35);
+}
 
-    -fx-background-color: -panel-background;
+/* ===== Style gallery ===== */
 
+.style-gallery {
+    -fx-background-radius: 8;
     -fx-border-color: -border-color;
-
+    -fx-border-radius: 8;
+    -fx-padding: 12;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.15), 14, 0, 0, 3);
 }
 
-/* ==========================================================
-   Telemetry Values
-   ========================================================== */
-
-.telemetry-value {
-
-    -fx-font-family: "Noto Sans Mono";
-
+.style-category {
+    -fx-background-color: transparent;
+    -fx-text-fill: -secondary-text;
+    -fx-font-size: 12px;
+    -fx-padding: 4 10;
 }
 
-/* ==========================================================
-   Status Bar
-   ========================================================== */
-
-.status-bar {
-
-    -fx-background-color: white;
-
-    -fx-border-color: -border-color;
-
-    -fx-padding: 5 10;
-
+.style-category:selected {
+    -fx-text-fill: -text-color;
 }
 
-/* ==========================================================
-   Video Preview
-   ========================================================== */
-
-.video-preview {
-
-    -fx-background-color: black;
-
-    -fx-border-color: -border-color;
-
+.style-preview {
+    -fx-background-color: transparent;
+    -fx-font-size: 12px;
+    -fx-padding: 4;
 }
 
-/* ==========================================================
-   Inspector Panel
-   ========================================================== */
-
-.inspector-panel {
-
-    -fx-background-color: white;
-
-    -fx-border-color: -border-color;
-
+.style-preview-current {
+    -fx-border-color: -secondary-text;
 }
 
-/* ==========================================================
-   Timeline
-   ========================================================== */
-
-.timeline-panel {
-
-    -fx-background-color: white;
-
-    -fx-border-color: -border-color;
-
-}
-
-/* ==========================================================
-   Widget Palette
-   ========================================================== */
-
-.widget-panel {
-
-    -fx-background-color: white;
-
-    -fx-border-color: -border-color;
-
+.style-preview-background {
+    -fx-background-color: #6b7f94;
 }
