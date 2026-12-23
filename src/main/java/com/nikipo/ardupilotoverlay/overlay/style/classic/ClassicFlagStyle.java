@@ -17,7 +17,8 @@ import java.util.List;
 final class ClassicFlagStyle extends ClassicStateStyle {
 
     private static final String ID = "classicFlag";
-    private static final NumberProperty NOTCH = new NumberProperty(key(ID, "notch"), "Notch", 14.0, 0, 30, 2, Section.DETAILS);
+    private static final NumberProperty NOTCH =
+            new NumberProperty(key(ID, "notch"), "Notch", 14.0, 0, 30, 2, Section.DETAILS);
     private static final NumberProperty MIN_WIDTH =
             new NumberProperty(key(ID, "width"), "Smallest width", 170.0, 60, 500, 10, Section.LAYOUT);
     private static final double GAP = 11;

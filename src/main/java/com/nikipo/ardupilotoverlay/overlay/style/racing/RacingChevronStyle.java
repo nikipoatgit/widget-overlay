@@ -23,7 +23,8 @@ final class RacingChevronStyle extends RacingStyle {
 
     private static final String ID = "racingChevrons";
     private static final ColorProperty UP = new ColorProperty(key(ID, "up"), "Climbing", ORANGE, Section.COLORS);
-    private static final ColorProperty DOWN = new ColorProperty(key(ID, "down"), "Sinking", "#ffffffff", Section.COLORS);
+    private static final ColorProperty DOWN =
+            new ColorProperty(key(ID, "down"), "Sinking", "#ffffffff", Section.COLORS);
     private static final NumberProperty COUNT =
             new NumberProperty(key(ID, "count"), "Chevrons each way", 3.0, 1, 10, 1, Section.DETAILS);
     private static final NumberProperty WIDTH =

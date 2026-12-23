@@ -53,7 +53,8 @@ public class VideoInfo {
     }
 
     public void setEndSeconds(double endSeconds) {
-        this.endSeconds = clamp(endSeconds, Math.min(startSeconds + MIN_LENGTH_SECONDS, durationSeconds), durationSeconds);
+        this.endSeconds =
+                clamp(endSeconds, Math.min(startSeconds + MIN_LENGTH_SECONDS, durationSeconds), durationSeconds);
     }
 
     public boolean isMuted() {

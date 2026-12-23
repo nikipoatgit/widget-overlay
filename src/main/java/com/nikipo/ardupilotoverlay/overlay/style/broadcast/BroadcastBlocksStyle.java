@@ -42,7 +42,8 @@ final class BroadcastBlocksStyle extends BroadcastStyle {
         super(ID, "Block meter", subject, Broadcast.PANEL, "#ffffffff", 56, 25);
         limits = new Limits(subject);
         shape = new ChoiceProperty(key(ID, "shape"), "Blocks",
-                subject.kind() == Subject.Kind.SIGNAL ? "Rising" : "Level", List.of("Level", "Rising"), Section.DETAILS);
+                subject.kind() == Subject.Kind.SIGNAL ? "Rising" : "Level", List.of("Level", "Rising"),
+                Section.DETAILS);
         barColor = new ChoiceProperty(key(ID, "barColor"), "Side bar colour", "Accent",
                 List.of("Accent", "Same as blocks"), Section.COLORS);
     }

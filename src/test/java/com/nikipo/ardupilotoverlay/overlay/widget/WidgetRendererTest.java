@@ -18,12 +18,18 @@ class WidgetRendererTest {
 
     /** A see-through square of 100 units. */
     private static final WidgetStyle SQUARE = new WidgetStyle() {
-        @Override public String id() { return "square"; }
-        @Override public String name() { return "Square"; }
-        @Override public StyleCategory category() { return StyleCategory.MINIMAL; }
-        @Override public List<StyleProperty<?>> properties() { return List.of(SIZE, OPACITY, SHADOW); }
-        @Override public boolean applies(StyleProperty<?> property, StyleInput input) { return true; }
-        @Override public Size size(StyleInput input) { return new Size(100, 100); }
+        @Override
+        public String id() { return "square"; }
+        @Override
+        public String name() { return "Square"; }
+        @Override
+        public StyleCategory category() { return StyleCategory.MINIMAL; }
+        @Override
+        public List<StyleProperty<?>> properties() { return List.of(SIZE, OPACITY, SHADOW); }
+        @Override
+        public boolean applies(StyleProperty<?> property, StyleInput input) { return true; }
+        @Override
+        public Size size(StyleInput input) { return new Size(100, 100); }
 
         @Override
         public void paint(Graphics2D g, StyleInput input) {
@@ -62,7 +68,8 @@ class WidgetRendererTest {
 
     @Test
     void shadowHasItsOwnColorAndDistance() {
-        Color color = new Color(render(Map.of("shadow", 100, "shadow.color", "#ff0000ff")).getRGB(MARGIN - 3, 64), true);
+        Color color =
+                new Color(render(Map.of("shadow", 100, "shadow.color", "#ff0000ff")).getRGB(MARGIN - 3, 64), true);
         assertTrue(color.getRed() > 240 && color.getGreen() < 15);
         BufferedImage far = render(Map.of("shadow", 100, "shadow.distance", 20));
         int middle = far.getWidth() / 2;

@@ -9,7 +9,7 @@ package com.nikipo.ardupilotoverlay.overlay.style;
  * @param labelSize height of the font of the label
  */
 public record TextLook(String mark, String font, double valueSize, double labelSize,
-                String textColor, String labelColor, String accent, PanelLook panel) {
+                       String textColor, String labelColor, String accent, PanelLook panel) {
 
     public static final TextLook PLAIN = new TextLook("None", "Modern", 54, 20, "#ffffffff", "#ffffffb8", "#38bdf8ff",
             PanelLook.none());

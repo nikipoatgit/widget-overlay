@@ -18,8 +18,8 @@ public final class Main {
         logger.info("Version {} on {} {}", AppVersion.CURRENT,
                 System.getProperty("os.name"), System.getProperty("os.version"));
         // An installed app has no console, so unexpected errors would be lost.
-        Thread.setDefaultUncaughtExceptionHandler((thread, error) ->
-                logger.error("Unexpected error in {}", thread.getName(), error));
+        Thread.setDefaultUncaughtExceptionHandler(
+                (thread, error) -> logger.error("Unexpected error in {}", thread.getName(), error));
         VaapiDevice.loadSystemLibrary();
         Application.launch(MainApplication.class, args);
     }

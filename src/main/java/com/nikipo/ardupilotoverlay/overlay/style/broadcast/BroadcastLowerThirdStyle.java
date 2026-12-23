@@ -49,7 +49,8 @@ final class BroadcastLowerThirdStyle extends BroadcastStyle {
 
     @Override
     protected List<StyleProperty<?>> styleProperties() {
-        List<StyleProperty<?>> all = new ArrayList<>(List.of(WIDTH, side, BAR, SHOW_LINE, LINE, SHOW_ENDS, Drawing.TRACK));
+        List<StyleProperty<?>> all =
+                new ArrayList<>(List.of(WIDTH, side, BAR, SHOW_LINE, LINE, SHOW_ENDS, Drawing.TRACK));
         all.addAll(limits.properties());
         all.addAll(fill.properties());
         return all;

@@ -72,16 +72,23 @@ public class CsvParser implements TelemetryParser {
         addFloat(record, headers, timeUs, telemetry, telemetry.heading, TelemetryCapability.HEADING, "heading", "yaw");
         telemetry.addPosition(timeUs, readDouble(record, headers, "latitude", "lat"),
                 readDouble(record, headers, "longitude", "lng", "lon"));
-        addFloat(record, headers, timeUs, telemetry, telemetry.altitude, TelemetryCapability.ALTITUDE, "altitude", "alt");
-        addFloat(record, headers, timeUs, telemetry, telemetry.relativeAltitude, TelemetryCapability.RELATIVE_ALTITUDE, "relativealtitude", "relalt");
-        addFloat(record, headers, timeUs, telemetry, telemetry.groundSpeed, TelemetryCapability.GROUND_SPEED, "groundspeed", "speed");
+        addFloat(record, headers, timeUs, telemetry, telemetry.altitude, TelemetryCapability.ALTITUDE, "altitude",
+                "alt");
+        addFloat(record, headers, timeUs, telemetry, telemetry.relativeAltitude, TelemetryCapability.RELATIVE_ALTITUDE,
+                "relativealtitude", "relalt");
+        addFloat(record, headers, timeUs, telemetry, telemetry.groundSpeed, TelemetryCapability.GROUND_SPEED,
+                "groundspeed", "speed");
         addFloat(record, headers, timeUs, telemetry, telemetry.airSpeed, TelemetryCapability.AIR_SPEED, "airspeed");
-        addFloat(record, headers, timeUs, telemetry, telemetry.verticalSpeed, TelemetryCapability.VERTICAL_SPEED, "verticalspeed");
+        addFloat(record, headers, timeUs, telemetry, telemetry.verticalSpeed, TelemetryCapability.VERTICAL_SPEED,
+                "verticalspeed");
         addFloat(record, headers, timeUs, telemetry, telemetry.climbRate, TelemetryCapability.CLIMB_RATE, "climbrate");
-        addFloat(record, headers, timeUs, telemetry, telemetry.batteryVoltage, TelemetryCapability.BATTERY_VOLTAGE, "batteryvoltage", "voltage", "volt");
-        addFloat(record, headers, timeUs, telemetry, telemetry.batteryCurrent, TelemetryCapability.BATTERY_CURRENT, "batterycurrent", "current", "curr");
+        addFloat(record, headers, timeUs, telemetry, telemetry.batteryVoltage, TelemetryCapability.BATTERY_VOLTAGE,
+                "batteryvoltage", "voltage", "volt");
+        addFloat(record, headers, timeUs, telemetry, telemetry.batteryCurrent, TelemetryCapability.BATTERY_CURRENT,
+                "batterycurrent", "current", "curr");
         addFloat(record, headers, timeUs, telemetry, telemetry.windSpeed, TelemetryCapability.WIND_SPEED, "windspeed");
-        addFloat(record, headers, timeUs, telemetry, telemetry.windDirection, TelemetryCapability.WIND_DIRECTION, "winddirection", "winddir");
+        addFloat(record, headers, timeUs, telemetry, telemetry.windDirection, TelemetryCapability.WIND_DIRECTION,
+                "winddirection", "winddir");
     }
 
     private static void addDiscrete(CSVRecord record, Map<String, String> headers,

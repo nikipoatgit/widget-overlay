@@ -8,11 +8,16 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
 
 public class MainLayoutController {
-    @FXML private Parent navigationBar;
-    @FXML private NavigationBarController navigationBarController;
-    @FXML private StackPane pageArea;
-    @FXML private Node loadingPane;
-    @FXML private Label versionLabel;
+    @FXML
+    private Parent navigationBar;
+    @FXML
+    private NavigationBarController navigationBarController;
+    @FXML
+    private StackPane pageArea;
+    @FXML
+    private Node loadingPane;
+    @FXML
+    private Label versionLabel;
 
     @FXML
     private void initialize() {

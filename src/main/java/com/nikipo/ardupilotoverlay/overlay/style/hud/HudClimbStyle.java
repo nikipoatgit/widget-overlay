@@ -115,7 +115,8 @@ final class HudClimbStyle extends BaseStyle {
             if (end && input.get(NUMBERS)) {
                 String number = limits.numberAt(input, i == 0 ? 1 : 0);
                 numberFont(input).drawCentered(g, number,
-                        -direction * (input.get(BAR_WIDTH) + GAP + numberFont(input).width(number) / 2), y, text.labelColor(input));
+                        -direction * (input.get(BAR_WIDTH) + GAP + numberFont(input).width(number) / 2), y,
+                        text.labelColor(input));
             }
         }
         HudLook.line(g, 0, 0, 0, height, color, lineWidth);
@@ -123,8 +124,9 @@ final class HudClimbStyle extends BaseStyle {
     }
 
     private double scaleRoom(StyleInput input) {
-        return input.get(NUMBERS) ? input.get(BAR_WIDTH) + GAP + Math.max(numberFont(input).width(limits.numberAt(input, 0)),
-                numberFont(input).width(limits.numberAt(input, 1))) : input.get(BAR_WIDTH);
+        return input.get(
+                NUMBERS) ? input.get(BAR_WIDTH) + GAP + Math.max(numberFont(input).width(limits.numberAt(input, 0)),
+                        numberFont(input).width(limits.numberAt(input, 1))) : input.get(BAR_WIDTH);
     }
 
     private Lettering numberFont(StyleInput input) {

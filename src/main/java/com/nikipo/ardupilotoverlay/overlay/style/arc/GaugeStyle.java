@@ -63,7 +63,7 @@ final class GaugeStyle extends BaseStyle {
     protected boolean contentApplies(StyleProperty<?> property, StyleInput input) {
         return property == divisions ? input.get(SCALE)
                 : property == ArcDrawing.TIP_COLOR ? input.get(ArcDrawing.TIP)
-                : text.applies(property, input, input.get(SCALE) || input.get(ENDS));
+                        : text.applies(property, input, input.get(SCALE) || input.get(ENDS));
     }
 
     @Override

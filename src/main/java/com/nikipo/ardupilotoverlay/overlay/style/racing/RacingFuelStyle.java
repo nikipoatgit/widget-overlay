@@ -26,7 +26,8 @@ final class RacingFuelStyle extends BaseStyle {
 
     private static final String ID = "racingFuel";
     private static final LevelColors COLORS = RacingCellsStyle.COLORS;
-    private static final ColorProperty NEEDLE = new ColorProperty(key(ID, "needle"), "Needle", RacingStyle.ORANGE, Section.COLORS);
+    private static final ColorProperty NEEDLE =
+            new ColorProperty(key(ID, "needle"), "Needle", RacingStyle.ORANGE, Section.COLORS);
     private static final NumberProperty SEGMENTS =
             new NumberProperty(key(ID, "segments"), "Segments", 20.0, 5, 60, 1, Section.DETAILS);
     private static final NumberProperty THICKNESS =

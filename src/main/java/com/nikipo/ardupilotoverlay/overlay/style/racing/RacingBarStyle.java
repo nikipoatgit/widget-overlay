@@ -99,7 +99,8 @@ final class RacingBarStyle extends RacingStyle {
         // The last segment ends exactly at the end of the bar.
         double step = input.get(LENGTH) / (count - gap);
         for (int i = 0; i < count; i++) {
-            double height = input.get(HEIGHT) * (input.get(GROWING) ? 0.4 + 0.6 * scale.distanceFromZero(input, i, count) : 1);
+            double height =
+                    input.get(HEIGHT) * (input.get(GROWING) ? 0.4 + 0.6 * scale.distanceFromZero(input, i, count) : 1);
             g.setColor(scale.segment(input, reading.value(input), i, count));
             g.fill(new Rectangle2D.Double(i * step, bottom - height, step * (1 - gap), height));
         }

@@ -24,7 +24,7 @@ The documentation is written for people and is the only description of the code,
 - `docs/modules/`: `project`, `telemetry`, `media`, `overlay`, `export` and `ui`, with the traps of each module
 - `docs/how-to.md`: adding a widget, style, setting, log format or page
 - `docs/testing.md`: what to test for which change, and the list for a release
-- `docs/code-checks.md`: ArchUnit, Error Prone, Spotless and Dependabot. Do not run `spotlessApply` unless the owner asks for it
+- `docs/code-checks.md`: ArchUnit, Error Prone, Spotless and Dependabot. Run `./gradlew spotlessApply` after changing Java code
 - `docs/releasing.md`: version numbers, compatibility and installers. Read it before changing anything that is saved
 - `docs/known-issues.md`: what is untested or wrong; keep it up to date
 - `docs/design/`: the original plan. It describes the target of that time, not the code

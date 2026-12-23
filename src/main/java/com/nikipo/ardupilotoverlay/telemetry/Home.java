@@ -10,7 +10,7 @@ public record Home(double latitudeDegrees, double longitudeDegrees, double altit
         double longitudeDifference = Math.toRadians(longitude - longitudeDegrees);
         double a = Math.pow(Math.sin(latitudeDifference / 2), 2)
                 + Math.cos(Math.toRadians(latitudeDegrees)) * Math.cos(Math.toRadians(latitude))
-                * Math.pow(Math.sin(longitudeDifference / 2), 2);
+                        * Math.pow(Math.sin(longitudeDifference / 2), 2);
         return 2 * EARTH_RADIUS_METERS * Math.asin(Math.sqrt(a));
     }
 }

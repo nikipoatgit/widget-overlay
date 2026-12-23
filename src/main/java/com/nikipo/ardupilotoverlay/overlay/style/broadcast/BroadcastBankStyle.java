@@ -25,7 +25,8 @@ final class BroadcastBankStyle extends AttitudeStyle {
     private static final ColorProperty SKY = new ColorProperty(key(ID, "sky"), "Sky", "#5c93ffff", Section.COLORS);
     private static final ColorProperty GROUND =
             new ColorProperty(key(ID, "ground"), "Ground", "#5a4636ff", Section.COLORS);
-    private static final ColorProperty LINES = new ColorProperty(key(ID, "lines"), "Lines", "#ffffffff", Section.COLORS);
+    private static final ColorProperty LINES =
+            new ColorProperty(key(ID, "lines"), "Lines", "#ffffffff", Section.COLORS);
     private static final ColorProperty HEADER = Drawing.accent(Broadcast.BLUE);
     private static final ColorProperty LABEL_COLOR = Drawing.labelColor("#ffffffff");
     private static final NumberProperty WINDOW =
@@ -45,7 +46,8 @@ final class BroadcastBankStyle extends AttitudeStyle {
 
     @Override
     protected List<StyleProperty<?>> styleProperties() {
-        return List.of(WINDOW, HEIGHT, SKY, GROUND, LINES, HEADER, BroadcastAttitude.BANK_BAR, Drawing.TEXT, LABEL_COLOR,
+        return List.of(WINDOW, HEIGHT, SKY, GROUND, LINES, HEADER, BroadcastAttitude.BANK_BAR, Drawing.TEXT,
+                LABEL_COLOR,
                 FONT, VALUE_SIZE, LABEL_SIZE);
     }
 

@@ -11,7 +11,7 @@ package com.nikipo.ardupilotoverlay.overlay.style;
  * @param borderWidth 0 for no border; a border does not need a background
  */
 public record PanelLook(boolean shown, String color, boolean round, double corners, double padding,
-                 double borderWidth, String borderColor) {
+                        double borderWidth, String borderColor) {
 
     private static final String DARK = "#0f172a99";
     private static final String LIGHT_BORDER = "#ffffff80";

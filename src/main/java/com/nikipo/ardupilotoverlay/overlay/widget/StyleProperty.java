@@ -22,7 +22,8 @@ public sealed interface StyleProperty<T> {
      *             the unit system; otherwise empty
      */
     record NumberProperty(String key, String label, Double defaultValue, double min, double max, double step,
-                          Section section, String unit) implements StyleProperty<Double> {
+                          Section section, String unit)
+            implements StyleProperty<Double> {
 
         public NumberProperty(String key, String label, Double defaultValue, double min, double max, double step,
                               Section section) {
@@ -38,7 +39,8 @@ public sealed interface StyleProperty<T> {
 
     /** Colours are stored as #rrggbbaa. */
     record ColorProperty(String key, String label, String defaultValue,
-                         Section section) implements StyleProperty<String> {
+                         Section section)
+            implements StyleProperty<String> {
         @Override
         public String read(Object stored) {
             return stored instanceof String color && color.matches("#[0-9a-fA-F]{8}") ? color : defaultValue;
@@ -46,7 +48,8 @@ public sealed interface StyleProperty<T> {
     }
 
     record FlagProperty(String key, String label, Boolean defaultValue,
-                        Section section) implements StyleProperty<Boolean> {
+                        Section section)
+            implements StyleProperty<Boolean> {
         @Override
         public Boolean read(Object stored) {
             return stored instanceof Boolean flag ? flag : defaultValue;
@@ -54,7 +57,8 @@ public sealed interface StyleProperty<T> {
     }
 
     record ChoiceProperty(String key, String label, String defaultValue, List<String> options,
-                          Section section) implements StyleProperty<String> {
+                          Section section)
+            implements StyleProperty<String> {
         @Override
         public String read(Object stored) {
             return stored instanceof String choice && options.contains(choice) ? choice : defaultValue;
@@ -62,7 +66,8 @@ public sealed interface StyleProperty<T> {
     }
 
     record TextProperty(String key, String label, String defaultValue,
-                        Section section) implements StyleProperty<String> {
+                        Section section)
+            implements StyleProperty<String> {
         @Override
         public String read(Object stored) {
             return stored instanceof String text ? text : defaultValue;

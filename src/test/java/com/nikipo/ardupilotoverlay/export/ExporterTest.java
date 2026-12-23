@@ -93,7 +93,7 @@ class ExporterTest {
         Path file = directory.resolve(name);
         VideoEngine engine = new VideoEngine(project.getVideoFile());
         try {
-            new Exporter(project, engine).export(file, (done, all) -> { }, () -> false);
+            new Exporter(project, engine).export(file, (done, all) -> {}, () -> false);
         } finally {
             engine.close();
         }

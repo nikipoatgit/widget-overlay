@@ -105,7 +105,8 @@ final class RacingWindStyle extends BaseStyle {
             }
         }
         if (input.get(NORTH)) {
-            Lettering.of(input.get(RacingStyle.FONT), 24).drawCentered(g, "N", 0, -RADIUS + 9, input.color(Drawing.TEXT));
+            Lettering.of(input.get(RacingStyle.FONT), 24).drawCentered(g, "N", 0, -RADIUS + 9,
+                    input.color(Drawing.TEXT));
         }
     }
 }

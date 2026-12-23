@@ -46,7 +46,8 @@ public final class OverlayPainter {
                 .filter(WidgetInstance::isVisible).map(widget -> content(widget, videoSeconds)).toList();
         contents.parallelStream().forEach(content -> drawings.compute(content.widget().getId(),
                 (id, drawing) -> drawing != null && drawing.content().equals(content) ? drawing
-                        : new Drawing(content, WidgetRenderer.render(content.style(), content.input(), width, height))));
+                        : new Drawing(content,
+                                WidgetRenderer.render(content.style(), content.input(), width, height))));
         for (Content content : contents) {
             BufferedImage image = drawings.get(content.widget().getId()).image();
             g.drawImage(image,

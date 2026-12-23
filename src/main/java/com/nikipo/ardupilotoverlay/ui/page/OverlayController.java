@@ -9,7 +9,8 @@ import javafx.fxml.FXML;
 import javafx.scene.layout.BorderPane;
 
 public final class OverlayController implements Navigable {
-    @FXML private BorderPane root;
+    @FXML
+    private BorderPane root;
     private OverlayEditorView editor;
 
     @Override

@@ -23,7 +23,8 @@ import java.util.List;
 final class ClassicVarioStyle extends ClassicScaleStyle {
 
     private static final String ID = "classicVario";
-    private static final ColorProperty UP = new ColorProperty(key(ID, "up"), "Climbing", ClassicInk.GREEN, Section.COLORS);
+    private static final ColorProperty UP =
+            new ColorProperty(key(ID, "up"), "Climbing", ClassicInk.GREEN, Section.COLORS);
     private static final ColorProperty DOWN =
             new ColorProperty(key(ID, "down"), "Sinking", ClassicInk.AMBER, Section.COLORS);
     private static final ColorProperty TRACK = Drawing.track("#f5f2eb40");

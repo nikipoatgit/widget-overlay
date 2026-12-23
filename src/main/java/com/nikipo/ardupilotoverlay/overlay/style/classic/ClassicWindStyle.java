@@ -26,7 +26,8 @@ final class ClassicWindStyle extends ClassicCompassStyle {
     private static final double ARROW_LENGTH = 48;
 
     ClassicWindStyle(StyleCategory category, Subject subject) {
-        super(category, ID, "Wind dial", subject, new ClassicRose(ID, "None"), 40, true, PanelLook.disc(ClassicInk.FACE, 8));
+        super(category, ID, "Wind dial", subject, new ClassicRose(ID, "None"), 40, true,
+                PanelLook.disc(ClassicInk.FACE, 8));
     }
 
     @Override

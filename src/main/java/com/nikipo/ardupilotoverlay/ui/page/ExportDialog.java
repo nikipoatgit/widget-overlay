@@ -67,7 +67,7 @@ public final class ExportDialog extends Dialog<Void> {
                         // The first pictures are slow, so they say little about the rest.
                         updateMessage(seconds < 3 ? "Starting..."
                                 : done * 100L / all + " %   " + TimelineSlider.format(seconds / done * (all - done))
-                                + " left");
+                                        + " left");
                     }, this::isCancelled);
                 } catch (CancellationException e) {
                     logger.info("Export cancelled");

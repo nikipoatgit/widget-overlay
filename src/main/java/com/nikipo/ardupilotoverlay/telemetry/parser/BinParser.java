@@ -70,9 +70,11 @@ public class BinParser implements TelemetryParser {
         while (r.remaining() >= 3) {
 
             int h1 = r.uint8();
-            if (h1 != HEAD1) continue;
+            if (h1 != HEAD1)
+                continue;
 
-            if (r.remaining() < 2) break;
+            if (r.remaining() < 2)
+                break;
             int afterH1 = r.position();
             int h2 = r.uint8();
             if (h2 != HEAD2) {
@@ -82,7 +84,8 @@ public class BinParser implements TelemetryParser {
                 continue;
             }
 
-            if (r.remaining() < 1) break;
+            if (r.remaining() < 1)
+                break;
             int type = r.uint8();
 
             FormatDef def = formats.get(type);
@@ -95,7 +98,8 @@ public class BinParser implements TelemetryParser {
             }
 
             int recordStart = r.position();
-            if (r.remaining() < def.size()) break; // truncated trailing record
+            if (r.remaining() < def.size())
+                break; // truncated trailing record
 
             Map<String, Object> fields;
             try {
@@ -142,7 +146,8 @@ public class BinParser implements TelemetryParser {
             case "MSG" -> detectVehicle(String.valueOf(fields.get("Message")));
 
             case "ATT" -> {
-                if (timeUs == null) break;
+                if (timeUs == null)
+                    break;
                 Float roll = asFloat(fields.get("Roll"));
                 Float pitch = asFloat(fields.get("Pitch"));
                 Float yaw = asFloat(fields.get("Yaw"));
@@ -152,7 +157,8 @@ public class BinParser implements TelemetryParser {
             }
 
             case "GPS" -> {
-                if (timeUs == null || !isFirstInstance(fields)) break;
+                if (timeUs == null || !isFirstInstance(fields))
+                    break;
                 // ASSUMPTION: Lat/Lng stored as raw int32 degrees*1e7 ('L').
                 Object latRaw = fields.get("Lat");
                 Object lngRaw = firstField(fields, "Lng", "Lon");
@@ -170,13 +176,15 @@ public class BinParser implements TelemetryParser {
             }
 
             case "POS" -> {
-                if (timeUs == null) break;
+                if (timeUs == null)
+                    break;
                 Float relAlt = asFloat(firstField(fields, "RelHomeAlt", "RelOriginAlt"));
                 t.add(RELATIVE_ALTITUDE, t.relativeAltitude, timeUs, relAlt);
             }
 
             case "CTUN" -> {
-                if (timeUs == null) break;
+                if (timeUs == null)
+                    break;
                 Float climb = asFloat(firstField(fields, "ClimbRate", "CRt"));
                 t.add(CLIMB_RATE, t.climbRate, timeUs, climb);
                 Float vspd = asFloat(fields.get("VSpd"));
@@ -184,13 +192,15 @@ public class BinParser implements TelemetryParser {
             }
 
             case "ARSP" -> {
-                if (timeUs == null || !isFirstInstance(fields)) break;
+                if (timeUs == null || !isFirstInstance(fields))
+                    break;
                 Float airspeed = asFloat(fields.get("Airspeed"));
                 t.add(AIR_SPEED, t.airSpeed, timeUs, airspeed);
             }
 
             case "BAT" -> {
-                if (timeUs == null) break;
+                if (timeUs == null)
+                    break;
                 if (isFirstInstance(fields)) {
                     addBatteryFields(t, timeUs, fields);
                 }
@@ -198,11 +208,13 @@ public class BinParser implements TelemetryParser {
 
             case "CURR" -> {
                 // Pre-"Instance"-field firmware; single implicit battery.
-                if (timeUs != null) addBatteryFields(t, timeUs, fields);
+                if (timeUs != null)
+                    addBatteryFields(t, timeUs, fields);
             }
 
             case "WIND" -> {
-                if (timeUs == null) break;
+                if (timeUs == null)
+                    break;
                 Float speed = asFloat(fields.get("Speed"));
                 Float dir = asFloat(fields.get("Direction"));
                 t.add(WIND_SPEED, t.windSpeed, timeUs, speed);
@@ -213,19 +225,22 @@ public class BinParser implements TelemetryParser {
             // or "RSSI" record depending on firmware/setup. The value
             // is converted to percent.
             case "RAD" -> {
-                if (timeUs == null) break;
+                if (timeUs == null)
+                    break;
                 Integer rssi = asInt(fields.get("RSSI"));
                 t.add(RSSI, t.rssi, timeUs, rssi == null ? null : Math.round(rssi * 100 / 254f));
             }
             case "RSSI" -> {
-                if (timeUs == null) break;
+                if (timeUs == null)
+                    break;
                 // ASSUMPTION: the receiver's signal strength is a fraction from 0 to 1.
                 Float rssi = asFloat(firstField(fields, "RXRSSI", "RSSI"));
                 t.add(RSSI, t.rssi, timeUs, rssi == null ? null : Math.round(rssi * 100));
             }
 
             case "MODE" -> {
-                if (timeUs == null) break;
+                if (timeUs == null)
+                    break;
                 Integer mode = asInt(fields.get("Mode"));
                 if (mode != null) {
                     String modeName = (vehicle == null ? Vehicle.COPTER : vehicle).modeName(mode);
@@ -236,7 +251,8 @@ public class BinParser implements TelemetryParser {
             // ASSUMPTION: armed state derived from EV ids 10/11 - verify
             // against your firmware's LogEvent enum if this looks wrong.
             case "EV" -> {
-                if (timeUs == null) break;
+                if (timeUs == null)
+                    break;
                 Integer id = asInt(fields.get("Id"));
                 if (id != null && (id == EVENT_ARMED || id == EVENT_DISARMED)) {
                     if (t.armed.isEmpty()) {
@@ -303,7 +319,8 @@ public class BinParser implements TelemetryParser {
     private static Object firstField(Map<String, Object> fields, String... names) {
         for (String n : names) {
             Object v = fields.get(n);
-            if (v != null) return v;
+            if (v != null)
+                return v;
         }
         return null;
     }
@@ -440,7 +457,8 @@ public class BinParser implements TelemetryParser {
         String fixedString(int len) {
             int end = pos;
             int limit = pos + len;
-            while (end < limit && data[end] != 0) end++;
+            while (end < limit && data[end] != 0)
+                end++;
             String s = new String(data, pos, end - pos, StandardCharsets.US_ASCII);
             pos = limit;
             return s;
@@ -448,7 +466,10 @@ public class BinParser implements TelemetryParser {
 
         Object readByFormat(char type) {
             return switch (type) {
-                case 'a' -> { pos += 64; yield null; } // int16_t[32], unused
+                case 'a' -> {
+                    pos += 64;
+                    yield null;
+                } // int16_t[32], unused
                 case 'b' -> (int) int8();
                 case 'B' -> uint8();
                 case 'h' -> (int) int16();
@@ -457,7 +478,7 @@ public class BinParser implements TelemetryParser {
                 case 'I' -> uint32();
                 case 'f' -> float32();
                 case 'd' -> float64();
-                case 'Q' -> int64();  // treated as signed long; ArduPilot values fit comfortably
+                case 'Q' -> int64(); // treated as signed long; ArduPilot values fit comfortably
                 case 'q' -> int64();
                 case 'n' -> fixedString(4);
                 case 'N' -> fixedString(16);

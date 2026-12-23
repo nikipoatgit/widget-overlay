@@ -117,10 +117,11 @@ final class InspectorPanel extends VBox {
         for (StyleProperty<?> property : properties) {
             rows.getChildren().add(new PropertyRow(widget, property, document.getUnitSystem(), commands,
                     number -> property == WidgetStyle.ROTATION && state.snapToRightAnglesProperty().get()
-                            ? Snapper.snapAngle(number) : number, () -> {
-                showTitle.run();
-                onChange.run();
-            }));
+                            ? Snapper.snapAngle(number) : number,
+                    () -> {
+                        showTitle.run();
+                        onChange.run();
+                    }));
         }
         showTitle.run();
         pane.getStyleClass().add("inspector-section");

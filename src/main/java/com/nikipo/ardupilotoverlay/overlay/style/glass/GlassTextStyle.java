@@ -24,7 +24,8 @@ final class GlassTextStyle extends TextStyle {
     /** @param valueSize smaller for long texts such as a position */
     GlassTextStyle(Subject subject, double valueSize) {
         super(StyleCategory.GLASS, ID, "Glass panel", subject,
-                new TextLook("None", "Inter", valueSize, 20, "#ffffffff", GlassStyle.SOFT_WHITE, GlassStyle.ICE, PANEL));
+                new TextLook("None", "Inter", valueSize, 20, "#ffffffff", GlassStyle.SOFT_WHITE, GlassStyle.ICE,
+                        PANEL));
     }
 
     @Override

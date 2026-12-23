@@ -91,8 +91,8 @@ public final class TLogParser implements TelemetryParser {
         if (message == null) {
             return end - position;
         }
-        if (checksum(data, start + 1, checksumStart, message.checksumSeed)
-                != (bytes.getShort(checksumStart) & 0xFFFF)) {
+        if (checksum(data, start + 1, checksumStart,
+                message.checksumSeed) != (bytes.getShort(checksumStart) & 0xFFFF)) {
             return 0;
         }
 

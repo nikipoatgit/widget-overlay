@@ -93,7 +93,8 @@ final class GlassBatteryStyle extends GlassStyle {
             Color color = Drawing.faded(LEVELS.of(input, fraction), input.get(STRENGTH) / 100);
             float end = (float) (width * fraction);
             float soft = fraction < 1 ? SOFT_END : 0.1f;
-            g.setPaint(new GradientPaint(end - soft, 0, color, end + (fraction < 1 ? soft : 0), 0, Drawing.faded(color, 0)));
+            g.setPaint(new GradientPaint(end - soft, 0, color, end + (fraction < 1 ? soft : 0), 0,
+                    Drawing.faded(color, 0)));
             g.fill(capsule);
         }
     }

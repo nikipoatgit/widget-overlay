@@ -94,7 +94,8 @@ final class LaunchStatusStyle extends BaseStyle {
         double radius = (input.get(RING_SIZE) - width) / 2;
         Drawing.arc(g, radius, 0, 360, width, BasicStroke.CAP_BUTT, color);
         switch (level) {
-            case NEUTRAL -> { }
+            case NEUTRAL -> {
+            }
             case AUTOMATIC -> g.fill(circle(radius * 0.45));
             case GOOD -> g.fill(circle(radius));
             case WARNING -> g.fill(new Arc2D.Double(-radius, -radius, 2 * radius, 2 * radius, 180, 180,

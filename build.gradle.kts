@@ -99,8 +99,6 @@ tasks.test {
 }
 
 spotless {
-    // "build" does not depend on it. See docs/code-checks.md.
-    isEnforceCheck = false
     java {
         eclipse("4.35").configFile("config/formatter.properties")
         removeUnusedImports()

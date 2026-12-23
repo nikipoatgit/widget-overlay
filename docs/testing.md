@@ -17,7 +17,7 @@ fix it. Name tests after what should happen, such as `failedSavingKeepsTheOldFil
 
 ## Before you hand in a change
 
-1. `./gradlew build` succeeds, without new warnings.
+1. `./gradlew spotlessApply` and then `./gradlew build` succeed, without new warnings.
 2. You started the app and used what you changed.
 3. You tried the part of the list below that belongs to it.
 4. Documentation and `CHANGELOG.md` are up to date.

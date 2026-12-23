@@ -87,7 +87,8 @@ final class GlassStripStyle extends GlassStyle {
         if (input.get(VALUE)) {
             g.setColor(input.color(BOX));
             g.fill(new RoundRectangle2D.Double(0, 0, box, height, height, height));
-            font.drawCentered(g, reading.text(input) + reading.unit(input), box / 2, height / 2, input.color(Drawing.TEXT));
+            font.drawCentered(g, reading.text(input) + reading.unit(input), box / 2, height / 2,
+                    input.color(Drawing.TEXT));
         }
     }
 

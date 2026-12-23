@@ -52,10 +52,12 @@ final class HudTapeStyle extends BaseStyle {
                 List.of("Left", "Right"), Section.LAYOUT);
         this.range = new NumberProperty(key(ID, "range"), "Visible range", 4 * subject.step(), 1, 10_000, 10,
                 Section.SCALE, subject.number().usualUnit());
-        this.step = new NumberProperty(key(ID, "step"), "Number every", subject.step(), 1, 10_000, 5, Section.SCALE, subject.number().usualUnit());
+        this.step = new NumberProperty(key(ID, "step"), "Number every", subject.step(), 1, 10_000, 5, Section.SCALE,
+                subject.number().usualUnit());
         // Heights can be below the start, but there is no speed below zero.
         this.lowest = new NumberProperty(key(ID, "lowest"), "Scale starts at",
-                subject.icon() == Icon.ALTITUDE ? -1000.0 : subject.min(), -100_000, 100_000, 10, Section.SCALE, subject.number().usualUnit());
+                subject.icon() == Icon.ALTITUDE ? -1000.0 : subject.min(), -100_000, 100_000, 10, Section.SCALE,
+                subject.number().usualUnit());
     }
 
     @Override

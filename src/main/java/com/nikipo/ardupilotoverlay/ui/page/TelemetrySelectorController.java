@@ -17,8 +17,10 @@ import static com.nikipo.ardupilotoverlay.ui.control.FileDialogs.chooseFile;
 public class TelemetrySelectorController implements Navigable {
     private UIOrchestrator orchestrator;
 
-    @FXML private Label currentFileLabel;
-    @FXML private Hyperlink keepLink;
+    @FXML
+    private Label currentFileLabel;
+    @FXML
+    private Hyperlink keepLink;
 
     @FXML
     private void initialize() {

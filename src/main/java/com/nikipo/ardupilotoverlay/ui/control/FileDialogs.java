@@ -27,20 +27,17 @@ public final class FileDialogs {
                     "*.ts",
                     "*.mts",
                     "*.m2ts",
-                    "*.3gp"
-            );
+                    "*.3gp");
 
     public static final FileChooser.ExtensionFilter TELEMETRY =
             new FileChooser.ExtensionFilter(
                     "Telemetry Files",
-                    "*.bin", "*.tlog", "*.csv"
-            );
+                    "*.bin", "*.tlog", "*.csv");
 
     public static final FileChooser.ExtensionFilter PROJECT =
             new FileChooser.ExtensionFilter(
                     "Overlay Project",
-                    "*.json"
-            );
+                    "*.json");
 
     private static final Preferences PREFERENCES = AppPreferences.node();
 

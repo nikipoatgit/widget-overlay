@@ -16,7 +16,9 @@ import java.util.function.Function;
  */
 public record StatusReading(TextProperty label, Function<String, Level> level) implements Reading {
 
-    public enum Level { NEUTRAL, AUTOMATIC, GOOD, WARNING, BAD }
+    public enum Level {
+        NEUTRAL, AUTOMATIC, GOOD, WARNING, BAD
+    }
 
     private static final Set<String> RETURNING = Set.of("RTL", "QRTL", "SMART_RTL", "LAND", "QLAND",
             "SURFACE", "BRAKE", "AVOID_ADSB");

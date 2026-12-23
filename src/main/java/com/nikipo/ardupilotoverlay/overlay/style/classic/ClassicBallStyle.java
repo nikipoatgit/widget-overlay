@@ -23,7 +23,8 @@ final class ClassicBallStyle extends AttitudeStyle {
     private static final String ID = "classicBall";
     private static final ColorProperty SKY = new ColorProperty("sky", "Sky", "#4f8fb8ff", Section.COLORS);
     private static final ColorProperty GROUND = new ColorProperty("ground", "Ground", "#7c5a3cff", Section.COLORS);
-    private static final ColorProperty LINES = new ColorProperty("lineColor", "Lines", ClassicInk.WHITE, Section.COLORS);
+    private static final ColorProperty LINES =
+            new ColorProperty("lineColor", "Lines", ClassicInk.WHITE, Section.COLORS);
     private static final ColorProperty AIRCRAFT =
             new ColorProperty("aircraftColor", "Aircraft and pointer", ClassicInk.ORANGE, Section.COLORS);
     private static final double RADIUS = 178;

@@ -49,7 +49,8 @@ final class ClassicScale {
         this.signed = subject.kind() != Subject.Kind.CLIMB;
         // At most eight steps, so the numbers have room.
         double wanted = (subject.max() - subject.min()) / subject.step() > 8 ? 2 * subject.step() : subject.step();
-        this.step = new NumberProperty("classic.step", "Number every", wanted, 0.1, 10_000, 1, Section.SCALE, subject.number().usualUnit());
+        this.step = new NumberProperty("classic.step", "Number every", wanted, 0.1, 10_000, 1, Section.SCALE,
+                subject.number().usualUnit());
     }
 
     List<StyleProperty<?>> properties() {

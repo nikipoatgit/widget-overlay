@@ -57,7 +57,8 @@ final class MinimalRulerStyle extends BaseStyle {
         this.text = new MinimalText(ID, subject, 60, false);
         this.range = new NumberProperty(key(ID, "range"), "Visible range", 4 * subject.step(), 1, 100_000, 5,
                 Section.SCALE, subject.number().usualUnit());
-        this.step = new NumberProperty(key(ID, "step"), "Number every", subject.step(), 0.1, 10_000, 1, Section.SCALE, subject.number().usualUnit());
+        this.step = new NumberProperty(key(ID, "step"), "Number every", subject.step(), 0.1, 10_000, 1, Section.SCALE,
+                subject.number().usualUnit());
     }
 
     @Override

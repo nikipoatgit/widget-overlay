@@ -59,9 +59,11 @@ final class RacingLeanStyle extends AttitudeStyle {
     protected boolean contentApplies(StyleProperty<?> property, StyleInput input) {
         if (List.of(RacingStyle.ACCENT, RacingScale.LIMIT_COLOR, RacingStyle.TRACK, RANGE, LIMIT, SEGMENTS, THICKNESS)
                 .contains(property)) {
-            return input.get(ROLL_SCALE) && (property != RacingScale.LIMIT_COLOR || input.get(LIMIT) < input.get(RANGE));
+            return input.get(ROLL_SCALE)
+                    && (property != RacingScale.LIMIT_COLOR || input.get(LIMIT) < input.get(RANGE));
         }
-        if (property == RacingStyle.LABEL_COLOR || property == RacingStyle.LABEL_SIZE || property == RacingSlant.ANGLE) {
+        if (property == RacingStyle.LABEL_COLOR || property == RacingStyle.LABEL_SIZE
+                || property == RacingSlant.ANGLE) {
             return input.get(NUMBERS);
         }
         return property != RacingStyle.FONT || input.get(NUMBERS) || input.get(ROLL_SCALE);
@@ -119,7 +121,8 @@ final class RacingLeanStyle extends AttitudeStyle {
     }
 
     /** Ends at an invisible circle, so that it never crosses the arc or the numbers. */
-    private static void paintHorizon(Graphics2D g, StyleInput input, Attitude attitude, double unitsPerDegree, Color color) {
+    private static void paintHorizon(Graphics2D g, StyleInput input, Attitude attitude, double unitsPerDegree,
+                                     Color color) {
         double distance = attitude.pitch() * unitsPerDegree;
         if (Math.abs(distance) < HORIZON_RADIUS) {
             double half = Math.sqrt(HORIZON_RADIUS * HORIZON_RADIUS - distance * distance);

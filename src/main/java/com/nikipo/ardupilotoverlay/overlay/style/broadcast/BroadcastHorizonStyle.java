@@ -65,7 +65,8 @@ final class BroadcastHorizonStyle extends AttitudeStyle {
 
     @Override
     protected Size contentSize(StyleInput input) {
-        return new Size(Math.max(input.get(WIDTH), tagWidth(input)), VIEW_HEIGHT + tagHeight(input) + scaleHeight(input));
+        return new Size(Math.max(input.get(WIDTH), tagWidth(input)),
+                VIEW_HEIGHT + tagHeight(input) + scaleHeight(input));
     }
 
     @Override

@@ -10,8 +10,9 @@ package com.nikipo.ardupilotoverlay.overlay.style;
  * @param trackColor   of the path ahead and the distance rings
  */
 public record MapLook(double width, double height, PanelLook panel, boolean follow, boolean arrow, boolean colorBySpeed,
-               boolean northArrow, boolean scaleBar, boolean rings, String pathColor, String dotColor, String trackColor,
-               String font) {
+                      boolean northArrow, boolean scaleBar, boolean rings, String pathColor, String dotColor,
+                      String trackColor,
+                      String font) {
 
     public static MapLook wholeFlight(PanelLook panel) {
         return new MapLook(360, 360, panel, false, false, false, false, false, false, "#38bdf8ff", "#ffffffff",

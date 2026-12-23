@@ -7,7 +7,7 @@ or SonarQube.
 |---|---|---|
 | ArchUnit | Packages that use each other in the wrong direction | With `./gradlew test` |
 | Error Prone | Common programming mistakes | With every compilation |
-| Spotless | Code that is not formatted | Only by hand |
+| Spotless | Code that is not formatted | With `./gradlew build` |
 | Dependabot | Outdated libraries | On GitHub, monthly |
 
 ## ArchUnit
@@ -50,12 +50,7 @@ unused imports.
 ./gradlew spotlessApply     # formats them
 ```
 
-**The existing code has not been formatted with it yet**, so `spotlessCheck` fails and is not part of
-`./gradlew build`. Do not run `spotlessApply` as part of another change. It would hide your change among
-hundreds of others.
-
-Once the code has been formatted, in a commit of its own, delete the line `isEnforceCheck = false` in
-`build.gradle.kts`. From then on, `build` fails for unformatted code, and `spotlessApply` repairs it.
+**When it fails**, run `./gradlew spotlessApply` and look at what changed. Do not break lines by hand to please it.
 
 ## Dependabot
 

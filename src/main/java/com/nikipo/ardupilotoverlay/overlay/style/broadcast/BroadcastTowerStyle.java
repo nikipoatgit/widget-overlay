@@ -40,7 +40,8 @@ final class BroadcastTowerStyle extends BroadcastStyle {
 
     BroadcastTowerStyle(Subject subject) {
         super(ID, "Timing tower", subject, Broadcast.PANEL, "#0e131bff", 50, 25);
-        step = new NumberProperty(key(ID, "step"), "Number every", subject.step() / 2, 0.1, 10_000, 1, Section.SCALE, subject.number().usualUnit());
+        step = new NumberProperty(key(ID, "step"), "Number every", subject.step() / 2, 0.1, 10_000, 1, Section.SCALE,
+                subject.number().usualUnit());
     }
 
     /** Both sides look the same. */

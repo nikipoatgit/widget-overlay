@@ -21,8 +21,10 @@ import static com.nikipo.ardupilotoverlay.ui.control.FileDialogs.chooseFile;
 import static com.nikipo.ardupilotoverlay.util.FileUtility.getFileNameWithoutExtension;
 
 public class HomeController implements Navigable {
-    @FXML private VBox root;
-    @FXML private VBox recentProjects;
+    @FXML
+    private VBox root;
+    @FXML
+    private VBox recentProjects;
     private UIOrchestrator orchestrator;
 
     @FXML

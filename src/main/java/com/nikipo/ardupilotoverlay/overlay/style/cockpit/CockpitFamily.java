@@ -51,7 +51,7 @@ public final class CockpitFamily implements StyleFamily {
                     new MapStyle(CATEGORY, "radar", "Radar", MapLook.following(PanelLook.disc(CockpitStyle.GLASS, 0))
                             .withFont("B612").withColors("#6fd6ecff", "#ffffffff")),
                     new MapStyle(CATEGORY, "cockpitChart", "Chart", MapLook.wholeFlight(
-                                    PanelLook.box(CockpitStyle.GLASS, 8, 0)).withSize(360, 300).withArrow()
+                            PanelLook.box(CockpitStyle.GLASS, 8, 0)).withSize(360, 300).withArrow()
                             .withDetails().withFont("B612").withColors("#6fd6ecff", "#ffffffff")));
         };
     }

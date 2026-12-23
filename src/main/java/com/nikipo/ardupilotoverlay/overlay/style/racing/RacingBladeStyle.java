@@ -70,7 +70,8 @@ final class RacingBladeStyle extends RacingStyle {
         } else {
             all.add(ACCENT);
         }
-        all.addAll(List.of(SHOW_LABEL, Drawing.TEXT, LABEL_COLOR, BLADE_WIDTH, MIN_LENGTH, valueSize, LABEL_SIZE, align));
+        all.addAll(
+                List.of(SHOW_LABEL, Drawing.TEXT, LABEL_COLOR, BLADE_WIDTH, MIN_LENGTH, valueSize, LABEL_SIZE, align));
         return all;
     }
 
@@ -120,8 +121,9 @@ final class RacingBladeStyle extends RacingStyle {
         }
         Color color = reading instanceof StatusReading status
                 ? RacingTagStyle.COLORS.of(input, status.level(input))
-                : signal ? RacingCellsStyle.COLORS.of(input, limits.fraction(input, ((NumberReading) reading).value(input)))
-                : input.color(ACCENT);
+                : signal ? RacingCellsStyle.COLORS.of(input,
+                        limits.fraction(input, ((NumberReading) reading).value(input)))
+                        : input.color(ACCENT);
         paintBlade(g, input, length, 0, filled, color);
     }
 

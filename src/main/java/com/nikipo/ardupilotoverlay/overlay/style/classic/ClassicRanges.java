@@ -27,7 +27,8 @@ final class ClassicRanges {
     private final List<StyleProperty<?>> settings;
     private final BiFunction<StyleInput, Double, Color> colorAt;
 
-    private ClassicRanges(boolean shown, List<StyleProperty<?>> settings, BiFunction<StyleInput, Double, Color> colorAt) {
+    private ClassicRanges(boolean shown, List<StyleProperty<?>> settings,
+                          BiFunction<StyleInput, Double, Color> colorAt) {
         this.shown = new FlagProperty("classic.ranges", "Coloured ranges", shown, Section.SCALE);
         this.settings = settings;
         this.colorAt = colorAt;

@@ -18,8 +18,10 @@ public class MediaSelectorController implements Navigable {
     private final ProjectManager manager = ProjectManager.getInstance();
     private UIOrchestrator orchestrator;
 
-    @FXML private Label currentFileLabel;
-    @FXML private Hyperlink skipLink;
+    @FXML
+    private Label currentFileLabel;
+    @FXML
+    private Hyperlink skipLink;
 
     @FXML
     private void initialize() {

@@ -19,7 +19,8 @@ import java.util.List;
 final class ClassicChargeStyle extends ClassicGaugeStyle {
 
     private static final String ID = "classicCharge";
-    private static final TextProperty EMPTY = new TextProperty(key(ID, "empty"), "Mark for empty", "E", Section.CONTENT);
+    private static final TextProperty EMPTY =
+            new TextProperty(key(ID, "empty"), "Mark for empty", "E", Section.CONTENT);
     private static final TextProperty FULL = new TextProperty(key(ID, "full"), "Mark for full", "F", Section.CONTENT);
     private static final NumberProperty DIVISIONS =
             new NumberProperty(key(ID, "divisions"), "Scale divisions", 4.0, 1, 12, 1, Section.SCALE);

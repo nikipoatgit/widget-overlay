@@ -38,7 +38,7 @@ public final class ArcFamily implements StyleFamily {
                     MapLook.wholeFlight(PanelLook.box("#0f172a80", 18, 0)).coloredBySpeed()
                             .withFont(ArcDrawing.FONT)));
             case NUMBER, STATE, POSITION ->
-                    List.of(new ArcBadgeStyle(CATEGORY, subject), new ArcBracketStyle(CATEGORY, subject), text);
+                List.of(new ArcBadgeStyle(CATEGORY, subject), new ArcBracketStyle(CATEGORY, subject), text);
         };
     }
 }

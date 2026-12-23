@@ -112,7 +112,7 @@ final class LaunchText {
      * @return where the text starts
      */
     double paintValue(Graphics2D g, StyleInput input, String value, String unit, String widest,
-                    double x, double baseline, double anchor, double maxWidth) {
+                      double x, double baseline, double anchor, double maxWidth) {
         // The degree sign belongs directly to its number, at the same size.
         boolean degrees = unit.startsWith("°");
         double gap = unit.isEmpty() || degrees ? 0 : input.get(valueSize) * 0.16;

@@ -23,7 +23,8 @@ final class HudDialStyle extends BaseStyle {
     private static final String ID = "hudDial";
     private static final NumberProperty DIAMETER =
             new NumberProperty(key(ID, "diameter"), "Diameter", 210.0, 120, 500, 10, Section.LAYOUT);
-    private static final NumberProperty DOTS = new NumberProperty(key(ID, "dots"), "Dots", 21.0, 3, 61, 2, Section.SCALE);
+    private static final NumberProperty DOTS =
+            new NumberProperty(key(ID, "dots"), "Dots", 21.0, 3, 61, 2, Section.SCALE);
     private static final NumberProperty DOT_SIZE =
             new NumberProperty(key(ID, "dotSize"), "Dot size", 8.0, 3, 24, 1, Section.DETAILS);
     private static final NumberProperty LENGTH =

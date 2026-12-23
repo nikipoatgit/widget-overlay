@@ -23,7 +23,8 @@ final class ClassicCounterStyle extends BaseStyle {
 
     private static final String ID = "classicCounter";
     private static final ColorProperty CELL = new ColorProperty(key(ID, "cell"), "Cells", "#000000a6", Section.COLORS);
-    private static final NumberProperty GAP = new NumberProperty(key(ID, "gap"), "Gap between cells", 3.0, 0, 16, 1, Section.DETAILS);
+    private static final NumberProperty GAP =
+            new NumberProperty(key(ID, "gap"), "Gap between cells", 3.0, 0, 16, 1, Section.DETAILS);
     private static final double ROW_GAP = 8;
     private static final double LABEL_GAP = 11;
     private static final ClassicInk INK = ClassicInk.DARK;

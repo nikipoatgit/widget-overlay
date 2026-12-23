@@ -36,28 +36,48 @@ public class ProjectConfigController implements Navigable {
     /** Null when the project has no video. */
     private VideoPlayer player;
 
-    @FXML private SplitPane mainSplitPane;
-    @FXML private VideoStage videoStage;
-    @FXML private Label previewMessageLabel;
+    @FXML
+    private SplitPane mainSplitPane;
+    @FXML
+    private VideoStage videoStage;
+    @FXML
+    private Label previewMessageLabel;
 
-    @FXML private VBox timelineBox;
-    @FXML private Label currentTimeLabel;
-    @FXML private Label durationLabel;
-    @FXML private TimelineSlider timeline;
-    @FXML private Label hoverTimeLabel;
-    @FXML private Pane trimBar;
-    @FXML private Rectangle trimRange;
-    @FXML private Label trimLabel;
-    @FXML private HBox playerButtons;
+    @FXML
+    private VBox timelineBox;
+    @FXML
+    private Label currentTimeLabel;
+    @FXML
+    private Label durationLabel;
+    @FXML
+    private TimelineSlider timeline;
+    @FXML
+    private Label hoverTimeLabel;
+    @FXML
+    private Pane trimBar;
+    @FXML
+    private Rectangle trimRange;
+    @FXML
+    private Label trimLabel;
+    @FXML
+    private HBox playerButtons;
 
-    @FXML private TextField projectNameField;
-    @FXML private Slider videoRotationSlider;
-    @FXML private Slider videoOpacitySlider;
-    @FXML private Slider brightnessSlider;
-    @FXML private Slider contrastSlider;
-    @FXML private Slider saturationSlider;
-    @FXML private Slider temperatureSlider;
-    @FXML private Slider tintSlider;
+    @FXML
+    private TextField projectNameField;
+    @FXML
+    private Slider videoRotationSlider;
+    @FXML
+    private Slider videoOpacitySlider;
+    @FXML
+    private Slider brightnessSlider;
+    @FXML
+    private Slider contrastSlider;
+    @FXML
+    private Slider saturationSlider;
+    @FXML
+    private Slider temperatureSlider;
+    @FXML
+    private Slider tintSlider;
 
     @Override
     public void setOrchestrator(UIOrchestrator orchestrator) {

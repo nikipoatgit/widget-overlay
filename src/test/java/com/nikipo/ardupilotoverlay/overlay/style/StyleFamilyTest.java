@@ -171,7 +171,7 @@ class StyleFamilyTest {
         // Flight modes are never good or bad, and a GPS state is never automatic, so these are checked together.
         List<TelemetryCapability> related = capability == TelemetryCapability.GPS
                 || capability == TelemetryCapability.FLIGHT_MODE
-                ? List.of(TelemetryCapability.GPS, TelemetryCapability.FLIGHT_MODE) : List.of(capability);
+                        ? List.of(TelemetryCapability.GPS, TelemetryCapability.FLIGHT_MODE) : List.of(capability);
         Set<String> useless = new TreeSet<>();
         for (WidgetStyle style : registry.get(capability).styles()) {
             for (StyleProperty<?> property : style.properties()) {

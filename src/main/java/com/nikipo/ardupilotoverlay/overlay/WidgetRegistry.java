@@ -100,8 +100,7 @@ public final class WidgetRegistry {
                     0, 100, 20, t -> t.rssi),
             scaled(WIND_SPEED, LEFT, UPPER, Kind.RANGE, Icon.WIND, new NumberReading("WIND", "m/s", 1),
                     0, 20, 5, t -> t.windSpeed),
-            direction(WIND_DIRECTION, LEFT, UPPER, Kind.WIND_DIRECTION, Icon.WIND, "WIND FROM", t -> t.windDirection)
-    );
+            direction(WIND_DIRECTION, LEFT, UPPER, Kind.WIND_DIRECTION, Icon.WIND, "WIND FROM", t -> t.windDirection));
 
     private final Map<TelemetryCapability, WidgetType> types = new LinkedHashMap<>();
 

@@ -52,10 +52,10 @@ final class SyncPanel extends VBox {
 
         NumberSpinner offset = new NumberSpinner(-MAX_OFFSET_SECONDS, MAX_OFFSET_SECONDS,
                 document.getSyncOffsetMs() / 1000.0, 0.1);
-        offset.valueProperty().addListener((observable, oldValue, newValue) ->
-                document.setSyncOffsetMs(Math.round(newValue * 1000)));
-        document.syncOffsetMsProperty().addListener((observable, oldValue, newValue) ->
-                offset.getValueFactory().setValue(newValue.longValue() / 1000.0));
+        offset.valueProperty()
+                .addListener((observable, oldValue, newValue) -> document.setSyncOffsetMs(Math.round(newValue * 1000)));
+        document.syncOffsetMsProperty().addListener(
+                (observable, oldValue, newValue) -> offset.getValueFactory().setValue(newValue.longValue() / 1000.0));
 
         getChildren().addAll(help, new HBox(8, events, match),
                 new Label("Fine adjustment (seconds)"), offset);

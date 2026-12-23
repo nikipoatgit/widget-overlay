@@ -64,7 +64,8 @@ class DrawingDirectionTest {
 
     /** Whether the horizon shows sky at a distance from the middle, without any lines that could be in the way. */
     private static boolean isSky(Attitude attitude, int x, int y) {
-        BufferedImage image = WidgetRenderer.render(new WidgetRegistry().get(TelemetryCapability.ROLL_PITCH).style("horizon"),
+        BufferedImage image = WidgetRenderer.render(
+                new WidgetRegistry().get(TelemetryCapability.ROLL_PITCH).style("horizon"),
                 input(attitude, Map.of("pitchStep", 45, "pitchNumbers", false, "rollScale", false)), 1920, 1080);
         Color color = new Color(image.getRGB(image.getWidth() / 2 + x, image.getHeight() / 2 + y));
         return color.getBlue() > color.getRed();

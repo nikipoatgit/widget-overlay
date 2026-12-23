@@ -48,7 +48,8 @@ final class ArcMapStyle extends MapStyle {
     @Override
     protected boolean contentApplies(StyleProperty<?> property, StyleInput input) {
         return property == ArcDrawing.TEXT ? input.get(DISTANCE)
-                : property == track || property.key().equals(ArcDrawing.ACCENT.key()) || super.contentApplies(property, input);
+                : property == track || property.key().equals(ArcDrawing.ACCENT.key())
+                        || super.contentApplies(property, input);
     }
 
     @Override

@@ -52,7 +52,8 @@ final class RacingTagStyle extends RacingStyle {
     protected List<StyleProperty<?>> styleProperties() {
         List<StyleProperty<?>> all = new ArrayList<>(reading.properties());
         all.addAll(COLORS.properties());
-        all.addAll(List.of(SHOW_LABEL, SHOW_ICON, HEIGHT, Drawing.TEXT, LABEL_COLOR, ICON_COLOR, TEXT_SIZE, LABEL_SIZE));
+        all.addAll(
+                List.of(SHOW_LABEL, SHOW_ICON, HEIGHT, Drawing.TEXT, LABEL_COLOR, ICON_COLOR, TEXT_SIZE, LABEL_SIZE));
         return all;
     }
 

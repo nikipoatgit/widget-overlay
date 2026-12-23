@@ -42,7 +42,7 @@ public final class WidgetPlacer {
                 double y = type.y() > 0.5 ? type.y() - down : type.y() + down;
                 double[] places = type.x() > 0.5 ? new double[]{type.x() - across}
                         : type.x() < 0.5 ? new double[]{type.x() + across}
-                        : new double[]{type.x() - across, type.x() + across};
+                                : new double[]{type.x() - across, type.x() + across};
                 for (double x : places) {
                     widget.setX(x);
                     widget.setY(y);

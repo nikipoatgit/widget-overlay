@@ -26,9 +26,7 @@ public class MainWindow {
 
         FXMLLoader loader = new FXMLLoader(
                 Objects.requireNonNull(
-                        getClass().getResource("/fxml/MainLayout.fxml")
-                )
-        );
+                        getClass().getResource("/fxml/MainLayout.fxml")));
 
         Parent root = loader.load();
 
@@ -37,8 +35,7 @@ public class MainWindow {
         scene = new Scene(
                 root,
                 Math.max(1100, bounds.getWidth() * 0.8),
-                Math.max(700, bounds.getHeight() * 0.8)
-        );
+                Math.max(700, bounds.getHeight() * 0.8));
 
         scene.getStylesheets().add(Dialogs.THEME);
 

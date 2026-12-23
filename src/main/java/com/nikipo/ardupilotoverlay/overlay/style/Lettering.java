@@ -95,7 +95,7 @@ public record Lettering(Font font, double tracking) {
 
     /** Draws a value and the unit behind it, which stay in this order when the widget is flipped. */
     public void drawWithUnit(Graphics2D g, String text, double x, double baseline, Color color,
-                      Lettering unitFont, String unit, double gap, Color unitColor) {
+                             Lettering unitFont, String unit, double gap, Color unitColor) {
         double unitX = x + width(text) + gap;
         Graphics2D part = Drawing.unflipped(g, x, unit.isEmpty() ? width(text) : unitX + unitFont.width(unit) - x);
         draw(part, text, x, baseline, color);

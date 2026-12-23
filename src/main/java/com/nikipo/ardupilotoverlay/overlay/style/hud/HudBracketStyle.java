@@ -32,7 +32,8 @@ final class HudBracketStyle extends BaseStyle {
         super(category, ID, "Open bracket", PanelLook.none());
         boolean hasSide = subject.kind().hasScale() || subject.kind() == Subject.Kind.NUMBER;
         this.text = new HudText(ID, subject, HudLook.GREEN, hasSide ? 46 : 36, true);
-        this.tip = new ChoiceProperty(key(ID, "tip"), "Pointing tip", !hasSide ? "None" : subject.right() ? "Left" : "Right",
+        this.tip = new ChoiceProperty(key(ID, "tip"), "Pointing tip",
+                !hasSide ? "None" : subject.right() ? "Left" : "Right",
                 List.of("None", "Left", "Right"), Section.DETAILS);
         this.align = subject.right() ? 1 : 0;
     }

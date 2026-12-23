@@ -21,7 +21,8 @@ import java.util.List;
 final class ClassicSegmentStyle extends ClassicCompassStyle {
 
     private static final String ID = "classicSegment";
-    private static final ColorProperty MARK = new ColorProperty(key(ID, "mark"), "Mark", ClassicInk.ORANGE, Section.COLORS);
+    private static final ColorProperty MARK =
+            new ColorProperty(key(ID, "mark"), "Mark", ClassicInk.ORANGE, Section.COLORS);
     private static final NumberProperty VISIBLE =
             new NumberProperty(key(ID, "visible"), "Visible directions (°)", 120.0, 60, 240, 10, Section.SCALE);
 

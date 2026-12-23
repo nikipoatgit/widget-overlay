@@ -11,7 +11,8 @@ import java.util.Locale;
 
 /** A single number with unit and decimals. */
 public record NumberReading(TextProperty label, TextProperty unit, NumberProperty decimals,
-                     Adjustment adjustment) implements Reading {
+                            Adjustment adjustment)
+        implements Reading {
 
     public NumberReading(String label, String unit, int decimals) {
         this(new TextProperty("label", "Label", label, Section.CONTENT),

@@ -30,7 +30,8 @@ final class BroadcastTickerStyle extends BaseStyle {
     private static final NumberProperty RANGE =
             new NumberProperty(key(ID, "range"), "Visible angle (°)", 150.0, 30, 360, 10, Section.SCALE);
     private static final ChoiceProperty EVERY =
-            new ChoiceProperty(key(ID, "every"), "Name every (°)", "15", List.of("15", "30", "45", "90"), Section.SCALE);
+            new ChoiceProperty(key(ID, "every"), "Name every (°)", "15", List.of("15", "30", "45", "90"),
+                    Section.SCALE);
     private static final NumberProperty MARK_HEIGHT =
             new NumberProperty(key(ID, "marks"), "Mark height", 9.0, 0, 40, 1, Section.DETAILS);
     private static final NumberProperty VALUE_SIZE = Broadcast.valueSize(ID, 44);

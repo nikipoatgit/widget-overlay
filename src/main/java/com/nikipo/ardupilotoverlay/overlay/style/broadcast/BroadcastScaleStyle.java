@@ -46,7 +46,8 @@ final class BroadcastScaleStyle extends BroadcastStyle {
 
     @Override
     protected List<StyleProperty<?>> styleProperties() {
-        List<StyleProperty<?>> all = new ArrayList<>(List.of(SHOW_LABEL, WIDTH, BAR, NUMBERS, DIVISIONS, Drawing.TRACK));
+        List<StyleProperty<?>> all =
+                new ArrayList<>(List.of(SHOW_LABEL, WIDTH, BAR, NUMBERS, DIVISIONS, Drawing.TRACK));
         all.addAll(limits.properties());
         all.addAll(fill.properties());
         return all;

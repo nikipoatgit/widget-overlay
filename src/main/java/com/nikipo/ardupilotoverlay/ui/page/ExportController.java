@@ -45,17 +45,28 @@ public class ExportController implements Navigable {
     /** True while the page itself changes a control, which must not count as a choice of the user. */
     private boolean refreshing;
 
-    @FXML private GridPane videoGrid;
-    @FXML private ComboBox<Resolution> resolutionBox;
-    @FXML private ComboBox<Double> frameRateBox;
-    @FXML private ComboBox<Quality> qualityBox;
-    @FXML private ComboBox<FileFormat> formatBox;
-    @FXML private ComboBox<VideoCodec> codecBox;
-    @FXML private ComboBox<Processor> processorBox;
-    @FXML private Label driverHint;
-    @FXML private Label audioLabel;
-    @FXML private ComboBox<Integer> audioBox;
-    @FXML private Label summaryLabel;
+    @FXML
+    private GridPane videoGrid;
+    @FXML
+    private ComboBox<Resolution> resolutionBox;
+    @FXML
+    private ComboBox<Double> frameRateBox;
+    @FXML
+    private ComboBox<Quality> qualityBox;
+    @FXML
+    private ComboBox<FileFormat> formatBox;
+    @FXML
+    private ComboBox<VideoCodec> codecBox;
+    @FXML
+    private ComboBox<Processor> processorBox;
+    @FXML
+    private Label driverHint;
+    @FXML
+    private Label audioLabel;
+    @FXML
+    private ComboBox<Integer> audioBox;
+    @FXML
+    private Label summaryLabel;
 
     @Override
     public void setOrchestrator(UIOrchestrator orchestrator) {
@@ -76,7 +87,8 @@ public class ExportController implements Navigable {
         setUp(resolutionBox, resolutions, settings.getResolution(), Resolution::toString, settings::setResolution);
         setUp(frameRateBox, List.of(0.0, 24.0, 25.0, 30.0, 50.0, 60.0, 90.0, 120.0, 144.0), settings.getFrameRate(),
                 rate -> rate > 0 ? number(rate) + " fps" : video == null ? "Automatic (30 fps)"
-                        : "Same as video (" + number(video.getFPS()) + " fps)", settings::setFrameRate);
+                        : "Same as video (" + number(video.getFPS()) + " fps)",
+                settings::setFrameRate);
         setUp(qualityBox, List.of(Quality.values()), settings.getQuality(), Quality::toString, settings::setQuality);
         setUp(formatBox, List.of(FileFormat.values()), settings.getFormat(), FileFormat::toString, format -> {
             settings.setFormat(format);

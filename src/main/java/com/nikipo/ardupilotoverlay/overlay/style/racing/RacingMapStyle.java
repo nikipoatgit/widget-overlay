@@ -22,7 +22,8 @@ final class RacingMapStyle extends MapStyle {
     private final boolean slanted;
 
     RacingMapStyle(StyleCategory category, String id, String name, MapLook look) {
-        super(category, id, name, look.withColors(RacingStyle.ORANGE, "#ffffffff").withTrack("#ffffffb3").withFont("Condensed"));
+        super(category, id, name,
+                look.withColors(RacingStyle.ORANGE, "#ffffffff").withTrack("#ffffffb3").withFont("Condensed"));
         this.slanted = !look.panel().round();
     }
 

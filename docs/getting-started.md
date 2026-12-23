@@ -19,7 +19,7 @@ On Windows, write `gradlew.bat` instead of `./gradlew`.
 ./gradlew test --rerun           # the tests, even if nothing changed
 ./gradlew test --tests '*CsvParserTest'                                   # one class
 ./gradlew test --tests '*CsvParserTest.parsesCommonTelemetryColumnsAndSeconds'   # one test
-./gradlew spotlessCheck          # which files are not formatted
+./gradlew spotlessApply          # format the code
 ./gradlew installer              # the installer for this system, in build/installer
 ./gradlew installer -PinstallerType=app-image    # the finished app as a folder, without installing it
 ```

@@ -28,7 +28,8 @@ public class MapStyle extends BaseStyle {
 
     private static final ColorProperty SLOW = new ColorProperty("map.slow", "Slow", "#38bdf8ff", Section.COLORS);
     private static final ColorProperty FAST = new ColorProperty("map.fast", "Fast", "#fb7185ff", Section.COLORS);
-    private static final NumberProperty LINE_WIDTH = new NumberProperty("map.line", "Path width", 5.0, 1, 30, 1, Section.DETAILS);
+    private static final NumberProperty LINE_WIDTH =
+            new NumberProperty("map.line", "Path width", 5.0, 1, 30, 1, Section.DETAILS);
     private static final NumberProperty DOT_SIZE =
             new NumberProperty("map.dotSize", "Aircraft size", 18.0, 4, 80, 2, Section.DETAILS);
     public static final NumberProperty RADIUS =

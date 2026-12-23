@@ -24,8 +24,10 @@ import java.util.List;
 final class ClassicHorizonStyle extends AttitudeStyle {
 
     private static final String ID = "classicHorizon";
-    private static final ColorProperty SHADE = new ColorProperty(key(ID, "shade"), "Ground shade", "#15171b99", Section.COLORS);
-    private static final ColorProperty LINES = new ColorProperty("lineColor", "Lines", ClassicInk.WHITE, Section.COLORS);
+    private static final ColorProperty SHADE =
+            new ColorProperty(key(ID, "shade"), "Ground shade", "#15171b99", Section.COLORS);
+    private static final ColorProperty LINES =
+            new ColorProperty("lineColor", "Lines", ClassicInk.WHITE, Section.COLORS);
     private static final ColorProperty AIRCRAFT =
             new ColorProperty("aircraftColor", "Aircraft and pointer", ClassicInk.ORANGE, Section.COLORS);
     private static final ColorProperty WINDOW =

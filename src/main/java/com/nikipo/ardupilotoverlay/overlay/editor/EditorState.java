@@ -35,7 +35,9 @@ public final class EditorState {
     public ObjectProperty<WidgetInstance> selectedProperty() { return selected; }
     public WidgetInstance getSelected() { return selected.get(); }
     /** Whether the style of the selected widget can be flipped. Kept up to date by the properties panel. */
-    public BooleanProperty canFlipProperty() { return canFlip; }
+    public BooleanProperty canFlipProperty() {
+        return canFlip;
+    }
     public BooleanProperty showGridProperty() { return showGrid; }
     public BooleanProperty snapToGridProperty() { return snapToGrid; }
     public BooleanProperty snapToEdgesProperty() { return snapToEdges; }

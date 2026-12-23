@@ -20,10 +20,8 @@ public final class FontLoader {
 
         Font.loadFont(
                 Objects.requireNonNull(
-                        FontLoader.class.getResourceAsStream(path)
-                ),
-                12
-        );
+                        FontLoader.class.getResourceAsStream(path)),
+                12);
 
     }
 }

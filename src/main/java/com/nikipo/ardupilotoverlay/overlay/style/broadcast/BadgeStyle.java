@@ -26,7 +26,8 @@ final class BadgeStyle extends BaseStyle {
     private static final StateColors COLORS = new StateColors("#e2e8f0ff", Broadcast.LIGHT_BLUE,
             "#3ddc97ff", "#ffc233ff", "#ff7a70ff");
     /** The key without a prefix is older than this look. */
-    private static final ChoiceProperty FONT = new ChoiceProperty("font", "Font", "Saira", Lettering.NAMES, Section.TEXT);
+    private static final ChoiceProperty FONT =
+            new ChoiceProperty("font", "Font", "Saira", Lettering.NAMES, Section.TEXT);
     private static final ColorProperty LABEL_COLOR = Drawing.labelColor(Broadcast.GREY_TEXT);
 
     private static final double SPACE = 20;

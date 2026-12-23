@@ -57,7 +57,8 @@ final class TapeStyle extends CockpitStyle {
                 List.of("Left", "Right"), Section.DETAILS);
         this.range = new NumberProperty("tape.range", "Visible range",
                 5 * subject.step(), 1, 10_000, 10, Section.SCALE, subject.number().usualUnit());
-        this.step = new NumberProperty("tape.step", "Number every", subject.step(), 1, 10_000, 5, Section.SCALE, subject.number().usualUnit());
+        this.step = new NumberProperty("tape.step", "Number every", subject.step(), 1, 10_000, 5, Section.SCALE,
+                subject.number().usualUnit());
         // Only heights, which are the scales on the right, go below zero.
         this.belowZero = new FlagProperty(key(ID, "belowZero"), "Scale below zero", subject.right(), Section.SCALE);
         this.limit = new NumberProperty(key(ID, "limit"), "Limit", 0.6 * subject.max(),

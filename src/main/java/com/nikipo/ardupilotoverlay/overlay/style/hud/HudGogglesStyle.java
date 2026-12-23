@@ -65,7 +65,8 @@ final class HudGogglesStyle extends BaseStyle {
 
     @Override
     protected boolean contentApplies(StyleProperty<?> property, StyleInput input) {
-        boolean ofIcon = property == ICON_SIZE || property == ICON_COLOR || limits != null && limits.properties().contains(property)
+        boolean ofIcon = property == ICON_SIZE || property == ICON_COLOR
+                || limits != null && limits.properties().contains(property)
                 || LEVELS.properties().contains(property) || STATES.properties().contains(property);
         return ofIcon ? input.get(SHOW_ICON) : text.applies(property, input);
     }

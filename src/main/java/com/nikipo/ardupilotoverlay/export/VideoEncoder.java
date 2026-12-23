@@ -67,7 +67,7 @@ final class VideoEncoder implements AutoCloseable {
             throws IOException {
         List<Processor> candidates = settings.getProcessor() == Processor.AUTO
                 || !works(settings.getCodec(), settings.getProcessor())
-                ? available(settings.getCodec()) : List.of(settings.getProcessor(), Processor.CPU);
+                        ? available(settings.getCodec()) : List.of(settings.getProcessor(), Processor.CPU);
         IOException failure = null;
         for (Processor processor : candidates) {
             try {
@@ -128,7 +128,8 @@ final class VideoEncoder implements AutoCloseable {
             throws IOException {
         FileFormat format = settings.getFormat();
         // Intel's encoders and VAAPI accept only this format.
-        int pixelFormat = processor == Processor.INTEL || VaapiDevice.isUsedFor(processor) ? AV_PIX_FMT_NV12 : AV_PIX_FMT_YUV420P;
+        int pixelFormat =
+                processor == Processor.INTEL || VaapiDevice.isUsedFor(processor) ? AV_PIX_FMT_NV12 : AV_PIX_FMT_YUV420P;
         file = new AVFormatContext(null);
         check(avformat_alloc_output_context2(file, null, format.muxer(), target.toString()), "create the file");
         try {

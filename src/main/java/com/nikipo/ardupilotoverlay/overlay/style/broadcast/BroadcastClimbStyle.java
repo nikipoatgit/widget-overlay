@@ -20,7 +20,8 @@ final class BroadcastClimbStyle extends BroadcastStyle {
     private static final String ID = "broadcastClimb";
     private static final ColorProperty UP =
             new ColorProperty(key(ID, "up"), "Climbing", Broadcast.LIGHT_BLUE, Section.COLORS);
-    private static final ColorProperty DOWN = new ColorProperty(key(ID, "down"), "Sinking", "#f6f8fbff", Section.COLORS);
+    private static final ColorProperty DOWN =
+            new ColorProperty(key(ID, "down"), "Sinking", "#f6f8fbff", Section.COLORS);
     private static final NumberProperty BLOCKS =
             new NumberProperty(key(ID, "blocks"), "Blocks up and down", 5.0, 1, 12, 1, Section.SCALE);
     private static final NumberProperty BLOCK_WIDTH =

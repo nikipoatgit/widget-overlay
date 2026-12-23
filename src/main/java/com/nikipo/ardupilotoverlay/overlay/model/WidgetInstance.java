@@ -51,7 +51,9 @@ public final class WidgetInstance {
     public void setStyle(String style) { this.style = style; }
 
     /** The style properties the user changed, by key. */
-    public Map<String, Object> getProperties() { return Collections.unmodifiableMap(properties); }
+    public Map<String, Object> getProperties() {
+        return Collections.unmodifiableMap(properties);
+    }
 
     public void setProperties(Map<String, Object> values) {
         properties.clear();

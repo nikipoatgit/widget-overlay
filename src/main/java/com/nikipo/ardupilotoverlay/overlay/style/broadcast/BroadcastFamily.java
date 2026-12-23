@@ -20,7 +20,8 @@ public final class BroadcastFamily implements StyleFamily {
         return switch (subject.kind()) {
             case NUMBER -> List.of(new BroadcastStripStyle(subject), new BroadcastTileStyle(subject));
             case RANGE -> List.of(new BroadcastLowerThirdStyle(subject), new BroadcastTowerStyle(subject),
-                    new BroadcastScaleStyle(subject), new BroadcastTileStyle(subject), new BroadcastStripStyle(subject));
+                    new BroadcastScaleStyle(subject), new BroadcastTileStyle(subject),
+                    new BroadcastStripStyle(subject));
             case CLIMB -> List.of(new BroadcastClimbStyle(subject), new BroadcastScaleStyle(subject),
                     new BroadcastTileStyle(subject), new BroadcastStripStyle(subject));
             case BATTERY, SIGNAL -> List.of(new BroadcastBlocksStyle(subject), new BroadcastTileStyle(subject),

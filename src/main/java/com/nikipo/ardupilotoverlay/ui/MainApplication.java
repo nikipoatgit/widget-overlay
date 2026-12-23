@@ -16,7 +16,7 @@ public class MainApplication extends Application {
 
         FontLoader.loadFonts();
 
-        try{
+        try {
             MainWindow window = new MainWindow(stage);
             window.show();
 

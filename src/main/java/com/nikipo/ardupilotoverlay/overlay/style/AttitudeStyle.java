@@ -21,12 +21,14 @@ import java.util.List;
 /** The parts that graphical roll and pitch styles have in common. */
 public abstract class AttitudeStyle extends BaseStyle {
 
-    public static final NumberProperty LINE_WIDTH = new NumberProperty("lineWidth", "Line width", 3.0, 1, 12, 1, Section.DETAILS);
+    public static final NumberProperty LINE_WIDTH =
+            new NumberProperty("lineWidth", "Line width", 3.0, 1, 12, 1, Section.DETAILS);
     public static final NumberProperty PITCH_RANGE =
             new NumberProperty("pitchRange", "Visible pitch (°)", 50.0, 10, 180, 10, Section.SCALE);
     public static final NumberProperty PITCH_STEP =
             new NumberProperty("pitchStep", "Pitch line every (°)", 10.0, 5, 45, 5, Section.DETAILS);
-    public static final FlagProperty PITCH_NUMBERS = new FlagProperty("pitchNumbers", "Pitch numbers", true, Section.DETAILS);
+    public static final FlagProperty PITCH_NUMBERS =
+            new FlagProperty("pitchNumbers", "Pitch numbers", true, Section.DETAILS);
     public static final FlagProperty ROLL_SCALE = new FlagProperty("rollScale", "Roll scale", true, Section.DETAILS);
 
     private static final int[] ROLL_MARKS = {-60, -45, -30, -20, -10, 0, 10, 20, 30, 45, 60};
@@ -71,7 +73,7 @@ public abstract class AttitudeStyle extends BaseStyle {
      * @param maxDistance how far from the middle lines may be
      */
     protected static void paintPitchLines(Graphics2D g, StyleInput input, double unitsPerDegree, double halfLength,
-                                double gap, double maxDistance, double textSize, Color color) {
+                                          double gap, double maxDistance, double textSize, Color color) {
         if (AttitudeReading.attitude(input) == null) {
             return;
         }
@@ -131,7 +133,7 @@ public abstract class AttitudeStyle extends BaseStyle {
      * @param end angle of the last mark on each side
      */
     protected static void paintRollScale(Graphics2D g, StyleInput input, double radius, int end,
-                               Color color, Color pointerColor) {
+                                         Color color, Color pointerColor) {
         double width = input.get(LINE_WIDTH);
         for (int mark : ROLL_MARKS) {
             if (Math.abs(mark) > end) {

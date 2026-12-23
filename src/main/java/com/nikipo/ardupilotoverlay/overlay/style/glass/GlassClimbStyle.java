@@ -46,7 +46,8 @@ final class GlassClimbStyle extends GlassStyle {
     GlassClimbStyle(Subject subject) {
         super(ID, "Climb slider", GlassSurface.box(28, 22));
         this.reading = subject.number();
-        this.range = new NumberProperty(key(ID, "range"), "Range (±)", subject.max(), 1, 1000, 1, Section.SCALE, subject.number().usualUnit());
+        this.range = new NumberProperty(key(ID, "range"), "Range (±)", subject.max(), 1, 1000, 1, Section.SCALE,
+                subject.number().usualUnit());
     }
 
     @Override

@@ -7,7 +7,8 @@ import java.util.Objects;
 
 public final class Dialogs {
 
-    public static final String THEME = Objects.requireNonNull(Dialogs.class.getResource("/css/theme.css")).toExternalForm();
+    public static final String THEME =
+            Objects.requireNonNull(Dialogs.class.getResource("/css/theme.css")).toExternalForm();
 
     private Dialogs() {
     }

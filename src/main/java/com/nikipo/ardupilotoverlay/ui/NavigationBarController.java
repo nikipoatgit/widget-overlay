@@ -16,14 +16,22 @@ public class NavigationBarController {
     private final PauseTransition savedMessage = new PauseTransition(Duration.seconds(2));
     private UIOrchestrator orchestrator;
 
-    @FXML private Button homeButton;
-    @FXML private Button videoButton;
-    @FXML private Button projectButton;
-    @FXML private Button telemetryButton;
-    @FXML private Button overlayButton;
-    @FXML private Button exportButton;
-    @FXML private Label savedLabel;
-    @FXML private Button saveButton;
+    @FXML
+    private Button homeButton;
+    @FXML
+    private Button videoButton;
+    @FXML
+    private Button projectButton;
+    @FXML
+    private Button telemetryButton;
+    @FXML
+    private Button overlayButton;
+    @FXML
+    private Button exportButton;
+    @FXML
+    private Label savedLabel;
+    @FXML
+    private Button saveButton;
 
     @FXML
     private void initialize() {
