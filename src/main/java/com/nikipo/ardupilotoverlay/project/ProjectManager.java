@@ -6,6 +6,8 @@ import com.nikipo.ardupilotoverlay.overlay.model.OverlayDocument;
 import com.nikipo.ardupilotoverlay.telemetry.parser.ParserException;
 import com.nikipo.ardupilotoverlay.telemetry.parser.TelemetryLoader;
 import org.bytedeco.javacv.FFmpegFrameGrabber;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -18,6 +20,7 @@ import static com.nikipo.ardupilotoverlay.util.FileUtility.requireReadableFile;
  * If loading fails, the current project stays as it was.
  */
 public final class ProjectManager {
+    private static final Logger logger = LoggerFactory.getLogger(ProjectManager.class);
     private static final ProjectManager INSTANCE = new ProjectManager();
 
     private Project currentProject;
@@ -71,6 +74,7 @@ public final class ProjectManager {
         }
         upgrade(project);
         setCurrent(project, project.getVideoFile() == null ? null : openVideo(project.getVideoFile()));
+        logger.info("Opened project {}", file);
     }
 
     public void closeProject() {
@@ -104,7 +108,10 @@ public final class ProjectManager {
     private static VideoEngine openVideo(Path file) throws IOException {
         requireReadableFile(file);
         try {
-            return new VideoEngine(file);
+            VideoEngine engine = new VideoEngine(file);
+            logger.info("Opened {}: {} s, {} pixels high, {} pictures per second", file,
+                    Math.round(engine.getDuration()), engine.getSourceHeight(), engine.getFPS());
+            return engine;
         } catch (FFmpegFrameGrabber.Exception e) {
             throw new IOException("This video cannot be played: " + file.getFileName(), e);
         }

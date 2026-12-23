@@ -2,6 +2,8 @@ package com.nikipo.ardupilotoverlay.telemetry.parser;
 
 import com.nikipo.ardupilotoverlay.telemetry.Home;
 import com.nikipo.ardupilotoverlay.telemetry.Telemetry;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -37,6 +39,8 @@ import static com.nikipo.ardupilotoverlay.telemetry.TelemetryCapability.*;
  */
 public class BinParser implements TelemetryParser {
 
+    private static final Logger logger = LoggerFactory.getLogger(BinParser.class);
+    private static final int LONGEST_RECORD = 255;
     private static final int HEAD1 = 0xA3;
     private static final int HEAD2 = 0x95;
     private static final int FMT_MSG_TYPE = 128;
@@ -66,12 +70,15 @@ public class BinParser implements TelemetryParser {
                 new String[]{"Type", "Length", "Name", "Format", "Columns"}));
 
         int recordCount = 0;
+        int skipped = 0;
 
         while (r.remaining() >= 3) {
 
             int h1 = r.uint8();
-            if (h1 != HEAD1)
+            if (h1 != HEAD1) {
+                skipped++;
                 continue;
+            }
 
             if (r.remaining() < 2)
                 break;
@@ -81,6 +88,7 @@ public class BinParser implements TelemetryParser {
                 // False match on the first header byte - rewind to just
                 // after it and keep scanning byte by byte.
                 r.position(afterH1);
+                skipped++;
                 continue;
             }
 
@@ -126,6 +134,11 @@ public class BinParser implements TelemetryParser {
             recordCount++;
         }
 
+        // Most logs end in the middle of a record, because the power was cut. More than that is damage.
+        int unread = skipped + r.remaining();
+        if (unread > LONGEST_RECORD) {
+            logger.warn("{} is damaged. {} of {} bytes could not be read", file, unread, bytes.length);
+        }
         if (recordCount == 0) {
             throw new ParserException("No recognizable ArduPilot dataflash records found in " + file);
         }

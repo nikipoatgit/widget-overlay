@@ -34,5 +34,19 @@ In IntelliJ IDEA, open the folder as a Gradle project and run the task `applicat
 
 ## Finding an error
 
-The app writes a log to the console and to `.ardupilot-telemetry-overlay/app.log` in the user's home folder. Ask
-for that file when somebody reports a problem. It contains file names of the user, so do not publish it.
+The app writes a log to the console and to `.ardupilot-telemetry-overlay/app.log` in the user's home folder. Ask for that
+file when somebody reports a problem. It holds names of the user's files and folders, so do not publish it.
+
+It contains the version and system, the files that were opened, each export with its encoder, every error with its cause,
+and the first errors of each kind from FFmpeg. At 2 MB, the file is renamed to `app.1.log` and a new one is started, so it never grows large.
+
+**When you write code**, use SLF4J: `private static final Logger logger = LoggerFactory.getLogger(MyClass.class);`
+
+| Level | For |
+|---|---|
+| `error` | Something the user wanted did not work. Always pass the exception |
+| `warn` | It went on, but not as it should, such as a damaged log or a graphics card that refused |
+| `info` | Rare events that help to understand a report. Never once for each picture or value |
+
+Never catch an exception without logging it, throwing it on or explaining in a comment why it does not matter. An error
+that the user should know about also needs `Dialogs.showError`.

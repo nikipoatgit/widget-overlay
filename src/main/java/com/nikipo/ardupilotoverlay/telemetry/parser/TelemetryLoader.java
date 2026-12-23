@@ -1,6 +1,8 @@
 package com.nikipo.ardupilotoverlay.telemetry.parser;
 
 import com.nikipo.ardupilotoverlay.telemetry.Telemetry;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -8,6 +10,8 @@ import java.util.Locale;
 
 /** Picks the parser that matches a telemetry file's extension. */
 public final class TelemetryLoader {
+
+    private static final Logger logger = LoggerFactory.getLogger(TelemetryLoader.class);
 
     private TelemetryLoader() {
     }
@@ -21,6 +25,9 @@ public final class TelemetryLoader {
             case "tlog" -> new TLogParser();
             default -> throw new ParserException("Unsupported telemetry file: " + name);
         };
-        return parser.parse(file);
+        Telemetry telemetry = parser.parse(file);
+        logger.info("Read {}: {} s, {}", file, Math.round(telemetry.getDurationSeconds()),
+                telemetry.getCapabilities());
+        return telemetry;
     }
 }

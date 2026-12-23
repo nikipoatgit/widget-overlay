@@ -11,6 +11,7 @@ Package `media`: video and sound.
 | `ClockPlayer` | A `Player` for projects without a video |
 | `VideoInfo` | Saved settings: trim, mute, rotation, opacity, colour |
 | `PixelConverter` | Scales frames and converts their colours |
+| `FFmpegLog` | Writes FFmpeg's errors to the log |
 | `ColorAdjustment`, `RotatedBox` | Calculations shared by editor and export |
 
 ```mermaid

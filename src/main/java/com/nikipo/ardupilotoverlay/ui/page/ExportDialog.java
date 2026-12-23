@@ -69,6 +69,7 @@ public final class ExportDialog extends Dialog<Void> {
                                 : done * 100L / all + " %   " + TimelineSlider.format(seconds / done * (all - done))
                                         + " left");
                     }, this::isCancelled);
+                    logger.info("Exported {} in {} s", file, (System.nanoTime() - start) / 1_000_000_000);
                 } catch (CancellationException e) {
                     logger.info("Export cancelled");
                 }

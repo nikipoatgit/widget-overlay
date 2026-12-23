@@ -71,7 +71,9 @@ final class VideoEncoder implements AutoCloseable {
         IOException failure = null;
         for (Processor processor : candidates) {
             try {
-                return new VideoEncoder(file, settings, output, processor, sound);
+                VideoEncoder encoder = new VideoEncoder(file, settings, output, processor, sound);
+                logger.info("Exporting {} with {}", output, encoderName(settings.getCodec(), processor));
+                return encoder;
             } catch (IOException e) {
                 // Graphics cards have limits, for example for the size of the picture.
                 logger.warn("{} cannot encode {}", processor, output, e);
@@ -180,7 +182,6 @@ final class VideoEncoder implements AutoCloseable {
             close();
             throw e;
         }
-        logger.info("Exporting {} with {}", output, settings.getCodec().encoder(processor));
     }
 
     /** A good balance of speed and quality. */

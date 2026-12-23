@@ -2,6 +2,8 @@ package com.nikipo.ardupilotoverlay.media;
 
 import com.nikipo.ardupilotoverlay.media.VideoEngine.VideoFrame;
 import javafx.application.Platform;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -14,6 +16,7 @@ import java.util.function.Consumer;
  */
 public final class VideoPlayer extends Player {
 
+    private static final Logger logger = LoggerFactory.getLogger(VideoPlayer.class);
     private static final int FRAMES_AHEAD = 8;
 
     private final VideoEngine engine;
@@ -166,6 +169,7 @@ public final class VideoPlayer extends Player {
             try {
                 frame = target == null ? engine.grabFrame() : engine.grabFrameAt(target);
             } catch (Exception e) {
+                logger.error("Cannot read the video at {} s", target, e);
                 Platform.runLater(() -> onError.accept(e));
             }
 
