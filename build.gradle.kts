@@ -68,7 +68,7 @@ dependencies {
     runtimeOnly("ch.qos.logback:logback-classic:1.5.18")
 
     // Tests and code checks
-    testImplementation(platform("org.junit:junit-bom:6.0.0"))
+    testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testImplementation("com.tngtech.archunit:archunit:1.5.1")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
