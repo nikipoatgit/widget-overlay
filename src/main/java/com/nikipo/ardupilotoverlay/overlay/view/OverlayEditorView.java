@@ -1,15 +1,18 @@
 package com.nikipo.ardupilotoverlay.overlay.view;
 
+import com.nikipo.ardupilotoverlay.overlay.command.ChangePropertyCommand;
 import com.nikipo.ardupilotoverlay.overlay.command.CommandStack;
 import com.nikipo.ardupilotoverlay.overlay.command.DeleteWidgetCommand;
 import com.nikipo.ardupilotoverlay.overlay.model.OverlayDocument;
 import com.nikipo.ardupilotoverlay.overlay.model.UnitSystem;
 import com.nikipo.ardupilotoverlay.overlay.model.WidgetInstance;
 import com.nikipo.ardupilotoverlay.overlay.widget.WidgetRegistry;
+import com.nikipo.ardupilotoverlay.overlay.widget.WidgetStyle;
 import com.nikipo.ardupilotoverlay.project.Project;
 import com.nikipo.ardupilotoverlay.telemetry.Telemetry;
 import com.nikipo.ardupilotoverlay.ui.Dialogs;
 import com.nikipo.ardupilotoverlay.ui.VideoStage;
+import com.nikipo.ardupilotoverlay.util.Settings;
 import com.nikipo.ardupilotoverlay.videoplayer.ClockPlayer;
 import com.nikipo.ardupilotoverlay.videoplayer.Player;
 import com.nikipo.ardupilotoverlay.videoplayer.VideoEngine;
@@ -19,7 +22,6 @@ import javafx.geometry.Insets;
 import javafx.geometry.Orientation;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
-import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
@@ -33,7 +35,7 @@ import javafx.scene.layout.VBox;
 
 /** The overlay page: video with widgets, playback controls, and editing panels. */
 public final class OverlayEditorView extends BorderPane implements AutoCloseable {
-    private final EditorState state = new EditorState();
+    private final EditorState state = new EditorState(Settings.getInstance());
     private final CommandStack commands = new CommandStack();
     private final WidgetRegistry registry = new WidgetRegistry();
     private final OverlayDocument document;
@@ -58,7 +60,8 @@ public final class OverlayEditorView extends BorderPane implements AutoCloseable
 
         synchronizer = new TelemetrySynchronizer(telemetry, player, document, canvas, registry);
 
-        VBox video = new VBox(6, stage, new PlaybackBar(player, videoInfo, engine != null));
+        VBox video = new VBox(6, new AlignmentBar(state, this::flipSelected, this::rotateSelected), stage,
+                new PlaybackBar(player, videoInfo, engine != null));
         VBox.setVgrow(stage, Priority.ALWAYS);
         video.getStyleClass().add("overlay-video-column");
         SplitPane left = new SplitPane(video,
@@ -103,13 +106,9 @@ public final class OverlayEditorView extends BorderPane implements AutoCloseable
             // The usual ends of scales depend on the unit.
             inspector.refresh();
         });
-        CheckBox showGrid = new CheckBox("Show alignment grid");
-        showGrid.selectedProperty().bindBidirectional(state.showGridProperty());
-        CheckBox snap = new CheckBox("Snap widgets to grid");
-        snap.selectedProperty().bindBidirectional(state.snapToGridProperty());
 
         VBox content = new VBox(12, header("Properties"), inspector, new Separator(),
-                header("Page settings"), new Label("Unit system"), units, showGrid, snap);
+                header("Page settings"), new Label("Unit system"), units);
         content.getStyleClass().add("overlay-settings-content");
         ScrollPane scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);
@@ -153,6 +152,23 @@ public final class OverlayEditorView extends BorderPane implements AutoCloseable
             return;
         }
         event.consume();
+    }
+
+    private void rotateSelected() {
+        WidgetInstance widget = state.getSelected();
+        double turned = canvas.input(widget).get(WidgetStyle.ROTATION) + 90;
+        change(widget, WidgetStyle.ROTATION.key(), turned > 180 ? turned - 360 : turned);
+    }
+
+    private void flipSelected() {
+        WidgetInstance widget = state.getSelected();
+        change(widget, WidgetStyle.FLIPPED.key(), !canvas.input(widget).get(WidgetStyle.FLIPPED));
+    }
+
+    private void change(WidgetInstance widget, String property, Object newValue) {
+        commands.execute(new ChangePropertyCommand<>(value -> widget.setProperty(property, value),
+                widget.getProperties().get(property), newValue));
+        inspector.refresh();
     }
 
     private void deleteSelected() {

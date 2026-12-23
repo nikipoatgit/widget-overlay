@@ -34,6 +34,12 @@ final class ClassicBannerStyle extends ClassicStateStyle {
         this.icon = subject.icon();
     }
 
+    /** Both sides look the same. */
+    @Override
+    boolean canFlip() {
+        return false;
+    }
+
     @Override
     List<StyleProperty<?>> ownProperties() {
         return List.of(SHOW_ICON, ICON, BAND);

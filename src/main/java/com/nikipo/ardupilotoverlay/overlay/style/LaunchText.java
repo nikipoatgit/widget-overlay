@@ -116,8 +116,7 @@ final class LaunchText {
         double unitWidth = gap + unitFont.width(unit);
         Lettering number = fit(valueFont(input), maxWidth - unitWidth, value, widest);
         double left = x - anchor * (number.width(value) + unitWidth);
-        number.draw(g, value, left, baseline, textColor(input));
-        unitFont.draw(g, unit, left + number.width(value) + gap, baseline,
+        number.drawWithUnit(g, value, left, baseline, textColor(input), unitFont, unit, gap,
                 degrees ? textColor(input) : labelColor(input));
         return left;
     }

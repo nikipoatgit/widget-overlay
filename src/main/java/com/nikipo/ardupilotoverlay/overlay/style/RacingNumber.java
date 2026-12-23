@@ -50,8 +50,7 @@ record RacingNumber(String value, String unit, Lettering valueFont, Lettering un
     }
 
     void draw(Graphics2D g, double x, double baseline, Color color) {
-        valueFont.draw(g, value, x, baseline, color);
-        unitFont.draw(g, unit, x + valueFont.width(value) + unitGap(), baseline, color);
+        valueFont.drawWithUnit(g, value, x, baseline, color, unitFont, unit, unitGap(), color);
     }
 
     void drawRight(Graphics2D g, double right, double baseline, Color color) {

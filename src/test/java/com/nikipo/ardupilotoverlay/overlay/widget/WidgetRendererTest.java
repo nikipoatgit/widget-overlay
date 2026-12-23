@@ -77,4 +77,19 @@ class WidgetRendererTest {
         assertEquals(75, alpha(faded, 64, 64), 2);
         assertEquals(alpha(render(Map.of()), MARGIN - 3, 64) / 2, alpha(faded, MARGIN - 3, 64), 2);
     }
+
+    @Test
+    void rotationKeepsTheSizeOfTheWidgetAndMakesRoomForIt() {
+        StyleInput turned = input(Map.of("rotation", 90));
+        assertEquals(new WidgetStyle.Size(128, 128), WidgetRenderer.size(SQUARE, turned, 1920, 1080));
+        assertEquals(100, WidgetRenderer.visibleSize(SQUARE, turned, 1920, 1080).width(), 1e-6);
+        StyleInput diagonal = input(Map.of("rotation", 45));
+        assertEquals(100 * Math.sqrt(2), WidgetRenderer.visibleSize(SQUARE, diagonal, 1920, 1080).width(), 1e-6);
+
+        BufferedImage image = render(Map.of("rotation", 45));
+        int middle = image.getWidth() / 2;
+        assertEquals(150, alpha(image, middle, middle));
+        assertEquals(150, alpha(image, middle, middle - 65), "corner at the top");
+        assertEquals(0, alpha(image, middle - 45, middle - 45), "empty beside it");
+    }
 }

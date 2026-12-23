@@ -94,8 +94,8 @@ final class CockpitDataStyle extends BaseStyle {
             font = Lettering.of(input.get(FONT), input.get(VALUE_SIZE) * room / font.width(text));
         }
         double baseline = middle + font.capitalHeight() / 2;
-        CockpitStyle.drawRight(g, font, text, size.width() - unitWidth, baseline, valueColor(input));
-        CockpitStyle.drawRight(g, labelFont, unit, size.width(), baseline, small);
+        font.drawWithUnit(g, text, size.width() - unitWidth - font.width(text), baseline, valueColor(input),
+                labelFont, unit, 5, small);
     }
 
     private Color valueColor(StyleInput input) {

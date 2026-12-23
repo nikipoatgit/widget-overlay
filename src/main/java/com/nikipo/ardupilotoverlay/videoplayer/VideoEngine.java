@@ -1,25 +1,31 @@
 package com.nikipo.ardupilotoverlay.videoplayer;
 
+import org.bytedeco.ffmpeg.avutil.AVFrame;
 import org.bytedeco.ffmpeg.global.avutil;
 import org.bytedeco.javacv.FFmpegFrameGrabber;
 import org.bytedeco.javacv.Frame;
+import org.bytedeco.javacv.FrameGrabber;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.nio.ByteBuffer;
 import java.nio.file.Path;
 
 import static org.bytedeco.ffmpeg.global.swscale.SWS_AREA;
+import static org.bytedeco.ffmpeg.global.swscale.SWS_BICUBIC;
 
-/** Decodes frames of one video file, scaled down for preview. All times start at zero. */
+/** Decodes frames of one video file, scaled to the wanted size. All times start at zero. */
 public final class VideoEngine {
 
     private static final Logger logger = LoggerFactory.getLogger(VideoEngine.class);
     private static final double DEFAULT_FRAME_RATE = 30.0;
     private static final int PREVIEW_MAX_HEIGHT = 720;
+    /** Files with a changing frame rate may report nonsense, such as 10000. */
+    private static final double MAX_FRAME_RATE = 240;
 
     private final Path source;
     private final FFmpegFrameGrabber grabber;
+    private final PixelConverter converter;
+    private final int sourceHeight;
     private final double sourceAspect;
     private final double rotationDegrees;
     private final long startTimeUs;
@@ -29,10 +35,15 @@ public final class VideoEngine {
     public record VideoFrame(int width, int height, byte[] pixels, double seconds) {
     }
 
+    /** Opens a video for preview: large ones are scaled down. */
     public VideoEngine(Path source) throws FFmpegFrameGrabber.Exception {
+        this(source, 0, 0);
+    }
+
+    /** Opens a video whose frames are all scaled to this size. */
+    public VideoEngine(Path source, int frameWidth, int frameHeight) throws FFmpegFrameGrabber.Exception {
         this.source = source;
         int width;
-        int height;
         FFmpegFrameGrabber probe = new FFmpegFrameGrabber(source.toFile());
         try {
             probe.start();
@@ -40,9 +51,9 @@ public final class VideoEngine {
                 throw new FFmpegFrameGrabber.Exception("The file contains no video");
             }
             width = probe.getImageWidth();
-            height = probe.getImageHeight();
+            sourceHeight = probe.getImageHeight();
             double pixelAspect = probe.getAspectRatio() > 0 ? probe.getAspectRatio() : 1.0;
-            sourceAspect = width * pixelAspect / height;
+            sourceAspect = width * pixelAspect / sourceHeight;
             // FFmpeg reports counterclockwise degrees; the app uses clockwise.
             rotationDegrees = Double.isFinite(probe.getDisplayRotation())
                     ? (360 - Math.round(probe.getDisplayRotation())) % 360 : 0;
@@ -52,11 +63,13 @@ public final class VideoEngine {
 
         grabber = new FFmpegFrameGrabber(source.toFile());
         grabber.setVideoOption("threads", "auto");
-        grabber.setPixelFormat(avutil.AV_PIX_FMT_BGRA);
-        if (height > PREVIEW_MAX_HEIGHT) {
-            grabber.setImageWidth(Math.max(2, width * PREVIEW_MAX_HEIGHT / height / 2 * 2));
-            grabber.setImageHeight(PREVIEW_MAX_HEIGHT);
-            grabber.setImageScalingFlags(SWS_AREA);
+        grabber.setImageMode(FrameGrabber.ImageMode.RAW);
+        if (frameWidth > 0) {
+            converter = new PixelConverter(frameWidth, frameHeight, avutil.AV_PIX_FMT_BGRA, SWS_BICUBIC);
+        } else {
+            int height = Math.min(sourceHeight, PREVIEW_MAX_HEIGHT);
+            converter = new PixelConverter(height == sourceHeight ? width
+                    : Math.max(2, width * height / sourceHeight / 2 * 2), height, avutil.AV_PIX_FMT_BGRA, SWS_AREA);
         }
         try {
             grabber.start();
@@ -76,13 +89,8 @@ public final class VideoEngine {
         if (frame == null) {
             return null;
         }
-        int rowBytes = frame.imageWidth * 4;
-        byte[] pixels = new byte[rowBytes * frame.imageHeight];
-        ByteBuffer image = (ByteBuffer) frame.image[0];
-        for (int row = 0; row < frame.imageHeight; row++) {
-            image.get(row * frame.imageStride, pixels, row * rowBytes, rowBytes);
-        }
-        return new VideoFrame(frame.imageWidth, frame.imageHeight, pixels,
+        byte[] pixels = converter.toBytes((AVFrame) frame.opaque);
+        return new VideoFrame(converter.width(), converter.height(), pixels,
                 (frame.timestamp - startTimeUs) / 1_000_000.0);
     }
 
@@ -123,7 +131,7 @@ public final class VideoEngine {
 
     public synchronized double getFPS() {
         double frameRate = grabber.getFrameRate();
-        return frameRate > 0 ? frameRate : DEFAULT_FRAME_RATE;
+        return frameRate > 0 && frameRate <= MAX_FRAME_RATE ? frameRate : DEFAULT_FRAME_RATE;
     }
 
     public synchronized double getDuration() {
@@ -132,6 +140,11 @@ public final class VideoEngine {
 
     public Path getSource() {
         return source;
+    }
+
+    /** Height of the pictures in the file, before rotation. */
+    public int getSourceHeight() {
+        return sourceHeight;
     }
 
     /** Width divided by height, before rotation. */
@@ -149,6 +162,7 @@ public final class VideoEngine {
             return;
         }
         closed = true;
+        converter.close();
         try {
             grabber.release();
         } catch (FFmpegFrameGrabber.Exception e) {
@@ -157,7 +171,7 @@ public final class VideoEngine {
     }
 
     /** Some formats, such as MPEG-TS, do not start counting at zero. */
-    static long startTimeUs(FFmpegFrameGrabber grabber) {
+    public static long startTimeUs(FFmpegFrameGrabber grabber) {
         long start = grabber.getFormatContext().start_time();
         return start == avutil.AV_NOPTS_VALUE ? 0 : start;
     }

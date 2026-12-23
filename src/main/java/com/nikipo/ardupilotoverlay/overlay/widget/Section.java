@@ -4,7 +4,7 @@ package com.nikipo.ardupilotoverlay.overlay.widget;
 public enum Section {
     CONTENT("Content", true),
     BACKGROUND("Background", true),
-    LAYOUT("Size", true),
+    LAYOUT("Size and rotation", true),
     COLORS("Colours", true),
     TEXT("Text", false),
     BORDER("Border", false),

@@ -86,7 +86,7 @@ final class HudGogglesStyle extends BaseStyle {
     }
 
     private void paintIcon(Graphics2D g, StyleInput input, double x, double y, double size) {
-        Graphics2D icon = (Graphics2D) g.create();
+        Graphics2D icon = Drawing.unflipped(g, x, size);
         icon.translate(x, y);
         double value = subject.reading() instanceof NumberReading number ? number.value(input) : Double.NaN;
         double fraction = limits == null ? 0 : limits.fraction(input, value);

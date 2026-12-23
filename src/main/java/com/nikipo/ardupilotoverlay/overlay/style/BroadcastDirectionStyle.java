@@ -70,11 +70,13 @@ final class BroadcastDirectionStyle extends BroadcastStyle {
         double top = (height - textHeight(input)) / 2;
         double middle = top + caption.capitalHeight() + ROW_GAP + figure.font().capitalHeight() / 2;
         caption.draw(g, label(input), x, top + caption.capitalHeight(), input.color(labelColor));
-        figure.draw(g, x, middle, figure.width(), 0, input.color(textColor()), input.color(textColor()));
+        Graphics2D value = Drawing.unflipped(g, x, contentSize(input).width() - x - SPACE);
+        figure.draw(value, x, middle, figure.width(), 0, input.color(textColor()), input.color(textColor()));
         if (input.get(NAME) && Double.isFinite(angle)) {
             String name = Compass.name((int) Math.round(angle / 45) * 45);
-            Broadcast.text(g, figure.font(), name, x + figure.width() + SPACE, middle, input.color(labelColor));
+            Broadcast.text(value, figure.font(), name, x + figure.width() + SPACE, middle, input.color(labelColor));
         }
+        value.dispose();
     }
 
     private static void paintArrow(Graphics2D g, StyleInput input, double block, double angle) {
@@ -87,8 +89,10 @@ final class BroadcastDirectionStyle extends BroadcastStyle {
         arrow.closePath();
         AffineTransform turn = AffineTransform.getTranslateInstance(block / 2, block / 2);
         turn.rotate(Math.toRadians(angle));
-        g.setColor(input.color(ARROW));
-        g.fill(turn.createTransformedShape(arrow));
+        Graphics2D part = Drawing.unflipped(g, 0, block);
+        part.setColor(input.color(ARROW));
+        part.fill(turn.createTransformedShape(arrow));
+        part.dispose();
     }
 
     private double nameRoom(StyleInput input) {

@@ -4,14 +4,19 @@ import com.nikipo.ardupilotoverlay.overlay.widget.Position;
 import com.nikipo.ardupilotoverlay.overlay.widget.Section;
 import com.nikipo.ardupilotoverlay.overlay.widget.StyleProperty.ColorProperty;
 
+import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.Rectangle;
 import java.awt.Shape;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.Arc2D;
 import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
+import java.awt.geom.Rectangle2D;
+import java.awt.image.BufferedImage;
+import java.util.function.Consumer;
 
 /** Colours and drawing helpers that give all styles the same look. */
 final class Drawing {
@@ -44,6 +49,22 @@ final class Drawing {
     }
 
     private Drawing() {
+    }
+
+    /**
+     * Where text and directions are drawn. In a flipped widget, this part of it is turned back, so it moves
+     * to the other side but stays readable. Parts that belong together, such as a number and its unit, need
+     * a common one.
+     *
+     * @return a copy of the graphics, to be disposed
+     */
+    static Graphics2D unflipped(Graphics2D g, double left, double width) {
+        Graphics2D part = (Graphics2D) g.create();
+        if (part.getTransform().getDeterminant() < 0) {
+            part.translate(2 * left + width, 0);
+            part.scale(-1, 1);
+        }
+        return part;
     }
 
     static void line(Graphics2D g, Shape shape, Color color, double width) {
@@ -92,13 +113,35 @@ final class Drawing {
         g.fill(position.createTransformedShape(triangle));
     }
 
-    /** A colour between two others; fraction 0 gives the first and 1 the second. */
+    /**
+     * A colour between two others; fraction 0 gives the first and 1 the second. The hue of a see-through
+     * colour counts less, so an invisible one only makes the other fade.
+     */
     static Color mix(Color first, Color second, double fraction) {
         double part = Math.max(0, Math.min(1, fraction));
-        return new Color((int) (first.getRed() + part * (second.getRed() - first.getRed())),
-                (int) (first.getGreen() + part * (second.getGreen() - first.getGreen())),
-                (int) (first.getBlue() + part * (second.getBlue() - first.getBlue())),
-                (int) (first.getAlpha() + part * (second.getAlpha() - first.getAlpha())));
+        double alpha = first.getAlpha() * (1 - part) + second.getAlpha() * part;
+        double weight = alpha == 0 ? 0 : second.getAlpha() * part / alpha;
+        return new Color((int) (first.getRed() + weight * (second.getRed() - first.getRed())),
+                (int) (first.getGreen() + weight * (second.getGreen() - first.getGreen())),
+                (int) (first.getBlue() + weight * (second.getBlue() - first.getBlue())), (int) alpha);
+    }
+
+    /** Draws a line made of several parts, so that see-through colours do not add up where the parts overlap. */
+    static void joined(Graphics2D g, Rectangle2D area, Consumer<Graphics2D> parts) {
+        Rectangle pixels = g.getTransform().createTransformedShape(area).getBounds();
+        BufferedImage layer = new BufferedImage(pixels.width + 1, pixels.height + 1,
+                BufferedImage.TYPE_INT_ARGB_PRE);
+        Graphics2D line = layer.createGraphics();
+        line.setRenderingHints(g.getRenderingHints());
+        line.translate(-pixels.x, -pixels.y);
+        line.transform(g.getTransform());
+        line.setComposite(AlphaComposite.Src);
+        parts.accept(line);
+        line.dispose();
+        Graphics2D target = (Graphics2D) g.create();
+        target.setTransform(new AffineTransform());
+        target.drawImage(layer, pixels.x, pixels.y, null);
+        target.dispose();
     }
 
     /** Position of a value between two limits, from 0 to 1. */

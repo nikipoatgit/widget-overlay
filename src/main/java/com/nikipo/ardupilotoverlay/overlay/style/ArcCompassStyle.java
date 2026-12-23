@@ -45,6 +45,11 @@ final class ArcCompassStyle extends BaseStyle {
     }
 
     @Override
+    boolean canFlip() {
+        return false;
+    }
+
+    @Override
     List<StyleProperty<?>> contentProperties() {
         List<StyleProperty<?>> all = new ArrayList<>(text.properties());
         all.addAll(List.of(ArcDrawing.ACCENT, NORTH, ArcDrawing.TRACK, WIDTH, BEND, VISIBLE, STEP, NUMBERS,

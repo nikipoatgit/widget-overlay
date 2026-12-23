@@ -26,14 +26,35 @@ public final class WidgetRenderer {
         double width = size.width() + 2 * margin(input);
         double height = size.height() + 2 * margin(input);
         double scale = scale(width, height, input, surfaceWidth, surfaceHeight);
-        return new WidgetStyle.Size(Math.max(1, Math.ceil(width * scale)), Math.max(1, Math.ceil(height * scale)));
+        WidgetStyle.Size box = rotatedBox(width * scale, height * scale, input);
+        // Without the small reduction, rounding errors of the rotation would add a pixel.
+        return new WidgetStyle.Size(Math.max(1, Math.ceil(box.width() - 1e-6)),
+                Math.max(1, Math.ceil(box.height() - 1e-6)));
+    }
+
+    /** Size of the visible part in the middle of the image, without the room around it. */
+    public static WidgetStyle.Size visibleSize(WidgetStyle style, StyleInput input,
+                                               double surfaceWidth, double surfaceHeight) {
+        WidgetStyle.Size size = style.size(input);
+        double scale = scale(size.width() + 2 * margin(input), size.height() + 2 * margin(input),
+                input, surfaceWidth, surfaceHeight);
+        return rotatedBox(size.width() * scale, size.height() * scale, input);
+    }
+
+    /** The upright box around a rotated rectangle. */
+    private static WidgetStyle.Size rotatedBox(double width, double height, StyleInput input) {
+        double angle = Math.toRadians(input.get(WidgetStyle.ROTATION));
+        double cosine = Math.abs(Math.cos(angle));
+        double sine = Math.abs(Math.sin(angle));
+        return new WidgetStyle.Size(width * cosine + height * sine, width * sine + height * cosine);
     }
 
     public static BufferedImage render(WidgetStyle style, StyleInput input,
                                        double surfaceWidth, double surfaceHeight) {
         WidgetStyle.Size size = style.size(input);
-        double scale = scale(size.width() + 2 * margin(input), size.height() + 2 * margin(input),
-                input, surfaceWidth, surfaceHeight);
+        double width = size.width() + 2 * margin(input);
+        double height = size.height() + 2 * margin(input);
+        double scale = scale(width, height, input, surfaceWidth, surfaceHeight);
         WidgetStyle.Size pixels = size(style, input, surfaceWidth, surfaceHeight);
 
         BufferedImage content = new BufferedImage((int) pixels.width(), (int) pixels.height(),
@@ -41,7 +62,18 @@ public final class WidgetRenderer {
         Graphics2D g = content.createGraphics();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
+        double rotation = input.get(WidgetStyle.ROTATION);
+        if (rotation != 0) {
+            g.translate(pixels.width() / 2, pixels.height() / 2);
+            g.rotate(Math.toRadians(rotation));
+            g.translate(-width * scale / 2, -height * scale / 2);
+        }
         g.scale(scale, scale);
+        if (style.applies(WidgetStyle.FLIPPED, input) && input.get(WidgetStyle.FLIPPED)) {
+            // Styles turn text and directions back, see Drawing.unflipped.
+            g.translate(width, 0);
+            g.scale(-1, 1);
+        }
         g.translate(margin(input), margin(input));
         style.paint(g, input);
         g.dispose();
@@ -65,7 +97,10 @@ public final class WidgetRenderer {
         return Math.max(MARGIN, 2 * input.get(WidgetStyle.SHADOW_BLUR) + input.get(WidgetStyle.SHADOW_DISTANCE) + 2);
     }
 
-    /** The shorter side counts, so widgets also fit on upright videos. They never exceed the video. */
+    /**
+     * The shorter side counts, so widgets also fit on upright videos. They never exceed the video,
+     * unless they are rotated: turning a widget must not change its size.
+     */
     private static double scale(double width, double height, StyleInput input,
                                 double surfaceWidth, double surfaceHeight) {
         double wanted = Math.min(surfaceWidth, surfaceHeight) / REFERENCE_SIZE * input.get(WidgetStyle.SIZE) / 100;

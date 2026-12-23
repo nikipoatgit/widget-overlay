@@ -50,7 +50,8 @@ final class CardsHeadingStyle extends CardsWideTile {
     }
 
     @Override
-    void paintGraphic(Graphics2D g, StyleInput input, double width, double height) {
+    void paintGraphic(Graphics2D card, StyleInput input, double width, double height) {
+        Graphics2D g = Drawing.unflipped(card, 0, width);
         boolean known = Double.isFinite(reading.value(input));
         double heading = known ? reading.value(input) : 0;
         double top = height - scaleHeight(input) + POINTER;
@@ -69,6 +70,7 @@ final class CardsHeadingStyle extends CardsWideTile {
             paintDirections(g, input, heading, half, width, height);
             Drawing.pointer(g, width / 2, top - 3, POINTER, 180, input.color(accent));
         }
+        g.dispose();
     }
 
     private void paintDirections(Graphics2D g, StyleInput input, double heading, double half, double width,

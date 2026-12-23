@@ -41,6 +41,12 @@ final class CockpitAnnunciatorStyle extends BaseStyle {
         this.reading = subject.status();
     }
 
+    /** Both sides look the same. */
+    @Override
+    boolean canFlip() {
+        return false;
+    }
+
     @Override
     List<StyleProperty<?>> contentProperties() {
         List<StyleProperty<?>> all = new ArrayList<>(reading.properties());

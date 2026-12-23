@@ -28,4 +28,19 @@ class SettingsTest {
 
         assertFalse(new Settings(preferences).isAutosave(), "remembered for the next run");
     }
+
+    @Test
+    void remembersTheAlignmentAids() {
+        Settings settings = new Settings(preferences);
+        assertTrue(settings.snapToEdgesProperty().get());
+        assertFalse(settings.snapToGridProperty().get());
+
+        settings.snapToEdgesProperty().set(false);
+        settings.snapToGridProperty().set(true);
+
+        Settings next = new Settings(preferences);
+        assertFalse(next.snapToEdgesProperty().get());
+        assertTrue(next.snapToGridProperty().get());
+        assertTrue(next.snapToWidgetsProperty().get(), "not changed");
+    }
 }

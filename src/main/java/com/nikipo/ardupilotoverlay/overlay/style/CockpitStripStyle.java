@@ -76,12 +76,11 @@ final class CockpitStripStyle extends CockpitStyle {
         double width = input.get(WIDTH);
         String unit = reading.unit(input);
         Lettering unitFont = labelLettering(unit, 21, width / 5);
-        double unitX = width - unitFont.width(unit);
-        unitFont.draw(g, unit, unitX, BASELINE, input.color(LABEL_COLOR));
         Lettering font = valueLettering(input, input.get(VALUE_SIZE), width / 2);
         String text = reading.text(input);
-        double valueRight = unit.isEmpty() ? width : unitX - 6;
-        drawRight(g, font, text, valueRight, BASELINE, input.color(TEXT));
+        double valueRight = unit.isEmpty() ? width : width - unitFont.width(unit) - 6;
+        font.drawWithUnit(g, text, valueRight - font.width(text), BASELINE, input.color(TEXT),
+                unitFont, unit, 6, input.color(LABEL_COLOR));
         String label = label(input);
         double labelRoom = valueRight - Math.max(font.width(text), font.width("88.8")) - 12;
         labelLettering(label, 20, labelRoom).draw(g, label, 0, BASELINE, input.color(LABEL_COLOR));

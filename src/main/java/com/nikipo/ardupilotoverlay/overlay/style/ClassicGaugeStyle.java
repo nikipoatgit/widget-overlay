@@ -118,10 +118,11 @@ abstract class ClassicGaugeStyle extends BaseStyle {
         double middle = x - side * (width / 2 + padding);
         ClassicParts.window(g, middle, y, width + 2 * padding, font.capitalHeight() + 2 * padding * 0.85,
                 input.color(ink.window()));
-        double textWidth = font.width(text) + (unit.isEmpty() ? 0 : UNIT_GAP * shrink + unitFont.width(unit));
+        double gap = UNIT_GAP * shrink;
+        double textWidth = font.width(text) + (unit.isEmpty() ? 0 : gap + unitFont.width(unit));
         double baseline = y + font.capitalHeight() / 2;
-        font.draw(g, text, middle - textWidth / 2, baseline, input.color(ink.text()));
-        unitFont.draw(g, unit, middle + textWidth / 2 - unitFont.width(unit), baseline, input.color(ink.text()));
+        font.drawWithUnit(g, text, middle - textWidth / 2, baseline, input.color(ink.text()),
+                unitFont, unit, gap, input.color(ink.text()));
     }
 
     /** Room for the value, and for both ends of the scale. */

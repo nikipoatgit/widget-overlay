@@ -39,6 +39,11 @@ final class HudRoseStyle extends BaseStyle {
     }
 
     @Override
+    boolean canFlip() {
+        return false;
+    }
+
+    @Override
     List<StyleProperty<?>> contentProperties() {
         List<StyleProperty<?>> all = text.properties();
         all.addAll(List.of(DIAMETER, MARK, DOT_EVERY, DOT_SIZE, LETTER_SIZE));

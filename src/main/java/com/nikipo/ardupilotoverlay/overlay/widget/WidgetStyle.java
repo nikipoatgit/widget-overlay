@@ -1,6 +1,7 @@
 package com.nikipo.ardupilotoverlay.overlay.widget;
 
 import com.nikipo.ardupilotoverlay.overlay.widget.StyleProperty.ColorProperty;
+import com.nikipo.ardupilotoverlay.overlay.widget.StyleProperty.FlagProperty;
 import com.nikipo.ardupilotoverlay.overlay.widget.StyleProperty.NumberProperty;
 
 import java.awt.Graphics2D;
@@ -15,6 +16,9 @@ public interface WidgetStyle {
 
     /** Offered by every style and handled by {@link WidgetRenderer}. */
     NumberProperty SIZE = new NumberProperty("size", "Size (%)", 100.0, 20, 500, 10, Section.LAYOUT);
+    NumberProperty ROTATION = new NumberProperty("rotation", "Rotation (°)", 0.0, -180, 180, 1, Section.LAYOUT);
+    /** For the other side of the video. Only offered by styles that look different when flipped. */
+    FlagProperty FLIPPED = new FlagProperty("flipped", "Flip left and right", false, Section.LAYOUT);
     NumberProperty OPACITY =
             new NumberProperty("opacity", "Whole widget opacity (%)", 100.0, 0, 100, 5, Section.LAYOUT);
     /** Off unless the user wants it. */

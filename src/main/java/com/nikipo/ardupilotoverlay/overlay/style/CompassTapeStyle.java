@@ -46,6 +46,11 @@ final class CompassTapeStyle extends CockpitStyle {
     }
 
     @Override
+    boolean canFlip() {
+        return false;
+    }
+
+    @Override
     List<StyleProperty<?>> instrumentProperties() {
         return List.of(WIDTH, RANGE, NUMBER_STEP, ACCENT, BOX, LETTER_SIZE, VALUE_SIZE);
     }

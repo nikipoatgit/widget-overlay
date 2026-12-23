@@ -10,6 +10,9 @@ import java.util.TreeMap;
 
 /** A widget placed on the video. */
 public final class WidgetInstance {
+    /** How much of a widget may leave the video. The rest stays visible, so it can be moved back. */
+    private static final double MAX_HIDDEN = 0.75;
+
     private final String id;
     private final TelemetryCapability capability;
     private double x = .5;
@@ -29,7 +32,10 @@ public final class WidgetInstance {
     public String getId() { return id; }
     public TelemetryCapability getCapability() { return capability; }
 
-    /** Position in the free space around the widget, 0 to 1, so layouts fit any video size. */
+    /**
+     * Position in the free space around the widget, 0 to 1, so layouts fit any video size.
+     * Lower and higher values are partly outside the video.
+     */
     public double getX() { return x; }
     public void setX(double value) { x = clamp(value); }
     public double getY() { return y; }
@@ -68,6 +74,6 @@ public final class WidgetInstance {
     }
 
     private static double clamp(double value) {
-        return Math.max(0, Math.min(1, value));
+        return Math.max(-MAX_HIDDEN, Math.min(1 + MAX_HIDDEN, value));
     }
 }

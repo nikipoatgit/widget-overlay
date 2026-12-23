@@ -57,11 +57,13 @@ final class InspectorPanel extends VBox {
     void refresh() {
         WidgetInstance widget = state.getSelected();
         if (widget == null) {
+            state.canFlipProperty().set(false);
             getChildren().setAll(new Label("Select a widget"));
             return;
         }
         WidgetType type = registry.get(widget.getCapability());
         WidgetStyle style = type.style(widget.getStyle());
+        state.canFlipProperty().set(style.properties().contains(WidgetStyle.FLIPPED));
 
         Label name = new Label(type.name());
         name.getStyleClass().add("widget-card-name");
@@ -113,7 +115,9 @@ final class InspectorPanel extends VBox {
         Runnable showTitle = () -> pane.setText(section + (rows.getChildren().stream()
                 .anyMatch(row -> ((PropertyRow) row).isChanged()) ? "  (changed)" : ""));
         for (StyleProperty<?> property : properties) {
-            rows.getChildren().add(new PropertyRow(widget, property, document.getUnitSystem(), commands, () -> {
+            rows.getChildren().add(new PropertyRow(widget, property, document.getUnitSystem(), commands,
+                    number -> property == WidgetStyle.ROTATION && state.snapToRightAnglesProperty().get()
+                            ? Snapper.snapAngle(number) : number, () -> {
                 showTitle.run();
                 onChange.run();
             }));

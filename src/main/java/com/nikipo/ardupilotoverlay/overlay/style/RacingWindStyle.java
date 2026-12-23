@@ -39,6 +39,11 @@ final class RacingWindStyle extends BaseStyle {
     }
 
     @Override
+    boolean canFlip() {
+        return false;
+    }
+
+    @Override
     List<StyleProperty<?>> contentProperties() {
         List<StyleProperty<?>> all = new ArrayList<>(reading.properties());
         all.addAll(List.of(RacingStyle.SHOW_LABEL, RacingStyle.ACCENT, RacingStyle.TRACK, Drawing.TEXT,

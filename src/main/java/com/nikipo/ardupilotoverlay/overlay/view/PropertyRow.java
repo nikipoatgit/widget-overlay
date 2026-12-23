@@ -12,6 +12,7 @@ import com.nikipo.ardupilotoverlay.overlay.widget.StyleProperty.ColorProperty;
 import com.nikipo.ardupilotoverlay.overlay.widget.StyleProperty.FlagProperty;
 import com.nikipo.ardupilotoverlay.overlay.widget.StyleProperty.NumberProperty;
 import com.nikipo.ardupilotoverlay.overlay.widget.StyleProperty.TextProperty;
+import com.nikipo.ardupilotoverlay.ui.NumberSpinner;
 import com.nikipo.ardupilotoverlay.ui.Symbol;
 import com.nikipo.ardupilotoverlay.ui.SymbolButton;
 import javafx.scene.control.Button;
@@ -30,6 +31,7 @@ import javafx.scene.paint.Color;
 import java.util.EnumSet;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.DoubleUnaryOperator;
 import java.util.function.Function;
 
 /** One setting: its name, a control that suits its kind, and a button to return to the default. */
@@ -38,23 +40,26 @@ final class PropertyRow extends GridPane {
     /** Settings of these sections are judged by eye, which is easier with a slider. */
     private static final Set<Section> WITH_SLIDER =
             EnumSet.of(Section.LAYOUT, Section.BACKGROUND, Section.BORDER, Section.SHADOW);
-    /** Colours of these sections get their own opacity control. */
-    private static final Set<Section> WITH_OPACITY = EnumSet.of(Section.BACKGROUND, Section.BORDER);
 
     private final WidgetInstance widget;
     private final StyleProperty<?> property;
     private final UnitSystem units;
     private final CommandStack commands;
+    private final DoubleUnaryOperator sliderSnap;
     private final Runnable onChange;
     private final Button reset = new SymbolButton(Symbol.RESET, "Back to the default");
 
-    /** @param onChange called after the user changed the setting */
+    /**
+     * @param sliderSnap changes the number while the slider is dragged, so that it stops at certain values
+     * @param onChange   called after the user changed the setting
+     */
     PropertyRow(WidgetInstance widget, StyleProperty<?> property, UnitSystem units, CommandStack commands,
-                Runnable onChange) {
+                DoubleUnaryOperator sliderSnap, Runnable onChange) {
         this.widget = widget;
         this.property = property;
         this.units = units;
         this.commands = commands;
+        this.sliderSnap = sliderSnap;
         this.onChange = onChange;
         setHgap(6);
         setVgap(2);
@@ -90,7 +95,8 @@ final class PropertyRow extends GridPane {
         getChildren().clear();
         reset.setVisible(isChanged());
         switch (property) {
-            case NumberProperty number -> addNumber(property.label(), number, value(number), value -> value);
+            case NumberProperty number -> addNumber(property.label(), number, value(number),
+                    WITH_SLIDER.contains(number.section()), value -> value);
             case ColorProperty color -> addColor(color);
             case FlagProperty flag -> {
                 CheckBox box = new CheckBox();
@@ -123,23 +129,20 @@ final class PropertyRow extends GridPane {
         Color color = Color.web(value(property));
         ColorPicker picker = new ColorPicker(color);
         addControl(property.label(), picker);
-        if (!WITH_OPACITY.contains(property.section())) {
-            picker.setOnAction(event -> change(toHex(picker.getValue(), picker.getValue().getOpacity())));
-            return;
-        }
         // The palette of the picker has only solid colours, so it must not change the opacity.
         picker.setOnAction(event -> change(toHex(picker.getValue(), Color.web(value(property)).getOpacity())));
         NumberProperty opacity = new NumberProperty(property.key(), property.label() + " opacity (%)", 100.0, 0, 100, 5,
                 property.section());
-        addNumber(opacity.label(), opacity, (double) Math.round(color.getOpacity() * 100),
+        addNumber(opacity.label(), opacity, (double) Math.round(color.getOpacity() * 100), true,
                 percent -> toHex(Color.web(value(property)), percent / 100));
     }
 
     /** @param toStored turns the shown number into the value of the setting */
-    private void addNumber(String label, NumberProperty limits, double value, Function<Double, Object> toStored) {
+    private void addNumber(String label, NumberProperty limits, double value, boolean withSlider,
+                           Function<Double, Object> toStored) {
         NumberSpinner spinner = new NumberSpinner(limits.min(), limits.max(), value, limits.step());
         addControl(label, spinner);
-        if (!WITH_SLIDER.contains(limits.section())) {
+        if (!withSlider) {
             spinner.valueProperty().addListener((observable, old, number) -> change(toStored.apply(number)));
             return;
         }
@@ -157,6 +160,7 @@ final class PropertyRow extends GridPane {
         slider.valueProperty().addListener((observable, old, number) -> {
             double rounded = Math.round(number.doubleValue() / limits.step()) * limits.step();
             if (slider.isValueChanging()) {
+                rounded = sliderSnap.applyAsDouble(rounded);
                 spinner.getValueFactory().setValue(rounded);
                 widget.setProperty(property.key(), toStored.apply(rounded));
             } else if (Math.abs(rounded - spinner.getValue()) >= limits.step()) {
@@ -170,6 +174,7 @@ final class PropertyRow extends GridPane {
                 Object result = toStored.apply(spinner.getValue());
                 widget.setProperty(property.key(), before[0]);
                 change(result);
+                slider.setValue(spinner.getValue());
             }
         });
     }

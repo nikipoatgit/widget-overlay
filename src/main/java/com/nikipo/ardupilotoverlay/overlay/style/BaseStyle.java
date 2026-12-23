@@ -50,6 +50,11 @@ abstract class BaseStyle implements WidgetStyle {
         return true;
     }
 
+    /** Whether a mirrored layout is useful. Not for pictures in which left and right have a meaning. */
+    boolean canFlip() {
+        return true;
+    }
+
     /** Fills the background, if it is turned on. The border is drawn separately. */
     void paintBackground(Graphics2D g, StyleInput input, Shape shape) {
         g.setColor(panel.color(input));
@@ -87,7 +92,10 @@ abstract class BaseStyle implements WidgetStyle {
 
     @Override
     public final List<StyleProperty<?>> properties() {
-        List<StyleProperty<?>> all = new ArrayList<>(List.of(SIZE, OPACITY));
+        List<StyleProperty<?>> all = new ArrayList<>(List.of(SIZE, ROTATION, OPACITY));
+        if (canFlip()) {
+            all.add(FLIPPED);
+        }
         // Before the content, so that "Show background" comes first in its section.
         all.addAll(panel.properties());
         all.addAll(contentProperties());
@@ -97,6 +105,9 @@ abstract class BaseStyle implements WidgetStyle {
 
     @Override
     public final boolean applies(StyleProperty<?> property, StyleInput input) {
+        if (property == FLIPPED) {
+            return canFlip();
+        }
         if (property == SHADOW_BLUR || property == SHADOW_DISTANCE || property == SHADOW_COLOR) {
             return input.get(SHADOW) > 0;
         }

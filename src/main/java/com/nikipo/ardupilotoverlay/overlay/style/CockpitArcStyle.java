@@ -51,6 +51,11 @@ final class CockpitArcStyle extends CockpitStyle {
     }
 
     @Override
+    boolean canFlip() {
+        return false;
+    }
+
+    @Override
     List<StyleProperty<?>> instrumentProperties() {
         return List.of(RADIUS, ANGLE, BAND, ACCENT, NORTH, BOX, VALUE_SIZE, LETTER_SIZE);
     }

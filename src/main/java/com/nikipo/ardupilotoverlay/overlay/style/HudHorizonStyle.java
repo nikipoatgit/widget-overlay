@@ -42,6 +42,11 @@ final class HudHorizonStyle extends BaseStyle {
     }
 
     @Override
+    boolean canFlip() {
+        return false;
+    }
+
+    @Override
     List<StyleProperty<?>> contentProperties() {
         List<StyleProperty<?>> all = new ArrayList<>(List.of(WIDTH, HEIGHT, COLOR, MARKS, RANGE, SCALE, CROSS, DASHES,
                 HudLook.lineWidth()));

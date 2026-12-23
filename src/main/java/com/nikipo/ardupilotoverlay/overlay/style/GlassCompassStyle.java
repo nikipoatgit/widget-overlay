@@ -40,6 +40,11 @@ final class GlassCompassStyle extends GlassStyle {
     }
 
     @Override
+    boolean canFlip() {
+        return false;
+    }
+
+    @Override
     List<StyleProperty<?>> ownProperties() {
         List<StyleProperty<?>> all = new ArrayList<>(reading.properties());
         all.addAll(List.of(SHOW_LABEL, Drawing.TEXT, LABEL_COLOR, ACCENT, NORTH, VALUE_SIZE, STEP, LETTERS));

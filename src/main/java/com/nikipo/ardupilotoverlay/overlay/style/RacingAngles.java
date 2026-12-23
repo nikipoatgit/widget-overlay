@@ -38,8 +38,8 @@ final class RacingAngles {
         // Centred without the signs around it, so the digits keep their place.
         double left = x - font.width(text.replace("-", "")) / 2 - (text.startsWith("-") ? font.width("-") : 0);
         String number = Double.isFinite(angle) ? text + "°" : text;
-        font.draw(g, number, left, baseline, input.color(Drawing.TEXT));
-        sideFont.draw(g, side, left + font.width(number), baseline, input.color(Drawing.TEXT));
+        font.drawWithUnit(g, number, left, baseline, input.color(Drawing.TEXT),
+                sideFont, side, 0, input.color(Drawing.TEXT));
         labelFont.draw(g, label, x - labelFont.width(label) / 2, baseline - font.capitalHeight() - LABEL_SPACE,
                 input.color(RacingStyle.LABEL_COLOR));
     }

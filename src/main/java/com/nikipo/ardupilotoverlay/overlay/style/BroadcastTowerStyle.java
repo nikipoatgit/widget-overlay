@@ -39,6 +39,12 @@ final class BroadcastTowerStyle extends BroadcastStyle {
         step = new NumberProperty(key(ID, "step"), "Number every", subject.step() / 2, 0.1, 10_000, 1, Section.SCALE, subject.number().usualUnit());
     }
 
+    /** Both sides look the same. */
+    @Override
+    boolean canFlip() {
+        return false;
+    }
+
     @Override
     List<StyleProperty<?>> styleProperties() {
         return List.of(WIDTH, ROW_HEIGHT, HEADER, NUMBERS, LINES, NUMBER_SIZE, step, ROWS);

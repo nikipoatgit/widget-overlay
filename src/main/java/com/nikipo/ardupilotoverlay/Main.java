@@ -1,5 +1,6 @@
 package com.nikipo.ardupilotoverlay;
 
+import com.nikipo.ardupilotoverlay.export.VaapiDevice;
 import com.nikipo.ardupilotoverlay.ui.MainApplication;
 import javafx.application.Application;
 
@@ -9,7 +10,7 @@ public final class Main {
     }
 
     public static void main(String[] args) {
-
+        VaapiDevice.loadSystemLibrary();
         Application.launch(MainApplication.class, args);
     }
 }

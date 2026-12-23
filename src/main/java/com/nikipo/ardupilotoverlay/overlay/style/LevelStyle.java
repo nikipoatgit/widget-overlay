@@ -83,9 +83,8 @@ final class LevelStyle extends BaseStyle {
         }
         if (input.get(SHOW_VALUE)) {
             double baseline = (HEIGHT + NUMBER.capitalHeight()) / 2;
-            NUMBER.draw(g, reading.text(input), textX, baseline, input.color(Drawing.TEXT));
-            UNIT.draw(g, reading.unit(input), textX + NUMBER.width(reading.text(input)) + UNIT_GAP, baseline,
-                    input.color(Drawing.TEXT));
+            NUMBER.drawWithUnit(g, reading.text(input), textX, baseline, input.color(Drawing.TEXT),
+                    UNIT, reading.unit(input), UNIT_GAP, input.color(Drawing.TEXT));
         }
     }
 

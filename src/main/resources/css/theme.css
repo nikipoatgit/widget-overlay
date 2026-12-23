@@ -125,6 +125,27 @@
     -fx-fill: -text-color;
 }
 
+/* Dark when on, like a ticked check box. */
+.symbol-toggle {
+    -fx-min-width: 28;
+    -fx-min-height: 28;
+    -fx-max-width: 28;
+    -fx-max-height: 28;
+    -fx-padding: 0;
+}
+
+.symbol-toggle:selected {
+    -fx-background-color: -secondary-text;
+}
+
+.symbol-toggle:selected:hover {
+    -fx-background-color: -text-color;
+}
+
+.symbol-toggle:selected .symbol {
+    -fx-stroke: white;
+}
+
 /* ===== Fields and lists ===== */
 
 .text-field,
@@ -546,6 +567,11 @@
     -fx-alignment: center-left;
 }
 
+.alignment-bar .button {
+    -fx-font-size: 12px;
+    -fx-padding: 4 10;
+}
+
 .overlay-sidebar .toggle-button:hover,
 .overlay-sidebar .toggle-button:selected {
     -fx-background-color: -control;
@@ -609,6 +635,12 @@
     -fx-stroke: rgba(255, 255, 255, 0.35);
 }
 
+/* The shadow keeps the line visible on a bright sky. */
+.overlay-guide-line {
+    -fx-stroke: white;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.6), 3, 0, 0, 0);
+}
+
 /* ===== Style gallery ===== */
 
 .style-gallery {
@@ -642,4 +674,19 @@
 
 .style-preview-background {
     -fx-background-color: #6b7f94;
+}
+
+/* ===== Export ===== */
+
+.progress-bar > .track {
+    -fx-background-color: -control-pressed;
+    -fx-background-insets: 0;
+    -fx-background-radius: 3;
+}
+
+.progress-bar > .bar {
+    -fx-background-color: -secondary-text;
+    -fx-background-insets: 0;
+    -fx-background-radius: 3;
+    -fx-padding: 3;
 }

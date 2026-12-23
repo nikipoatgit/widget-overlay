@@ -43,6 +43,11 @@ final class CardsAircraftStyle extends BaseStyle {
     }
 
     @Override
+    boolean canFlip() {
+        return false;
+    }
+
+    @Override
     List<StyleProperty<?>> contentProperties() {
         List<StyleProperty<?>> all = new ArrayList<>(angles.properties());
         all.addAll(List.of(aircraft, track, AIRCRAFT_SIZE, GAP, LEVEL_LINE));

@@ -37,6 +37,12 @@ final class ArcBracketStyle extends BaseStyle {
         this.color = new ArcStateColor(subject.reading());
     }
 
+    /** Both sides look the same. */
+    @Override
+    boolean canFlip() {
+        return false;
+    }
+
     @Override
     List<StyleProperty<?>> contentProperties() {
         List<StyleProperty<?>> all = new ArrayList<>(text.properties());

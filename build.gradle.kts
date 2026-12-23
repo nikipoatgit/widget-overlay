@@ -29,6 +29,8 @@ dependencies {
     // ============================
 
     implementation("org.bytedeco:javacv-platform:1.5.12")
+    // Adds the x264 and x265 encoders. They are GPL, like this project.
+    implementation("org.bytedeco:ffmpeg-platform-gpl:7.1.1-1.5.12")
 
     // ============================
     // JSON

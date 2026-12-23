@@ -63,7 +63,9 @@ final class RacingHeadingStyle extends RacingStyle {
         double middle = (input.get(WIDTH) + TAG_WIDTH) / 2;
         double heading = reading.value(input);
         if (Double.isFinite(heading)) {
-            paintStrip(g, input, middle, heading);
+            Graphics2D strip = Drawing.unflipped(g, TAG_WIDTH, input.get(WIDTH) - TAG_WIDTH);
+            paintStrip(strip, input, middle, heading);
+            strip.dispose();
         }
         Drawing.pointer(g, middle, 12, 12, 180, input.color(ACCENT));
         g.setColor(input.color(ACCENT));

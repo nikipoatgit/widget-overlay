@@ -70,7 +70,9 @@ final class BroadcastTickerStyle extends BaseStyle {
         double blockWidth = figure.width() + 2 * SPACE;
         double heading = subject.number().value(input);
         if (Double.isFinite(heading)) {
-            paintDirections(g, input, heading, blockWidth);
+            Graphics2D strip = Drawing.unflipped(g, blockWidth, width - blockWidth);
+            paintDirections(strip, input, heading, blockWidth);
+            strip.dispose();
         }
         Broadcast.block(g, this, input, new Rectangle2D.Double(0, 0, blockWidth, height), input.color(accent));
         figure.draw(g, 0, height / 2, blockWidth, 0.5, input.color(Drawing.TEXT), input.color(Drawing.TEXT));

@@ -62,7 +62,7 @@ final class CardsCompassStyle extends CardsTile {
         double ring = input.get(RING_WIDTH);
         double angle = reading.value(input);
         boolean known = Double.isFinite(angle);
-        Graphics2D dial = (Graphics2D) g.create();
+        Graphics2D dial = Drawing.unflipped(g, width - size, size);
         dial.translate(width - radius, height / 2);
         Drawing.arc(dial, radius - ring / 2, 0, 360, ring, BasicStroke.CAP_BUTT, input.color(track));
 

@@ -41,6 +41,12 @@ final class CockpitDrumStyle extends CockpitStyle {
         this.digits = new NumberProperty(key(ID, "digits"), "Room for digits", (double) usual, 1, 6, 1, Section.LAYOUT);
     }
 
+    /** The turning digit is always the last one, so it cannot move to the other side. */
+    @Override
+    boolean canFlip() {
+        return false;
+    }
+
     @Override
     List<StyleProperty<?>> instrumentProperties() {
         return List.of(SHOW_UNIT, digits, WINDOW, VALUE_SIZE, NEIGHBOURS);

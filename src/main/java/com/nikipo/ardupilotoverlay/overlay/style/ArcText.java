@@ -112,10 +112,12 @@ final class ArcText {
     /** Draws the value with its unit behind it on the same baseline. */
     void paintLine(Graphics2D g, StyleInput input, double left, double middle) {
         String number = number(input);
-        paintValue(g, input, left, middle, LEFT, Double.MAX_VALUE);
+        Graphics2D part = Drawing.unflipped(g, left, lineWidth(input));
+        paintValue(part, input, left, middle, LEFT, Double.MAX_VALUE);
         Lettering small = Lettering.of(input.get(font), input.get(valueSize) * UNIT_PART);
         double baseline = middle + valueHeight(input) / 2;
-        paintUnit(g, input, left + width(input, number) + UNIT_GAP, baseline - small.capitalHeight() / 2, LEFT);
+        paintUnit(part, input, left + width(input, number) + UNIT_GAP, baseline - small.capitalHeight() / 2, LEFT);
+        part.dispose();
     }
 
     static void draw(Graphics2D g, Lettering lettering, String text, double x, double middle, double anchor,

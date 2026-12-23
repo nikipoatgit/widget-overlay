@@ -3,6 +3,7 @@ package com.nikipo.ardupilotoverlay.overlay.view;
 import com.nikipo.ardupilotoverlay.overlay.model.OverlayDocument;
 import com.nikipo.ardupilotoverlay.telemetry.Telemetry;
 import com.nikipo.ardupilotoverlay.telemetry.TimedValue;
+import com.nikipo.ardupilotoverlay.ui.NumberSpinner;
 import com.nikipo.ardupilotoverlay.ui.TimelineSlider;
 import com.nikipo.ardupilotoverlay.videoplayer.Player;
 import javafx.scene.control.Button;

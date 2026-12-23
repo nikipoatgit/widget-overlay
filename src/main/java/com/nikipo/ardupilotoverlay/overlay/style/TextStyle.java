@@ -96,9 +96,8 @@ class TextStyle extends BaseStyle {
         double labelX = layout.right ? layout.textRight - layout.labelWidth : layout.textLeft;
         double valueX = layout.right ? layout.textRight - layout.valueRowWidth : layout.textLeft;
         layout.labelFont.draw(g, layout.label, labelX, layout.labelBaseline, input.color(labelColor));
-        layout.valueFont.draw(g, layout.value, valueX, layout.valueBaseline, input.color(textColor));
-        layout.unitFont.draw(g, layout.unit, valueX + layout.unitShift, layout.valueBaseline,
-                input.color(textColor));
+        layout.valueFont.drawWithUnit(g, layout.value, valueX, layout.valueBaseline, input.color(textColor),
+                layout.unitFont, layout.unit, layout.unitGap, input.color(textColor));
     }
 
     /** Measures the parts and places them. */
@@ -112,7 +111,7 @@ class TextStyle extends BaseStyle {
         final String unit;
         final boolean right;
         final double labelWidth;
-        final double unitShift;
+        final double unitGap;
         final double valueRowWidth;
         final double textLeft;
         final double textRight;
@@ -134,8 +133,8 @@ class TextStyle extends BaseStyle {
             right = input.get(align).equals("Right");
 
             labelWidth = labelFont.width(label);
-            unitShift = valueFont.width(value) + (degrees ? 0 : UNIT_GAP);
-            valueRowWidth = unit.isEmpty() ? valueFont.width(value) : unitShift + unitFont.width(unit);
+            unitGap = degrees ? 0 : UNIT_GAP;
+            valueRowWidth = valueFont.width(value) + (unit.isEmpty() ? 0 : unitGap + unitFont.width(unit));
             double textWidth = Math.max(labelWidth, valueRowWidth);
             double markWidth = switch (input.get(mark)) {
                 case "Line" -> LINE_WIDTH + MARK_GAP;

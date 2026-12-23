@@ -135,10 +135,8 @@ abstract class CardsTile extends BaseStyle {
         } else if (!value.isEmpty() && Character.isDigit(value.charAt(0))) {
             start -= size * SIDE_SPACE;
         }
-        Lettering letters = valueLetters(input, size);
-        letters.draw(g, value, start, baseline, input.color(text));
-        unitLetters(input, unit, size).draw(g, unit, start + letters.width(value) + unitGap(unit, size), baseline,
-                input.color(degrees(unit) ? text : label));
+        valueLetters(input, size).drawWithUnit(g, value, start, baseline, input.color(text),
+                unitLetters(input, unit, size), unit, unitGap(unit, size), input.color(degrees(unit) ? text : label));
     }
 
     private double valueWidth(StyleInput input, String value, String unit, double size) {

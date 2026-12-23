@@ -72,7 +72,8 @@ final class ClassicCounterStyle extends BaseStyle {
         }
     }
 
-    private void paintRow(Graphics2D g, StyleInput input, String[] row, double y) {
+    private void paintRow(Graphics2D widget, StyleInput input, String[] row, double y) {
+        Graphics2D g = Drawing.unflipped(widget, 0, rowWidth(input, row));
         Lettering font = font(input);
         double height = cellHeight(input);
         double x = 0;
@@ -83,6 +84,7 @@ final class ClassicCounterStyle extends BaseStyle {
             x += width + input.get(GAP);
         }
         labelFont(input).draw(g, row[1], x + 7, y + (height + font.capitalHeight()) / 2, input.color(INK.label()));
+        g.dispose();
     }
 
     private double rowWidth(StyleInput input, String[] row) {

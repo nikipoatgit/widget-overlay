@@ -46,6 +46,11 @@ final class ArcRoseStyle extends BaseStyle {
     }
 
     @Override
+    boolean canFlip() {
+        return false;
+    }
+
+    @Override
     List<StyleProperty<?>> contentProperties() {
         List<StyleProperty<?>> all = new ArrayList<>(text.properties());
         all.addAll(List.of(top, ArcDrawing.ACCENT, NORTH, ArcDrawing.TRACK, THICKNESS, LETTERS, MARKS));

@@ -86,9 +86,21 @@ record Lettering(Font font, double tracking) {
 
     void draw(Graphics2D g, String text, double x, double baseline, Color color) {
         Path2D shape = new Path2D.Double();
-        layOut(text, shape, x, baseline);
-        g.setColor(color);
-        g.fill(shape);
+        double width = layOut(text, shape, x, baseline);
+        Graphics2D part = Drawing.unflipped(g, x, width);
+        part.setColor(color);
+        part.fill(shape);
+        part.dispose();
+    }
+
+    /** Draws a value and the unit behind it, which stay in this order when the widget is flipped. */
+    void drawWithUnit(Graphics2D g, String text, double x, double baseline, Color color,
+                      Lettering unitFont, String unit, double gap, Color unitColor) {
+        double unitX = x + width(text) + gap;
+        Graphics2D part = Drawing.unflipped(g, x, unit.isEmpty() ? width(text) : unitX + unitFont.width(unit) - x);
+        draw(part, text, x, baseline, color);
+        unitFont.draw(part, unit, unitX, baseline, unitColor);
+        part.dispose();
     }
 
     /** Draws the text with its middle at a point. */

@@ -1,5 +1,7 @@
 package com.nikipo.ardupilotoverlay.project;
 
+import com.nikipo.ardupilotoverlay.export.ExportSettings;
+import com.nikipo.ardupilotoverlay.export.VideoCodec;
 import com.nikipo.ardupilotoverlay.overlay.model.UnitSystem;
 import com.nikipo.ardupilotoverlay.overlay.model.WidgetInstance;
 import com.nikipo.ardupilotoverlay.telemetry.TelemetryCapability;
@@ -33,6 +35,7 @@ class ProjectStoreTest {
         project.setVideoInfo(video);
         WidgetInstance widget = new WidgetInstance("w1", TelemetryCapability.ALTITUDE);
         widget.setX(0.25);
+        widget.setY(-0.5);
         widget.setVisible(false);
         widget.setStyle("text");
         widget.setProperty("size", 150.0);
@@ -40,6 +43,8 @@ class ProjectStoreTest {
         project.getOverlay().addTop(widget);
         project.getOverlay().setSyncOffsetMs(438_000);
         project.getOverlay().setUnitSystem(UnitSystem.IMPERIAL);
+        project.getExport().setResolution(ExportSettings.Resolution.UHD);
+        project.getExport().setCodec(VideoCodec.H265);
         Path file = directory.resolve("project.json");
 
         ProjectStore.save(project, file);
@@ -57,11 +62,14 @@ class ProjectStoreTest {
         assertEquals(120, loaded.getVideoInfo().getContrast());
         assertEquals(438_000, loaded.getOverlay().getSyncOffsetMs());
         assertEquals(UnitSystem.IMPERIAL, loaded.getOverlay().getUnitSystem());
+        assertEquals(ExportSettings.Resolution.UHD, loaded.getExport().getResolution());
+        assertEquals(VideoCodec.H265, loaded.getExport().getCodec());
         assertEquals(1, loaded.getOverlay().getWidgets().size());
         WidgetInstance loadedWidget = loaded.getOverlay().getWidgets().getFirst();
         assertEquals("w1", loadedWidget.getId());
         assertEquals(TelemetryCapability.ALTITUDE, loadedWidget.getCapability());
         assertEquals(0.25, loadedWidget.getX());
+        assertEquals(-0.5, loadedWidget.getY(), "half outside the video");
         assertFalse(loadedWidget.isVisible());
         assertEquals("text", loadedWidget.getStyle());
         assertEquals(widget.getProperties(), loadedWidget.getProperties());

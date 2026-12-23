@@ -118,8 +118,9 @@ final class LaunchTimelineStyle extends BaseStyle {
         }
         Lettering font = text.valueFont(input).resized(
                 NUMBER_SIZE / text.valueFont(input).font().getSize2D());
-        // Solid, so the line does not shine through.
-        Color ahead = Drawing.mix(Color.BLACK, new Color(track.getRGB()), 0.6);
+        // Solid at the usual opacity of the track, so the line does not shine through.
+        Color ahead = Drawing.faded(Drawing.mix(Color.BLACK, new Color(track.getRGB()), 0.6),
+                Math.min(1, track.getAlpha() / 64.0));
         int count = input.get(divisions).intValue();
         for (int i = 0; i <= count; i++) {
             double fraction = (double) i / count;

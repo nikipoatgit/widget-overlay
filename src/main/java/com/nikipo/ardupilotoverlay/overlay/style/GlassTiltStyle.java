@@ -44,6 +44,11 @@ final class GlassTiltStyle extends GlassStyle {
     }
 
     @Override
+    boolean canFlip() {
+        return false;
+    }
+
+    @Override
     List<StyleProperty<?>> ownProperties() {
         List<StyleProperty<?>> all = new ArrayList<>(List.of(NUMBERS, LABELS, Drawing.TEXT, LABEL_COLOR, ACCENT, TRACK,
                 NUMBER_SIZE, RING, AIRCRAFT));

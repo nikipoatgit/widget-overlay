@@ -45,7 +45,13 @@ final class MinimalVaneStyle extends MinimalSymbolStyle {
     }
 
     @Override
-    void paintSymbol(Graphics2D g, StyleInput input, double width, double height) {
+    void paintSymbol(Graphics2D symbol, StyleInput input, double width, double height) {
+        Graphics2D g = Drawing.unflipped(symbol, 0, width);
+        paintVane(g, input, width, height);
+        g.dispose();
+    }
+
+    private void paintVane(Graphics2D g, StyleInput input, double width, double height) {
         g.translate(width / 2, height / 2);
         Lettering letter = Lettering.of(MinimalDrawing.FONT, height * 0.17);
         double radius = (height - letter.capitalHeight()) / 2;

@@ -58,7 +58,8 @@ public final class WidgetPlacer {
     }
 
     private static Rectangle2D area(WidgetInstance widget, WidgetStyle.Size size, double width, double height) {
-        return new Rectangle2D.Double(widget.getX() * (width - size.width()), widget.getY() * (height - size.height()),
+        return new Rectangle2D.Double(Placement.start(widget.getX(), size.width(), width),
+                Placement.start(widget.getY(), size.height(), height),
                 size.width(), size.height());
     }
 }

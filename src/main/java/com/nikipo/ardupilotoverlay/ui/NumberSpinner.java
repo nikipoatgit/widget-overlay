@@ -1,4 +1,4 @@
-package com.nikipo.ardupilotoverlay.overlay.view;
+package com.nikipo.ardupilotoverlay.ui;
 
 import javafx.scene.control.Spinner;
 import javafx.scene.control.SpinnerValueFactory;
@@ -7,9 +7,9 @@ import javafx.util.StringConverter;
 import java.math.BigDecimal;
 
 /** Editable number field that ignores invalid text and accepts typed values when it loses focus. */
-final class NumberSpinner extends Spinner<Double> {
+public final class NumberSpinner extends Spinner<Double> {
 
-    NumberSpinner(double min, double max, double value, double step) {
+    public NumberSpinner(double min, double max, double value, double step) {
         var values = new SpinnerValueFactory.DoubleSpinnerValueFactory(min, max, value, step);
         values.setConverter(new StringConverter<>() {
             @Override

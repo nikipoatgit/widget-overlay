@@ -133,10 +133,13 @@ final class MinimalText {
         }
 
         void drawValue(Graphics2D g, double x, double baseline, Color color) {
-            valueFont.draw(g, value, x - sideSpace, baseline, color);
+            // A raised unit stands higher than the value, but moves together with it.
+            Graphics2D part = Drawing.unflipped(g, x, valueWidth);
+            valueFont.draw(part, value, x - sideSpace, baseline, color);
             boolean raised = input.get(unitPlace).equals("Raised") && !isDegrees(unit);
-            unitFont.draw(g, unit, x - sideSpace + unitX,
+            unitFont.draw(part, unit, x - sideSpace + unitX,
                     raised ? baseline - valueHeight + unitFont.capitalHeight() : baseline, color);
+            part.dispose();
         }
 
         /** Long captions shrink until they fit into the room. */

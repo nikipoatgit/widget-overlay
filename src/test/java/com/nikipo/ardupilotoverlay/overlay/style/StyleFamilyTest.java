@@ -184,6 +184,37 @@ class StyleFamilyTest {
         assertEquals(Set.of(), useless);
     }
 
+    /** Every colour has its own opacity in the properties panel. At 0 % nothing of the colour may be left. */
+    @ParameterizedTest
+    @EnumSource(TelemetryCapability.class)
+    void invisibleColoursLeaveNothing(TelemetryCapability capability) {
+        Set<String> visible = new TreeSet<>();
+        for (WidgetStyle style : registry.get(capability).styles()) {
+            for (StyleProperty<?> property : style.properties()) {
+                if (property instanceof ColorProperty) {
+                    for (Object value : values(capability)) {
+                        if (!Arrays.equals(pixels(draw(style, value, Map.of(property.key(), "#ff00ff00"))),
+                                pixels(draw(style, value, Map.of(property.key(), "#00ff0000"))))) {
+                            visible.add(style.id() + ": " + property.key());
+                        }
+                    }
+                }
+            }
+        }
+        assertEquals(Set.of(), visible);
+    }
+
+    /** A mirrored map or horizon would show something that did not happen. */
+    @Test
+    void picturesOfDirectionsCannotBeFlipped() {
+        List<WidgetStyle> styles = new ArrayList<>(registry.get(TelemetryCapability.MAP).styles());
+        registry.get(TelemetryCapability.ROLL_PITCH).styles().stream()
+                .filter(AttitudeStyle.class::isInstance).forEach(styles::add);
+        for (WidgetStyle style : styles) {
+            assertFalse(style.applies(WidgetStyle.FLIPPED, input(null, Map.of())), style.id());
+        }
+    }
+
     private boolean hasEffect(TelemetryCapability capability, String styleId, String key) {
         WidgetStyle style = registry.get(capability).style(styleId);
         StyleProperty<?> property =

@@ -52,8 +52,7 @@ record HudValue(Lettering font, Lettering unitFont, String text, String unit, do
     void draw(Graphics2D g, double x, double middleY, double align, Color color, Color unitColor) {
         double start = x + align * (width() - textWidth());
         double baseline = middleY + height() / 2;
-        font.draw(g, text, start, baseline, color);
-        unitFont.draw(g, unit, start + font.width(text) + unitGap, baseline, unitGap == 0 ? color : unitColor);
+        font.drawWithUnit(g, text, start, baseline, color, unitFont, unit, unitGap, unitGap == 0 ? color : unitColor);
     }
 
     void drawCentered(Graphics2D g, double x, double middleY, Color color, Color unitColor) {

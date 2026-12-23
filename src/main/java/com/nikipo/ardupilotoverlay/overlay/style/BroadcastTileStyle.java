@@ -38,6 +38,12 @@ final class BroadcastTileStyle extends BroadcastStyle {
         fill = new BroadcastFill(subject);
     }
 
+    /** Both sides look the same. */
+    @Override
+    boolean canFlip() {
+        return false;
+    }
+
     @Override
     ColorProperty textColor() {
         return TEXT;

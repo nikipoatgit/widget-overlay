@@ -46,6 +46,11 @@ final class LaunchTiltStyle extends BaseStyle {
     }
 
     @Override
+    boolean canFlip() {
+        return false;
+    }
+
+    @Override
     List<StyleProperty<?>> contentProperties() {
         List<StyleProperty<?>> all = new ArrayList<>(List.of(LaunchAngle.DECIMALS));
         all.addAll(text.properties());

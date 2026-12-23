@@ -113,7 +113,6 @@ final class CockpitColumnStyle extends CockpitStyle {
         Lettering font = valueLettering(input, input.get(VALUE_SIZE), WIDTH - unitRoom);
         String text = reading.text(input);
         double x = (WIDTH - font.width(text) - unitRoom) / 2;
-        font.draw(g, text, x, baseline, input.color(TEXT));
-        unitFont.draw(g, unit, x + font.width(text) + 5, baseline, input.color(LABEL_COLOR));
+        font.drawWithUnit(g, text, x, baseline, input.color(TEXT), unitFont, unit, 5, input.color(LABEL_COLOR));
     }
 }

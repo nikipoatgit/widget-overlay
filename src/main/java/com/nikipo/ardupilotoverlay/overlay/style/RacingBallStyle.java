@@ -67,7 +67,9 @@ final class RacingBallStyle extends RacingStyle {
     @Override
     void paintUpright(Graphics2D g, StyleInput input) {
         Attitude attitude = AttitudeReading.attitude(input);
-        Graphics2D ball = RacingSlant.upright(g, input, RADIUS, RADIUS);
+        Graphics2D slanted = RacingSlant.upright(g, input, RADIUS, RADIUS);
+        Graphics2D ball = Drawing.unflipped(slanted, 0, 0);
+        slanted.dispose();
         paintTarget(ball, input);
         if (attitude != null) {
             paintDot(ball, input, attitude);

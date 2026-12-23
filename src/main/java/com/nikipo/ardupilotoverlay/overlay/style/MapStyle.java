@@ -19,7 +19,9 @@ import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 import java.awt.geom.Point2D;
+import java.awt.geom.Rectangle2D;
 import java.util.List;
+import java.util.function.Consumer;
 
 /** The path flown so far and the aircraft on it. The styles are different settings of the same map. */
 class MapStyle extends BaseStyle {
@@ -75,6 +77,11 @@ class MapStyle extends BaseStyle {
         this.dot = new ColorProperty("map.dot", "Aircraft and text", look.dotColor(), Section.COLORS);
         this.track = Drawing.track(look.trackColor());
         this.font = new ChoiceProperty(key(id, "font"), "Font", look.font(), Lettering.NAMES, Section.TEXT);
+    }
+
+    @Override
+    final boolean canFlip() {
+        return false;
     }
 
     @Override
@@ -205,8 +212,8 @@ class MapStyle extends BaseStyle {
         }
     }
 
-    private static void paintSpeedPath(Graphics2D g, StyleInput input, MapPosition position,
-                                       AffineTransform toWidget, double lineWidth) {
+    private void paintSpeedPath(Graphics2D g, StyleInput input, MapPosition position,
+                                AffineTransform toWidget, double lineWidth) {
         Route route = position.route();
         double fastest = 0.1;
         for (int i = 0; i < route.size(); i++) {
@@ -214,12 +221,20 @@ class MapStyle extends BaseStyle {
         }
         Color slow = input.color(SLOW);
         Color fast = input.color(FAST);
-        for (int i = 0; i < position.passed(); i++) {
-            boolean last = i == position.passed() - 1;
-            Line2D part = new Line2D.Double(route.x(i), route.y(i),
-                    last ? position.x() : route.x(i + 1), last ? position.y() : route.y(i + 1));
-            Drawing.line(g, toWidget.createTransformedShape(part),
-                    Drawing.mix(slow, fast, route.speed(i) / fastest), lineWidth);
+        double top = fastest;
+        Consumer<Graphics2D> parts = line -> {
+            for (int i = 0; i < position.passed(); i++) {
+                boolean last = i == position.passed() - 1;
+                Line2D part = new Line2D.Double(route.x(i), route.y(i),
+                        last ? position.x() : route.x(i + 1), last ? position.y() : route.y(i + 1));
+                Drawing.line(line, toWidget.createTransformedShape(part),
+                        Drawing.mix(slow, fast, route.speed(i) / top), lineWidth);
+            }
+        };
+        if (slow.getAlpha() == 255 && fast.getAlpha() == 255) {
+            parts.accept(g);
+        } else {
+            Drawing.joined(g, new Rectangle2D.Double(0, 0, input.get(width), input.get(height)), parts);
         }
     }
 

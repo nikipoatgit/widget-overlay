@@ -35,6 +35,12 @@ final class HudStateStyle extends BaseStyle {
         this.text = new HudText(ID, subject, HudLook.GREEN, 36, false);
     }
 
+    /** Both sides look the same. */
+    @Override
+    boolean canFlip() {
+        return false;
+    }
+
     @Override
     List<StyleProperty<?>> contentProperties() {
         List<StyleProperty<?>> all = text.properties();

@@ -48,6 +48,11 @@ final class HudHeadingStyle extends BaseStyle {
     }
 
     @Override
+    boolean canFlip() {
+        return false;
+    }
+
+    @Override
     List<StyleProperty<?>> contentProperties() {
         List<StyleProperty<?>> all = new ArrayList<>(reading.properties());
         all.remove(reading.label());

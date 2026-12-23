@@ -2,6 +2,7 @@ package com.nikipo.ardupilotoverlay.project;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import com.nikipo.ardupilotoverlay.export.ExportSettings;
 import com.nikipo.ardupilotoverlay.overlay.model.OverlayDocument;
 import com.nikipo.ardupilotoverlay.telemetry.Telemetry;
 import com.nikipo.ardupilotoverlay.videoplayer.VideoInfo;
@@ -11,7 +12,7 @@ import java.nio.file.Path;
 import static com.nikipo.ardupilotoverlay.util.FileUtility.getFileNameWithoutExtension;
 
 /** Everything the user has set up. Saved as JSON by {@link ProjectStore}. */
-@JsonPropertyOrder({"version", "name", "videoFile", "telemetryFile", "videoInfo", "overlay"})
+@JsonPropertyOrder({"version", "name", "videoFile", "telemetryFile", "videoInfo", "overlay", "export"})
 public class Project {
 
     static final int CURRENT_VERSION = 2;
@@ -22,6 +23,7 @@ public class Project {
     private Path telemetryFile;
     private VideoInfo videoInfo = new VideoInfo(0.0);
     private OverlayDocument overlay = new OverlayDocument();
+    private ExportSettings export = new ExportSettings();
 
     // Runtime state, rebuilt when a project is opened.
     private Path file;
@@ -84,6 +86,14 @@ public class Project {
 
     public void setOverlay(OverlayDocument overlay) {
         this.overlay = overlay;
+    }
+
+    public ExportSettings getExport() {
+        return export;
+    }
+
+    public void setExport(ExportSettings export) {
+        this.export = export;
     }
 
     /** Where the project was last saved, or null if it never was. */

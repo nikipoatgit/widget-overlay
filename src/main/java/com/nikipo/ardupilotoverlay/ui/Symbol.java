@@ -15,7 +15,12 @@ public enum Symbol {
     UP("M0 5 L5 0 L10 5", false),
     DOWN("M0 0 L5 5 L10 0", false),
     REMOVE("M0 0 L8 8 M8 0 L0 8", false),
-    RESET("M1 1 V4.5 H4.5 M1.3 4.5 A4.5 4.5 0 1 1 1.2 7.5", false);
+    RESET("M1 1 V4.5 H4.5 M1.3 4.5 A4.5 4.5 0 1 1 1.2 7.5", false),
+    SNAP_EDGES("M0 0 H14 V13 H0 Z M0 6 H7 V0", false),
+    SNAP_WIDGETS("M0 0 V14 M3 1.5 H14 V5.5 H3 Z M3 8.5 H10 V12.5 H3 Z", false),
+    SNAP_GRID("M4.5 0 V14 M9.5 0 V14 M0 4.5 H14 M0 9.5 H14", false),
+    SNAP_RIGHT_ANGLES("M0 0 V13 H13 M0 7 H6 V13", false),
+    SHOW_GRID("M0 7 Q8 -3 16 7 Q8 17 0 7 Z M5.5 7 A2.5 2.5 0 1 0 10.5 7 A2.5 2.5 0 1 0 5.5 7 Z", false);
 
     private final String path;
     private final boolean filled;

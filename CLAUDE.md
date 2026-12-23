@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A JavaFX 21 desktop app (Java 21, Gradle Kotlin DSL) that overlays ArduPilot telemetry on flight video. The user goes through a wizard: pick video → trim/adjust it → pick a telemetry log → place widgets over the video → export. Everything up to the overlay editor works; **export is not implemented**.
+A JavaFX 21 desktop app (Java 21, Gradle Kotlin DSL) that overlays ArduPilot telemetry on flight video. The user goes through a wizard: pick video → trim/adjust it → pick a telemetry log → place widgets over the video → export. All steps work.
 
 ## Project rules
 
@@ -28,7 +28,7 @@ Set by the project owner; follow them in all new work.
 ./gradlew test --tests '*CsvParserTest.parsesCommonTelemetryColumnsAndSeconds'                     # one test
 ```
 
-There is no linter or formatter. Tests cover the parsers, time series, widget registry and styles, unit conversion, project files and `VideoEngine` (on small clips it generates); there are no UI tests. `BinParserTest` and `ProjectStoreTest` read the real ArduPlane log `doc/log_0_2026-7-10-15-49-50.bin`, so keep that file. The `.tlog` files in `src/test/resources` were written with pymavlink.
+There is no linter or formatter. Tests cover the parsers, time series, widget registry and styles, unit conversion, project files, `VideoEngine` and the export (on small clips they generate); there are no UI tests. `BinParserTest` and `ProjectStoreTest` read the real ArduPlane log `doc/log_0_2026-7-10-15-49-50.bin`, so keep that file. The `.tlog` files in `src/test/resources` were written with pymavlink.
 
 ## Architecture
 
@@ -40,6 +40,8 @@ flowchart TD
     UIOrchestrator -->|loads and caches FXML pages| Controllers[ui.controllers.*]
     Controllers --> PM[ProjectManager singleton]
     PM --> Project
+    Controllers -->|ExportController, ExportDialog| Exporter
+    Exporter --> Project
     PM --> VideoEngine
     Project --> VideoInfo
     Project --> Telemetry
@@ -53,7 +55,7 @@ flowchart TD
     Sync -->|setValue| OverlayCanvas
 ```
 
-Packages: `project` (project data, file format, current project), `telemetry` + `telemetry/parser`, `overlay` (`model` saved data, `command` undo/redo, `widget` definitions and rendering, `style` everything that draws, `view` editor UI), `videoplayer`, `ui` + `ui/controllers`, `util`.
+Packages: `project` (project data, file format, current project), `telemetry` + `telemetry/parser`, `overlay` (`model` saved data, `command` undo/redo, `widget` definitions and rendering, `style` everything that draws, `view` editor UI), `videoplayer`, `export` (settings, drawing and encoding of the exported video), `ui` + `ui/controllers`, `util`.
 
 ### Project file
 
@@ -74,7 +76,7 @@ classDiagram
 - `Project.version` is 2. Unknown JSON fields are ignored; bump the version only for incompatible changes and convert older files in `ProjectManager.upgrade`.
 - Unsaved changes are found by comparing the project's JSON with the last saved JSON, so new saved properties are covered automatically. `ProjectSaver` autosaves every 2 seconds once the project has a file; otherwise, or with autosave off, it asks before New, Open and closing the window.
 - A project's file name and its `name` are independent. Always save to `Project.getFile()` when it is set.
-- `Settings` holds app-wide preferences (currently only `autosave`, on by default), remembered between runs. `SettingsDialog`, opened from the navigation bar, shows them; for a new on/off preference add a property to `Settings` and a `createSwitch` line there. Do not put toggles in the top bar.
+- `Settings` holds app-wide preferences (`autosave`, and the alignment toggles of the editor), remembered between runs. `SettingsDialog`, opened from the navigation bar, shows the general ones; for a new on/off preference add a property to `Settings` and a `createSwitch` line there. The alignment toggles are in the editor's `AlignmentBar` instead, because the owner wants them within reach. Do not put toggles in the top bar.
 
 ### Wizard
 
@@ -89,7 +91,7 @@ stateDiagram-v2
     MediaSelector --> ProjectConfig: video chosen or skipped
     ProjectConfig --> TelemetrySelector: Next
     TelemetrySelector --> Overlay: parse OK
-    Overlay --> Export: placeholder page
+    Overlay --> Export
 ```
 
 - Pages are not cached. `show` closes the current page, then creates the next one, so all state must live in `Project` and only one player uses the `VideoEngine` at a time.
@@ -163,11 +165,14 @@ classDiagram
 ```
 
 - `WidgetType` is the stateless definition (how to sample the value, and its styles); `WidgetInstance` is a placed widget. They are joined by `TelemetryCapability`, so there can be only **one widget type per capability**; the registry throws on duplicates.
-- Instance x/y are normalized 0..1 across the free space (canvas size minus widget size), so layouts survive resizing.
+- Instance x/y are normalized 0..1 across the free space (canvas size minus widget size), so layouts survive resizing. Values from -0.75 to 0 and from 1 to 1.75 are partly outside the video, where the widget is clipped. Always convert with `Placement`, also in export.
+- `AlignmentBar` above the video has the snap toggles, "Show grid", "Flip" and "Rotate 90°". The toggles are `SymbolToggle`: only an icon, dark when on like a ticked check box, with name and state in the tooltip. The owner found grey text toggles unclear. `EditorState` links them weakly to `Settings`. `Snapper` finds the line to stop at; it aligns what the user sees (`WidgetRenderer.visibleSize`), not the image with its transparent margin. Guide lines show only while dragging.
+- Rotation is the style property `WidgetStyle.ROTATION`, drawn by `WidgetRenderer`. The image grows to the box around the rotated widget, and the shadow still falls down.
+- Flipping is the style property `WidgetStyle.FLIPPED`: `WidgetRenderer` mirrors the whole widget, and `Drawing.unflipped` turns back the parts that must stay readable or true. `Lettering` and `Icon` do that themselves; a value and its unit need `Lettering.drawWithUnit` to keep their order, and arrows, compass roses and tapes beside a value need their own `unflipped`. Maps, horizons and full compasses return false from `canFlip`, because mirrored they would show wrong data, and so do symmetric styles.
 - Document edits should go through `CommandStack` to be undoable. Only list changes and selection changes refresh the canvas automatically; property changes appear on the next synchronizer tick, and undo/redo refreshes the canvas and inspector explicitly.
 - Values are recorded in metric. `UnitSystem` converts by unit text (`m`, `m/s`) just before rendering. A `NumberProperty` with a `unit` is part of a scale: its default follows the unit system in round numbers, so always read settings with `StyleInput.get`.
-- Styles draw with Java2D in units of a 1080 px high video and never touch JavaFX. `WidgetRenderer` scales them to any resolution on any thread, so export must reuse it. `WidgetView` shows the image in the editor.
-- A `WidgetStyle` lists its `StyleProperty` settings; `InspectorPanel` groups them by `Section` (the part of the widget they change) and `PropertyRow` builds the control. No UI code is needed for a new property, only for a new kind of property. Settings that have no effect at the moment are hidden: a style says so in `contentApplies`, which must depend on settings only, never on the telemetry value.
+- Styles draw with Java2D in units of a 1080 px high video and never touch JavaFX. `WidgetRenderer` scales them to any resolution on any thread, so preview and export share it. `WidgetView` shows the image in the editor, `OverlayPainter` draws all widgets for export.
+- A `WidgetStyle` lists its `StyleProperty` settings; `InspectorPanel` groups them by `Section` (the part of the widget they change) and `PropertyRow` builds the control. No UI code is needed for a new property, only for a new kind of property. Every colour automatically gets its own opacity slider, so a style must respect the alpha of its colours (tested); use `Drawing.mix` to blend and `Drawing.joined` for lines made of overlapping parts. Settings that have no effect at the moment are hidden: a style says so in `contentApplies`, which must depend on settings only, never on the telemetry value.
 - Background, border and shadow belong to `BaseStyle` and are the same for every style. Never draw your own plate behind the content; choose a `PanelLook`. The owner could not find the background opacity before, so keep it easy to find.
 - Ten `StyleCategory` values, each with one `StyleFamily` in `overlay/style`; classes start with the name of their category. Each family returns the styles for a `Subject` (kind of value, reading, icon, usual limits), the best one first, and must cover every kind (tested). The tray's Style filter adds `WidgetType.firstStyle(category)`; the tray shows names only, because the owner does not want previews there. `StyleGallery` shows previews by category. "Use ... for all widgets" changes only the style, as one undo step.
 - The selected widget has no border or other mark on the video. The owner does not want one; the inspector shows what is selected.
@@ -204,13 +209,31 @@ sequenceDiagram
 - `Player` is the only clock. Use it from the JavaFX thread and bind to `currentTimeProperty` and `playingProperty`. `VideoPlayer` adds picture and sound; `ClockPlayer` is for projects without a video.
 - `TimelineSlider` is the shared seek bar for any `Player`. `PlaybackBar` is the player row of the overlay editor. `PlayerButtons` makes the play and mute buttons for both player pages.
 - All icons are in `Symbol`; `SymbolButton` shows one with a tooltip and also works in FXML. Dialogs need `Dialogs.applyTheme`, because they are windows of their own.
-- `VideoEngine` is synchronized and decodes a preview scaled to at most 720 px high. `grabFrameAt` returns the exact frame, by decoding forward from an earlier keyframe. Export will need its own full-resolution path. `AudioEngine` opens a separate grabber on the same file.
+- `VideoEngine` is synchronized and decodes a preview scaled to at most 720 px high. `grabFrameAt` returns the exact frame, by decoding forward from an earlier keyframe. Export opens its own `VideoEngine` with the size it needs. `PixelConverter` does the scaling and respects the colour standard of the video (BT.601 or BT.709); do not use JavaCV's own conversion, which shifts colours. `AudioEngine` opens a separate grabber on the same file.
 - `VideoEngine` belongs to `ProjectManager`; `VideoPlayer.dispose()` stops its threads but leaves the engine open.
 - `VideoStage` is the shared video view: `showFrame` draws a frame, `apply(VideoInfo)` applies rotation, opacity and colour, and `widgetLayer` always matches the box around the rotated video. Widgets go in that layer.
 
+### Export
+
+```mermaid
+flowchart LR
+    R[video-reader thread: VideoEngine, ColorAdjustment] --> P[export thread: FramePainter, OverlayPainter]
+    P --> E[video-encoder thread: VideoEncoder, SoundTrack]
+```
+
+- `ExportSettings` is saved in the project. `output(...)` turns it into an `OutputFormat` (size, frame rate, bitrate); the page and the exporter both use it. The page is the plain form the owner asked for; keep good defaults instead of adding options.
+- The resolution is that of the whole picture. Widgets are drawn at that size, so a higher one than the video gives finer gauges, and the video is enlarged.
+- Recommended bitrates are those YouTube recommends for H.264; `VideoCodec.bitrateFactor` lowers them for newer codecs.
+- `Processor.AUTO` uses the graphics (NVIDIA, Apple, AMD, Intel, in this order) if a short test encode works, otherwise the CPU. FFmpeg lists encoders that do not work, so never offer one without `VideoEncoder.available`.
+- Intel and AMD graphics, on a card or built into the processor, use Quick Sync and AMF on Windows and VAAPI on Linux (`VaapiDevice`). FFmpeg brings a libva that is too old for current drivers, so `Main` loads that of the system before anything else uses FFmpeg. If Linux has such graphics but no driver, the export page names the package to install.
+- `VideoEncoder` calls FFmpeg directly. JavaCV's recorder writes wrong sound durations in MKV and WebM and cannot set the `hvc1` tag that Apple needs.
+- The file is written as `.part` and renamed when complete. `ExportDialog` is modal, because the project and its telemetry cursors must not be used meanwhile.
+- x264 and x265 come from `ffmpeg-platform-gpl`, which fits this project's GPLv3 licence.
+
 ## Known issues (checked 2026-12-23; remove entries as they are fixed)
 
-- **Export is not implemented:** the Export page only says so.
+- Export was tested with NVIDIA graphics and with Intel graphics on Linux. AMD, Apple, and Intel on Windows are untested.
+- HDR videos are exported as normal videos without tone mapping, so their colours look flat.
 - `TLogParser` has only been tested with generated files, not with a log from a real ground station.
 - The default range of the voltage widget (9.9 to 12.6 V) fits a 3S battery; the cell count is not detected.
 - `BinParser` assumes RSSI is a fraction from 0 to 1. The sample log has no RSSI, so this is unverified.
@@ -221,4 +244,4 @@ sequenceDiagram
 
 - One `Project` holds all state and is saved as JSON.
 - Parsers normalize every format, so nothing downstream knows the source format.
-- One renderer should serve both preview and export. `WidgetRenderer` is that renderer; the video picture itself (rotation, colour) is still only drawn by JavaFX.
+- One renderer should serve both preview and export. `WidgetRenderer` is that renderer; the video picture itself is drawn by JavaFX in the editor (`VideoStage`) and by `FramePainter` in the export. They share `RotatedBox` and `ColorAdjustment`; change both together.

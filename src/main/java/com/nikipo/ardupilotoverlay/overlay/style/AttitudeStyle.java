@@ -35,6 +35,11 @@ abstract class AttitudeStyle extends BaseStyle {
         super(category, id, name, look);
     }
 
+    @Override
+    final boolean canFlip() {
+        return false;
+    }
+
     /** What the subclass offers, followed by the settings all attitude styles share. */
     @Override
     final List<StyleProperty<?>> contentProperties() {

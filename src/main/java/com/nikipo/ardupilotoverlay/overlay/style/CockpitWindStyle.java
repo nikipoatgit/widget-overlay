@@ -51,7 +51,7 @@ final class CockpitWindStyle extends CockpitStyle {
         double size = input.get(ARROW_SIZE);
         double half = size / 2;
         double value = reading.value(input);
-        Graphics2D dial = (Graphics2D) g.create();
+        Graphics2D dial = Drawing.unflipped(g, 0, size);
         dial.translate(half, half);
         // Marks at the main directions show that north is at the top.
         for (int degrees = 0; degrees < 360; degrees += 90) {

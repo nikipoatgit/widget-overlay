@@ -50,6 +50,11 @@ final class MinimalCompassStyle extends BaseStyle {
     }
 
     @Override
+    boolean canFlip() {
+        return false;
+    }
+
+    @Override
     List<StyleProperty<?>> contentProperties() {
         List<StyleProperty<?>> all = new ArrayList<>(text.properties());
         all.addAll(List.of(NUMBER, WIDTH, MinimalDrawing.ACCENT, LETTERS, LINE, LETTER_SIZE, RANGE, STEP, LINE_WIDTH,

@@ -1,19 +1,76 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Label?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox xmlns="http://javafx.com/javafx/21"
-      xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="com.nikipo.ardupilotoverlay.ui.controllers.ExportController"
-      alignment="CENTER"
-      spacing="12">
-    <padding>
-        <Insets top="32" right="32" bottom="32" left="32"/>
-    </padding>
-    <Label text="Export" styleClass="page-title"/>
-    <Label text="Video export is not available yet. Your overlay is kept in the project."/>
-    <Button text="Back to Overlay" onAction="#onBackToOverlay"/>
-</VBox>
+<ScrollPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.nikipo.ardupilotoverlay.ui.controllers.ExportController"
+            fitToWidth="true" fitToHeight="true">
+    <StackPane>
+        <VBox spacing="16" maxWidth="480" alignment="CENTER_LEFT">
+            <padding>
+                <Insets top="24" right="16" bottom="24" left="16"/>
+            </padding>
+            <Label text="Export" styleClass="page-title"/>
+
+            <Label text="Video" styleClass="panel-header"/>
+            <!-- The bitrate field is added by the controller -->
+            <GridPane fx:id="videoGrid" hgap="16" vgap="8">
+                <columnConstraints>
+                    <ColumnConstraints percentWidth="35"/>
+                    <ColumnConstraints percentWidth="65"/>
+                </columnConstraints>
+                <Label text="Resolution"/>
+                <ComboBox fx:id="resolutionBox" maxWidth="Infinity" GridPane.columnIndex="1"/>
+                <Label text="A higher resolution than the video gives finer gauges."
+                       wrapText="true" minHeight="-Infinity" styleClass="secondary-label" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                <Label text="Quality" GridPane.rowIndex="2"/>
+                <ComboBox fx:id="qualityBox" maxWidth="Infinity" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                <Label text="Bitrate (Mbit/s)" GridPane.rowIndex="3"/>
+                <Label text="Frame rate" GridPane.rowIndex="4"/>
+                <ComboBox fx:id="frameRateBox" maxWidth="Infinity" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+            </GridPane>
+
+            <Separator/>
+            <Label text="File" styleClass="panel-header"/>
+            <GridPane hgap="16" vgap="8">
+                <columnConstraints>
+                    <ColumnConstraints percentWidth="35"/>
+                    <ColumnConstraints percentWidth="65"/>
+                </columnConstraints>
+                <Label text="Format"/>
+                <ComboBox fx:id="formatBox" maxWidth="Infinity" GridPane.columnIndex="1"/>
+                <Label text="Codec" GridPane.rowIndex="1"/>
+                <ComboBox fx:id="codecBox" maxWidth="Infinity" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                <Label text="Encode with" GridPane.rowIndex="2"/>
+                <ComboBox fx:id="processorBox" maxWidth="Infinity" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                <Label fx:id="driverHint" visible="false" managed="false" wrapText="true" minHeight="-Infinity"
+                       styleClass="secondary-label" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+            </GridPane>
+
+            <Separator/>
+            <Label text="Sound" styleClass="panel-header"/>
+            <GridPane hgap="16" vgap="8">
+                <columnConstraints>
+                    <ColumnConstraints percentWidth="35"/>
+                    <ColumnConstraints percentWidth="65"/>
+                </columnConstraints>
+                <Label fx:id="audioLabel" text="Quality"/>
+                <ComboBox fx:id="audioBox" maxWidth="Infinity" GridPane.columnIndex="1"/>
+            </GridPane>
+
+            <Separator/>
+            <Label fx:id="summaryLabel" styleClass="secondary-label"/>
+            <Button text="Export" onAction="#onExport" maxWidth="Infinity"/>
+        </VBox>
+    </StackPane>
+</ScrollPane>

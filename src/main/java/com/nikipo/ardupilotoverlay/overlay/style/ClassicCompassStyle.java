@@ -31,6 +31,11 @@ abstract class ClassicCompassStyle extends BaseStyle {
         this.valueSize = new NumberProperty(key(id, "valueSize"), "Number size", valueSize, 16, 80, 2, Section.TEXT);
     }
 
+    @Override
+    final boolean canFlip() {
+        return false;
+    }
+
     /** What only this instrument has. */
     abstract List<StyleProperty<?>> ownProperties();
 

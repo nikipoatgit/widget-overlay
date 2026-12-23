@@ -5,6 +5,7 @@ import com.nikipo.ardupilotoverlay.overlay.command.CommandStack;
 import com.nikipo.ardupilotoverlay.overlay.command.MoveWidgetCommand;
 import com.nikipo.ardupilotoverlay.overlay.model.OverlayDocument;
 import com.nikipo.ardupilotoverlay.overlay.model.WidgetInstance;
+import com.nikipo.ardupilotoverlay.overlay.widget.Placement;
 import com.nikipo.ardupilotoverlay.overlay.widget.StyleInput;
 import com.nikipo.ardupilotoverlay.overlay.widget.WidgetPlacer;
 import com.nikipo.ardupilotoverlay.overlay.widget.WidgetRegistry;
@@ -17,6 +18,7 @@ import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Pane;
 import javafx.scene.shape.Line;
+import javafx.scene.shape.Rectangle;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -26,6 +28,8 @@ import java.util.UUID;
 public final class OverlayCanvas extends Pane {
 
     private static final int GRID_CELLS = 20;
+    /** How close a widget must be to a line to stop there, in pixels of the screen. */
+    private static final double SNAP_DISTANCE = 8;
 
     private final OverlayDocument document;
     private final EditorState state;
@@ -33,9 +37,14 @@ public final class OverlayCanvas extends Pane {
     private final CommandStack commands;
     private final Map<String, WidgetView> views = new HashMap<>();
     private final Map<String, Object> values = new HashMap<>();
+    /** Show what a dragged widget is aligned with. */
+    private final Line verticalGuide = createLine("overlay-guide-line");
+    private final Line horizontalGuide = createLine("overlay-guide-line");
     private WidgetInstance dragged;
     private double pressX;
     private double pressY;
+    private double startX;
+    private double startY;
     private double oldX;
     private double oldY;
 
@@ -46,6 +55,12 @@ public final class OverlayCanvas extends Pane {
         this.commands = commands;
         getStyleClass().add("overlay-canvas");
         setFocusTraversable(true);
+        // Widgets may be partly outside the video.
+        Rectangle video = new Rectangle();
+        video.widthProperty().bind(widthProperty());
+        video.heightProperty().bind(heightProperty());
+        setClip(video);
+        hideGuides();
         document.getWidgets().addListener((ListChangeListener<WidgetInstance>) change -> refresh());
         widthProperty().addListener(observable -> refresh());
         heightProperty().addListener(observable -> refresh());
@@ -69,6 +84,7 @@ public final class OverlayCanvas extends Pane {
             getChildren().add(view);
             render(widget, view);
         }
+        getChildren().addAll(verticalGuide, horizontalGuide);
     }
 
     public void setValue(WidgetInstance widget, Object value) {
@@ -109,8 +125,8 @@ public final class OverlayCanvas extends Pane {
     private void render(WidgetInstance widget, WidgetView view) {
         view.show(style(widget), input(widget), getWidth(), getHeight());
         // The size may have changed, which moves widgets placed near an edge.
-        view.relocate(widget.getX() * Math.max(0, getWidth() - view.prefWidth(-1)),
-                widget.getY() * Math.max(0, getHeight() - view.prefHeight(-1)));
+        view.relocate(Placement.start(widget.getX(), view.prefWidth(-1), getWidth()),
+                Placement.start(widget.getY(), view.prefHeight(-1), getHeight()));
     }
 
     private void startDrag(WidgetInstance widget, MouseEvent event) {
@@ -123,6 +139,9 @@ public final class OverlayCanvas extends Pane {
         dragged = widget;
         pressX = event.getSceneX();
         pressY = event.getSceneY();
+        WidgetView view = views.get(widget.getId());
+        startX = view.getLayoutX();
+        startY = view.getLayoutY();
         oldX = widget.getX();
         oldY = widget.getY();
     }
@@ -132,11 +151,65 @@ public final class OverlayCanvas extends Pane {
         if (dragged != widget) {
             return;
         }
-        // Positions are fractions of the free space around the widget.
         WidgetView view = views.get(widget.getId());
-        widget.setX(snap(oldX + (event.getSceneX() - pressX) / Math.max(1, getWidth() - view.prefWidth(-1))));
-        widget.setY(snap(oldY + (event.getSceneY() - pressY) / Math.max(1, getHeight() - view.prefHeight(-1))));
+        double width = view.prefWidth(-1);
+        double height = view.prefHeight(-1);
+        double x = startX + event.getSceneX() - pressX;
+        double y = startY + event.getSceneY() - pressY;
+
+        // What the user sees is aligned, not the transparent room around it.
+        WidgetStyle.Size visible = visibleSize(widget);
+        double roomX = (width - visible.width()) / 2;
+        double roomY = (height - visible.height()) / 2;
+        Snapper columns = new Snapper();
+        Snapper rows = new Snapper();
+        addSnapLines(widget, columns, rows);
+        Snapper.Snap column = columns.snap(x + roomX, visible.width(), SNAP_DISTANCE);
+        Snapper.Snap row = rows.snap(y + roomY, visible.height(), SNAP_DISTANCE);
+        hideGuides();
+        if (column != null) {
+            showLine(verticalGuide, column.line(), 0, column.line(), getHeight());
+        } else if (state.snapToGridProperty().get()) {
+            column = snapToGrid(x + roomX, visible.width(), getWidth());
+        }
+        if (row != null) {
+            showLine(horizontalGuide, 0, row.line(), getWidth(), row.line());
+        } else if (state.snapToGridProperty().get()) {
+            row = snapToGrid(y + roomY, visible.height(), getHeight());
+        }
+        widget.setX(Placement.position(column == null ? x : column.start() - roomX, width, getWidth()));
+        widget.setY(Placement.position(row == null ? y : row.start() - roomY, height, getHeight()));
         render(widget, view);
+    }
+
+    private void addSnapLines(WidgetInstance widget, Snapper columns, Snapper rows) {
+        if (state.snapToEdgesProperty().get()) {
+            columns.addBox(0, getWidth());
+            rows.addBox(0, getHeight());
+        }
+        if (state.snapToWidgetsProperty().get()) {
+            for (WidgetInstance other : document.getWidgets()) {
+                if (other != widget && other.isVisible()) {
+                    WidgetView view = views.get(other.getId());
+                    WidgetStyle.Size size = visibleSize(other);
+                    columns.addBox(view.getLayoutX() + (view.prefWidth(-1) - size.width()) / 2, size.width());
+                    rows.addBox(view.getLayoutY() + (view.prefHeight(-1) - size.height()) / 2, size.height());
+                }
+            }
+        }
+    }
+
+    /** Unlike the other lines, the grid always decides the place. */
+    private static Snapper.Snap snapToGrid(double start, double size, double surface) {
+        Snapper grid = new Snapper();
+        for (int i = 0; i <= GRID_CELLS; i++) {
+            grid.addEdge(surface * i / GRID_CELLS);
+        }
+        return grid.snap(start, size, surface / GRID_CELLS / 2);
+    }
+
+    private WidgetStyle.Size visibleSize(WidgetInstance widget) {
+        return WidgetRenderer.visibleSize(style(widget), input(widget), getWidth(), getHeight());
     }
 
     private void finishDrag(WidgetInstance widget) {
@@ -144,23 +217,38 @@ public final class OverlayCanvas extends Pane {
             commands.execute(new MoveWidgetCommand(widget, oldX, oldY, widget.getX(), widget.getY()));
         }
         dragged = null;
-    }
-
-    private double snap(double position) {
-        return state.snapToGridProperty().get()
-                ? (double) Math.round(position * GRID_CELLS) / GRID_CELLS
-                : position;
+        hideGuides();
     }
 
     private void addGrid() {
         for (int i = 1; i < GRID_CELLS; i++) {
             double x = getWidth() * i / GRID_CELLS;
             double y = getHeight() * i / GRID_CELLS;
-            for (Line line : new Line[]{new Line(x, 0, x, getHeight()), new Line(0, y, getWidth(), y)}) {
-                line.getStyleClass().add("overlay-grid-line");
-                line.setMouseTransparent(true);
-                getChildren().add(line);
-            }
+            Line vertical = createLine("overlay-grid-line");
+            Line horizontal = createLine("overlay-grid-line");
+            showLine(vertical, x, 0, x, getHeight());
+            showLine(horizontal, 0, y, getWidth(), y);
+            getChildren().addAll(vertical, horizontal);
         }
+    }
+
+    private void hideGuides() {
+        verticalGuide.setVisible(false);
+        horizontalGuide.setVisible(false);
+    }
+
+    private static Line createLine(String styleClass) {
+        Line line = new Line();
+        line.getStyleClass().add(styleClass);
+        line.setMouseTransparent(true);
+        return line;
+    }
+
+    private static void showLine(Line line, double startX, double startY, double endX, double endY) {
+        line.setStartX(startX);
+        line.setStartY(startY);
+        line.setEndX(endX);
+        line.setEndY(endY);
+        line.setVisible(true);
     }
 }

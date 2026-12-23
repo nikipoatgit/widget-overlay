@@ -1,5 +1,6 @@
 package com.nikipo.ardupilotoverlay.overlay.widget;
 
+import com.nikipo.ardupilotoverlay.overlay.model.OverlayDocument;
 import com.nikipo.ardupilotoverlay.telemetry.Telemetry;
 import com.nikipo.ardupilotoverlay.telemetry.TelemetryCapability;
 
@@ -20,6 +21,12 @@ public record WidgetType(TelemetryCapability capability, double x, double y,
 
     public Object sample(Telemetry telemetry, long timeUs) {
         return sampler.apply(telemetry, timeUs);
+    }
+
+    /** The value that belongs to a time of the video. */
+    public Object sample(Telemetry telemetry, OverlayDocument overlay, double videoSeconds) {
+        return sample(telemetry, telemetry.getStartTimeUs()
+                + Math.round(videoSeconds * 1_000_000) + overlay.getSyncOffsetMs() * 1000);
     }
 
     /** The style with this id, or the standard one if it is null or unknown. */

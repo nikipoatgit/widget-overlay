@@ -72,7 +72,7 @@ final class GlassStripStyle extends GlassStyle {
                 + input.get(reading.unit())) + 36 : 0;
         double heading = reading.value(input);
         double card = input.get(WIDTH) - box;
-        Graphics2D strip = (Graphics2D) g.create();
+        Graphics2D strip = Drawing.unflipped(g, box, card);
         strip.translate(box + card / 2, height / 2);
         if (Double.isFinite(heading)) {
             paintCard(strip, input, font, heading, card / 2);

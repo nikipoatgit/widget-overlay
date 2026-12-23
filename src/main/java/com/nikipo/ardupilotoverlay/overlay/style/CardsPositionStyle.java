@@ -62,8 +62,11 @@ final class CardsPositionStyle extends CardsTile {
         Lettering letters = Lettering.of(input.get(font), input.get(valueSize)).fitting(longer, room);
         Color color = input.color(text);
         if (beside) {
-            letters.draw(g, latitude, 0, height, color);
-            letters.draw(g, longitude, (width + GAP) / 2, height, color);
+            // The latitude always comes first.
+            Graphics2D row = Drawing.unflipped(g, 0, width);
+            letters.draw(row, latitude, 0, height, color);
+            letters.draw(row, longitude, (width + GAP) / 2, height, color);
+            row.dispose();
         } else {
             letters.draw(g, latitude, 0, height - letters.capitalHeight() - 14, color);
             letters.draw(g, longitude, 0, height, color);

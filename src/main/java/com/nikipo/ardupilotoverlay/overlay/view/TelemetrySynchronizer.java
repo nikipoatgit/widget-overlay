@@ -33,8 +33,6 @@ final class TelemetrySynchronizer extends AnimationTimer {
     }
 
     Object currentValue(WidgetType type) {
-        return type.sample(telemetry, telemetry.getStartTimeUs()
-                + Math.round(player.getCurrentTime() * 1_000_000)
-                + document.getSyncOffsetMs() * 1000);
+        return type.sample(telemetry, document, player.getCurrentTime());
     }
 }

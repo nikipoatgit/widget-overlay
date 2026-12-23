@@ -30,11 +30,9 @@ record BroadcastFigure(String value, String unit, Lettering font, Lettering unit
 
     /** @param align where in the room the figure stands: 0 is left, 0.5 in the middle and 1 right */
     void draw(Graphics2D g, double x, double middle, double room, double align, Color color, Color unitColor) {
-        double valueWidth = font.width(value);
-        double start = x + (room - valueWidth - unitWidth(unit, font, unitFont)) * align;
+        double start = x + (room - font.width(value) - unitWidth(unit, font, unitFont)) * align;
         double baseline = middle + font.capitalHeight() / 2;
-        font.draw(g, value, start, baseline, color);
-        unitFont.draw(g, unit, start + valueWidth + gap(unit, font), baseline, unitColor);
+        font.drawWithUnit(g, value, start, baseline, color, unitFont, unit, gap(unit, font), unitColor);
     }
 
     private static String widest(Subject subject, NumberReading reading, StyleInput input) {

@@ -1,5 +1,7 @@
 package com.nikipo.ardupilotoverlay.ui;
 
+import com.nikipo.ardupilotoverlay.videoplayer.ColorAdjustment;
+import com.nikipo.ardupilotoverlay.videoplayer.RotatedBox;
 import com.nikipo.ardupilotoverlay.videoplayer.VideoEngine;
 import com.nikipo.ardupilotoverlay.videoplayer.VideoInfo;
 import javafx.scene.effect.ColorAdjust;
@@ -50,10 +52,11 @@ public class VideoStage extends Region {
     public void apply(VideoInfo info) {
         rotationDegrees = info.getRotationDegrees();
         imageView.setOpacity(info.getOpacityPercent() / 100.0);
-        colorAdjust.setBrightness(clampToUnit(info.getBrightness() / 100.0));
-        colorAdjust.setContrast(clampToUnit((info.getContrast() - 100.0) / 200.0));
-        colorAdjust.setSaturation(clampToUnit((info.getSaturation() - 100.0) / 100.0));
-        colorAdjust.setHue(clampToUnit((info.getTemperature() + info.getTint()) / 400.0));
+        ColorAdjustment color = ColorAdjustment.of(info);
+        colorAdjust.setBrightness(color.brightness());
+        colorAdjust.setContrast(color.contrast());
+        colorAdjust.setSaturation(color.saturation());
+        colorAdjust.setHue(color.hue());
         requestLayout();
     }
 
@@ -71,10 +74,6 @@ public class VideoStage extends Region {
             buffer.getBuffer().clear().put(frame.pixels()).flip();
             return null;
         });
-    }
-
-    private static double clampToUnit(double value) {
-        return Math.max(-1, Math.min(1, value));
     }
 
     @Override
@@ -111,12 +110,8 @@ public class VideoStage extends Region {
     protected void layoutChildren() {
         double width = getWidth();
         double height = getHeight();
-        double radians = Math.toRadians(rotationDegrees);
-        double cosine = Math.abs(Math.cos(radians));
-        double sine = Math.abs(Math.sin(radians));
-        double boxWidth = mediaAspect * cosine + sine;
-        double boxHeight = mediaAspect * sine + cosine;
-        double videoHeight = Math.min(width / boxWidth, height / boxHeight);
+        RotatedBox box = RotatedBox.of(mediaAspect, rotationDegrees);
+        double videoHeight = Math.min(width / box.width(), height / box.height());
         double videoWidth = videoHeight * mediaAspect;
         double x = (width - videoWidth) / 2.0;
         double y = (height - videoHeight) / 2.0;
@@ -127,8 +122,8 @@ public class VideoStage extends Region {
         imageView.setRotate(rotationDegrees);
 
         // Widgets stay upright, so they use the box around the rotated video.
-        double layerWidth = videoHeight * boxWidth;
-        double layerHeight = videoHeight * boxHeight;
+        double layerWidth = videoHeight * box.width();
+        double layerHeight = videoHeight * box.height();
         widgetLayer.resizeRelocate((width - layerWidth) / 2.0, (height - layerHeight) / 2.0,
                 layerWidth, layerHeight);
     }

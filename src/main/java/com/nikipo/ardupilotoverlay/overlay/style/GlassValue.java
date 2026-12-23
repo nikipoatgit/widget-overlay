@@ -36,7 +36,6 @@ record GlassValue(Lettering font, Lettering unitFont, String text, String unit, 
     }
 
     void draw(Graphics2D g, double x, double baseline, Color color) {
-        font.draw(g, text, x, baseline, color);
-        unitFont.draw(g, unit, x + font.width(text) + gap, baseline, color);
+        font.drawWithUnit(g, text, x, baseline, color, unitFont, unit, gap, color);
     }
 }

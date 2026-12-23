@@ -10,6 +10,8 @@ import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.geom.Ellipse2D;
+import java.awt.geom.Rectangle2D;
+import java.util.function.Consumer;
 
 /** Colours and drawing helpers that make the arc styles one family. */
 final class ArcDrawing {
@@ -45,15 +47,21 @@ final class ArcDrawing {
                      double origin, double fraction, Color color) {
         double start = from + sweep * origin;
         double length = sweep * (fraction - origin);
-        // Overlapping parts would show in a see-through colour.
-        int steps = input.get(SHADING) == 0 || color.getAlpha() < 255
-                ? 1 : Math.max(1, (int) Math.ceil(Math.abs(length) / SHADING_STEP));
+        int steps = input.get(SHADING) == 0 ? 1 : Math.max(1, (int) Math.ceil(Math.abs(length) / SHADING_STEP));
         double brightness = 1 - 0.8 * input.get(SHADING) / 100 * Math.min(1, Math.abs(length) / FULLY_SHADED);
         Color dark = new Color((int) (color.getRed() * brightness), (int) (color.getGreen() * brightness),
                 (int) (color.getBlue() * brightness), color.getAlpha());
-        for (int i = 0; i < steps; i++) {
-            Drawing.arc(g, radius, start + length * i / steps, length / steps, width, BasicStroke.CAP_ROUND,
-                    steps == 1 ? color : Drawing.mix(dark, color, (double) i / (steps - 1)));
+        double edge = radius + width;
+        Consumer<Graphics2D> parts = line -> {
+            for (int i = 0; i < steps; i++) {
+                Drawing.arc(line, radius, start + length * i / steps, length / steps, width, BasicStroke.CAP_ROUND,
+                        steps == 1 ? color : Drawing.mix(dark, color, (double) i / (steps - 1)));
+            }
+        };
+        if (color.getAlpha() == 255) {
+            parts.accept(g);
+        } else {
+            Drawing.joined(g, new Rectangle2D.Double(-edge, -edge, 2 * edge, 2 * edge), parts);
         }
     }
 

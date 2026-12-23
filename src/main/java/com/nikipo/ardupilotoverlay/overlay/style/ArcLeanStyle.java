@@ -44,6 +44,11 @@ final class ArcLeanStyle extends BaseStyle {
     }
 
     @Override
+    boolean canFlip() {
+        return false;
+    }
+
+    @Override
     List<StyleProperty<?>> contentProperties() {
         List<StyleProperty<?>> all = new ArrayList<>(text.properties());
         all.addAll(List.of(ArcDrawing.ACCENT, ArcDrawing.TRACK, ArcDrawing.TIP_COLOR, AIRCRAFT, THICKNESS,
