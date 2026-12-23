@@ -65,7 +65,7 @@ dependencies {
 
     // Logging
     implementation("org.slf4j:slf4j-api:2.0.17")
-    runtimeOnly("ch.qos.logback:logback-classic:1.5.18")
+    runtimeOnly("ch.qos.logback:logback-classic:1.6.10")
 
     // Tests and code checks
     testImplementation(platform("org.junit:junit-bom:6.0.0"))
