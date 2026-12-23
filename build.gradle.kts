@@ -1,8 +1,12 @@
+import net.ltgt.gradle.errorprone.errorprone
+
 plugins {
     java
     application
 
     id("org.openjfx.javafxplugin") version "0.1.0"
+    id("net.ltgt.errorprone") version "5.2.0"
+    id("com.diffplug.spotless") version "8.12.0"
 }
 
 group = "com.nikipo"
@@ -66,7 +70,9 @@ dependencies {
     // Tests and code checks
     testImplementation(platform("org.junit:junit-bom:6.0.0"))
     testImplementation("org.junit.jupiter:junit-jupiter")
+    testImplementation("com.tngtech.archunit:archunit:1.5.1")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    errorprone("com.google.errorprone:error_prone_core:2.54.0")
 }
 
 // ============================
@@ -79,8 +85,26 @@ tasks.processResources {
     filesMatching("version.properties") { expand(values) }
 }
 
+tasks.withType<JavaCompile>().configureEach {
+    options.compilerArgs.addAll(listOf("-Xmaxwarns", "1000"))
+    // docs/code-checks.md explains why these are off.
+    options.errorprone {
+        disable("ReferenceEquality", "OperatorPrecedence", "MissingSummary", "ImmutableEnumChecker")
+        option("UnusedMethod:ExemptingMethodAnnotations", "javafx.fxml.FXML")
+    }
+}
+
 tasks.test {
     useJUnitPlatform()
+}
+
+spotless {
+    // "build" does not depend on it. See docs/code-checks.md.
+    isEnforceCheck = false
+    java {
+        eclipse("4.35").configFile("config/formatter.properties")
+        removeUnusedImports()
+    }
 }
 
 // ============================
