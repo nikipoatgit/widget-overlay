@@ -1,6 +1,6 @@
 # Architecture
 
-A JavaFX 21 desktop app in Java 21, built with Gradle. The user goes through a few pages: choose a video, trim it,
+Widget Overlay is a JavaFX 21 desktop app in Java 21, built with Gradle. The user goes through a few pages: choose a video, trim it,
 choose a flight log, place widgets, export.
 
 Four ideas hold the code together:
@@ -12,7 +12,7 @@ Four ideas hold the code together:
 
 ## Packages
 
-All code is below `com.nikipo.ardupilotoverlay`. An arrow means "uses". Arrows only point downwards.
+All code is below `com.nikipo.widgetoverlay`. An arrow means "uses". Arrows only point downwards.
 
 ```mermaid
 flowchart TD

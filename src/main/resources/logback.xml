@@ -12,9 +12,9 @@
 
     <!-- An installed app has no console. Users can attach this file when they report a problem. -->
     <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
-        <file>${user.home}/.ardupilot-telemetry-overlay/app.log</file>
+        <file>${user.home}/.widget-overlay/app.log</file>
         <rollingPolicy class="ch.qos.logback.core.rolling.FixedWindowRollingPolicy">
-            <fileNamePattern>${user.home}/.ardupilot-telemetry-overlay/app.%i.log</fileNamePattern>
+            <fileNamePattern>${user.home}/.widget-overlay/app.%i.log</fileNamePattern>
             <maxIndex>1</maxIndex>
         </rollingPolicy>
         <triggeringPolicy class="ch.qos.logback.core.rolling.SizeBasedTriggeringPolicy">

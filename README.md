@@ -1,1 +1,1 @@
-# ArduPilot Telemetry Overlay
+# Widget Overlay

@@ -34,7 +34,7 @@ In IntelliJ IDEA, open the folder as a Gradle project and run the task `applicat
 
 ## Finding an error
 
-The app writes a log to the console and to `.ardupilot-telemetry-overlay/app.log` in the user's home folder. Ask for that
+The app writes a log to the console and to `.widget-overlay/app.log` in the user's home folder. Ask for that
 file when somebody reports a problem. It holds names of the user's files and folders, so do not publish it.
 
 It contains the version and system, the files that were opened, each export with its encoder, every error with its cause,

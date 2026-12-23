@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A JavaFX 21 desktop app (Java 21, Gradle Kotlin DSL) that overlays ArduPilot telemetry on flight video. The user goes through a wizard: pick video → trim/adjust it → pick a telemetry log → place widgets over the video → export.
+Widget Overlay is a JavaFX 21 desktop app (Java 21, Gradle Kotlin DSL) that overlays ArduPilot telemetry on flight video. The user goes through a wizard: pick video → trim/adjust it → pick a telemetry log → place widgets over the video → export.
 
 ## Project rules
 

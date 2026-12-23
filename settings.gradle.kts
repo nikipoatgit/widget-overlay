@@ -1,1 +1,1 @@
-rootProject.name = "ardupilot-telemetry-overlay"
+rootProject.name = "widget-overlay"

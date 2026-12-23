@@ -24,7 +24,7 @@ java {
 }
 
 application {
-    mainClass.set("com.nikipo.ardupilotoverlay.Main")
+    mainClass.set("com.nikipo.widgetoverlay.Main")
 }
 
 javafx {
@@ -153,7 +153,7 @@ tasks.register<Exec>("installer") {
     args(
         "--type", type,
         "--dest", target,
-        "--name", if (windows || mac) "ArduPilot Telemetry Overlay" else "ardupilot-telemetry-overlay",
+        "--name", if (windows || mac) "Widget Overlay" else "widget-overlay",
         "--app-version", version,
         "--vendor", "nikipo",
         "--description", "Shows ArduPilot telemetry on flight videos",
@@ -170,7 +170,7 @@ tasks.register<Exec>("installer") {
             // With the same id, a newer version replaces the installed one. Never change it.
             windows -> args("--win-upgrade-uuid", "e1c05d4f-5865-4eb3-9bac-397386f30cc1", "--win-per-user-install",
                 "--win-dir-chooser", "--win-menu", "--win-shortcut-prompt")
-            mac -> args("--mac-package-identifier", "com.nikipo.ardupilotoverlay")
+            mac -> args("--mac-package-identifier", "com.nikipo.widgetoverlay")
             // jpackage does not notice the libraries that JavaFX and FFmpeg load later, so they are listed here.
             else -> args("--linux-shortcut", "--linux-app-category", "video", "--linux-menu-group", "AudioVideo;Video",
                 "--linux-package-deps", "libgtk-3-0, libgl1, libxxf86vm1, libxtst6, libpulse0, libdrm2, libxcb-shm0",

@@ -6,7 +6,7 @@
 
 <VBox xmlns="http://javafx.com/javafx/21"
       xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="com.nikipo.ardupilotoverlay.ui.page.HomeController"
+      fx:controller="com.nikipo.widgetoverlay.ui.page.HomeController"
       fx:id="root"
       alignment="CENTER"
       spacing="12">

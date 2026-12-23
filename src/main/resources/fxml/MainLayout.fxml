@@ -8,7 +8,7 @@
 
 <BorderPane xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.nikipo.ardupilotoverlay.ui.MainLayoutController">
+            fx:controller="com.nikipo.widgetoverlay.ui.MainLayoutController">
 
     <top>
         <fx:include fx:id="navigationBar" source="NavigationBar.fxml"/>
