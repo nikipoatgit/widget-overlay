@@ -64,7 +64,7 @@ dependencies {
     implementation("org.apache.commons:commons-csv:1.14.1")
 
     // Logging
-    implementation("org.slf4j:slf4j-api:2.0.17")
+    implementation("org.slf4j:slf4j-api:2.0.20")
     runtimeOnly("ch.qos.logback:logback-classic:1.5.18")
 
     // Tests and code checks
