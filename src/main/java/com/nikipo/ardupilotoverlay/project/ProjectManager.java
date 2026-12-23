@@ -1,10 +1,10 @@
 package com.nikipo.ardupilotoverlay.project;
 
+import com.nikipo.ardupilotoverlay.media.VideoEngine;
+import com.nikipo.ardupilotoverlay.media.VideoInfo;
 import com.nikipo.ardupilotoverlay.overlay.model.OverlayDocument;
 import com.nikipo.ardupilotoverlay.telemetry.parser.ParserException;
 import com.nikipo.ardupilotoverlay.telemetry.parser.TelemetryLoader;
-import com.nikipo.ardupilotoverlay.videoplayer.VideoEngine;
-import com.nikipo.ardupilotoverlay.videoplayer.VideoInfo;
 import org.bytedeco.javacv.FFmpegFrameGrabber;
 
 import java.io.IOException;

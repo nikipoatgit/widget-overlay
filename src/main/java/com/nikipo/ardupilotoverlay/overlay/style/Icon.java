@@ -38,7 +38,7 @@ public enum Icon {
         }
     }
 
-    void draw(Graphics2D g, double x, double y, double size, Color color) {
+    public void draw(Graphics2D g, double x, double y, double size, Color color) {
         Graphics2D icon = Drawing.unflipped(g, x, size);
         icon.translate(x, y);
         icon.scale(size / GRID, size / GRID);

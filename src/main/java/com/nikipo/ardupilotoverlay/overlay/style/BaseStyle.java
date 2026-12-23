@@ -9,17 +9,19 @@ import com.nikipo.ardupilotoverlay.overlay.widget.WidgetStyle;
 
 import java.awt.Graphics2D;
 import java.awt.Shape;
+import java.awt.geom.AffineTransform;
+import java.awt.geom.Area;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
 /** What all styles share: identity, background, border and shadow. Subclasses only draw the content. */
-abstract class BaseStyle implements WidgetStyle {
+public abstract class BaseStyle implements WidgetStyle {
 
     /** These styles are older than the prefixes, and projects were saved with their plain keys. */
     private static final Set<String> WITHOUT_PREFIX = Set.of("text", "horizon");
 
-    static final FlagProperty SHOW_LABEL = new FlagProperty("showLabel", "Show label", true, Section.CONTENT);
+    public static final FlagProperty SHOW_LABEL = new FlagProperty("showLabel", "Show label", true, Section.CONTENT);
 
     private final StyleCategory category;
     private final String id;
@@ -27,7 +29,7 @@ abstract class BaseStyle implements WidgetStyle {
     private final Panel panel;
 
     /** @param id saved in project files; unique among all styles of a widget */
-    BaseStyle(StyleCategory category, String id, String name, PanelLook look) {
+    protected BaseStyle(StyleCategory category, String id, String name, PanelLook look) {
         this.category = category;
         this.id = id;
         this.name = name;
@@ -35,43 +37,53 @@ abstract class BaseStyle implements WidgetStyle {
     }
 
     /** The settings of the content. Background, border, shadow, size and opacity are added to them. */
-    abstract List<StyleProperty<?>> contentProperties();
+    protected abstract List<StyleProperty<?>> contentProperties();
 
-    abstract Size contentSize(StyleInput input);
+    protected abstract Size contentSize(StyleInput input);
 
     /** Draws inside the rectangle from 0,0 to {@link #contentSize}. */
-    abstract void paintContent(Graphics2D g, StyleInput input);
+    protected abstract void paintContent(Graphics2D g, StyleInput input);
 
     /**
      * Whether a setting of the content changes anything at the moment. Override it when settings depend on
      * others: the colour of a line has no effect while the line is turned off.
      */
-    boolean contentApplies(StyleProperty<?> property, StyleInput input) {
+    protected boolean contentApplies(StyleProperty<?> property, StyleInput input) {
         return true;
     }
 
     /** Whether a mirrored layout is useful. Not for pictures in which left and right have a meaning. */
-    boolean canFlip() {
+    protected boolean canFlip() {
         return true;
     }
 
     /** Fills the background, if it is turned on. The border is drawn separately. */
-    void paintBackground(Graphics2D g, StyleInput input, Shape shape) {
+    protected void paintBackground(Graphics2D g, StyleInput input, Shape shape) {
         g.setColor(panel.color(input));
         g.fill(shape);
     }
 
-    boolean panelShown(StyleInput input) {
+    protected boolean panelShown(StyleInput input) {
         return panel.shown(input);
     }
 
     /** The outline of background and border for a widget of this size. */
-    Shape panelShape(StyleInput input, double width, double height) {
+    protected Shape panelShape(StyleInput input, double width, double height) {
         return panel.shape(input, width, height);
     }
 
+    /** The part of a shape inside the background, in coordinates of the content. */
+    public final Area insidePanel(StyleInput input, Shape part) {
+        Size whole = size(input);
+        double inset = panel.inset(input);
+        Area area = new Area(panelShape(input, whole.width(), whole.height()));
+        area.transform(AffineTransform.getTranslateInstance(-inset, -inset));
+        area.intersect(new Area(part));
+        return area;
+    }
+
     /** Name in the project file for a setting that only this style has. */
-    static String key(String styleId, String name) {
+    public static String key(String styleId, String name) {
         return WITHOUT_PREFIX.contains(styleId) ? name : styleId + "." + name;
     }
 

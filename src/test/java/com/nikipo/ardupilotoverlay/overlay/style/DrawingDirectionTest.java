@@ -1,6 +1,7 @@
 package com.nikipo.ardupilotoverlay.overlay.style;
 
 import com.nikipo.ardupilotoverlay.overlay.model.UnitSystem;
+import com.nikipo.ardupilotoverlay.overlay.WidgetRegistry;
 import com.nikipo.ardupilotoverlay.overlay.widget.Attitude;
 import com.nikipo.ardupilotoverlay.overlay.widget.MapPosition;
 import com.nikipo.ardupilotoverlay.overlay.widget.StyleCategory;
@@ -8,6 +9,7 @@ import com.nikipo.ardupilotoverlay.overlay.widget.StyleInput;
 import com.nikipo.ardupilotoverlay.overlay.widget.WidgetRenderer;
 import com.nikipo.ardupilotoverlay.telemetry.Route;
 import com.nikipo.ardupilotoverlay.telemetry.Telemetry;
+import com.nikipo.ardupilotoverlay.telemetry.TelemetryCapability;
 import org.junit.jupiter.api.Test;
 
 import java.awt.Color;
@@ -62,7 +64,7 @@ class DrawingDirectionTest {
 
     /** Whether the horizon shows sky at a distance from the middle, without any lines that could be in the way. */
     private static boolean isSky(Attitude attitude, int x, int y) {
-        BufferedImage image = WidgetRenderer.render(new HorizonStyle(StyleCategory.COCKPIT),
+        BufferedImage image = WidgetRenderer.render(new WidgetRegistry().get(TelemetryCapability.ROLL_PITCH).style("horizon"),
                 input(attitude, Map.of("pitchStep", 45, "pitchNumbers", false, "rollScale", false)), 1920, 1080);
         Color color = new Color(image.getRGB(image.getWidth() / 2 + x, image.getHeight() / 2 + y));
         return color.getBlue() > color.getRed();

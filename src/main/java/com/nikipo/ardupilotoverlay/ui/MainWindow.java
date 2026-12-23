@@ -1,11 +1,11 @@
 package com.nikipo.ardupilotoverlay.ui;
 
-import com.nikipo.ardupilotoverlay.project.WizardStep;
-import com.nikipo.ardupilotoverlay.ui.controllers.MainLayoutController;
+import com.nikipo.ardupilotoverlay.ui.control.Dialogs;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.image.Image;
 import javafx.scene.input.KeyCombination;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
@@ -47,7 +47,8 @@ public class MainWindow {
 
         orchestrator.show(WizardStep.HOME);
 
-        stage.setTitle("Ardupilot Overlay");
+        stage.setTitle("ArduPilot Telemetry Overlay");
+        stage.getIcons().add(new Image(Objects.requireNonNull(getClass().getResourceAsStream("/icon.png"))));
         // Prevent controls from being compressed below the layout dimensions
         // used by the FXML view.
         stage.setMinWidth(1100);

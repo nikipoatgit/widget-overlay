@@ -46,15 +46,15 @@ public record Subject(Kind kind, Reading reading, Icon icon, boolean right, doub
     }
 
     /** Of all kinds that show a single number. */
-    NumberReading number() {
+    public NumberReading number() {
         return (NumberReading) reading;
     }
 
-    StatusReading status() {
+    public StatusReading status() {
         return (StatusReading) reading;
     }
 
-    PositionReading position() {
+    public PositionReading position() {
         return (PositionReading) reading;
     }
 }

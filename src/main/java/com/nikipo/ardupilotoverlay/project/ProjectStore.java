@@ -3,6 +3,7 @@ package com.nikipo.ardupilotoverlay.project;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.deser.std.FromStringDeserializer;
@@ -12,7 +13,10 @@ import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.Arrays;
+
+import static com.nikipo.ardupilotoverlay.util.FileUtility.requireReadableFile;
 
 /** Reads and writes project files. */
 public final class ProjectStore {
@@ -26,20 +30,40 @@ public final class ProjectStore {
     }
 
     public static void save(Project project, Path file) throws IOException {
-        // Serialize fully before touching the file, so a failure cannot leave
-        // a half-written project behind.
         byte[] json = MAPPER.writeValueAsBytes(project);
-        Files.write(file, json);
+        // Replaced in one step, so a crash or a full disk cannot damage the last good version.
+        Path unfinished = file.resolveSibling(file.getFileName() + ".part");
+        try {
+            Files.write(unfinished, json);
+            Files.move(unfinished, file, StandardCopyOption.REPLACE_EXISTING);
+        } finally {
+            Files.deleteIfExists(unfinished);
+        }
         project.setFile(file);
         project.setSavedContent(json);
     }
 
     public static Project load(Path file) throws IOException {
-        Project project = MAPPER.readValue(file.toFile(), Project.class);
+        requireReadableFile(file);
+        Project project = read(file);
         project.setFile(file);
         // Serialized again, because the file may come from an older version.
         project.setSavedContent(MAPPER.writeValueAsBytes(project));
         return project;
+    }
+
+    private static Project read(Path file) throws IOException {
+        try {
+            JsonNode json = MAPPER.readTree(file.toFile());
+            // Opening it anyway would lose everything that this version does not know.
+            if (json.path("version").asInt() > Project.CURRENT_VERSION) {
+                throw new IOException("This project was saved with a newer version of the app ("
+                        + json.path("appVersion").asText() + "). Update the app to open it.");
+            }
+            return MAPPER.treeToValue(json, Project.class);
+        } catch (JsonProcessingException e) {
+            throw new IOException("This file is not a project of this app: " + file.getFileName(), e);
+        }
     }
 
     /** Updates the project's own file. Does nothing if the project was never saved. */

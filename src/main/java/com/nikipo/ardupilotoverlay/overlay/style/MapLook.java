@@ -9,16 +9,16 @@ package com.nikipo.ardupilotoverlay.overlay.style;
  * @param dotColor     also of all text
  * @param trackColor   of the path ahead and the distance rings
  */
-record MapLook(double width, double height, PanelLook panel, boolean follow, boolean arrow, boolean colorBySpeed,
+public record MapLook(double width, double height, PanelLook panel, boolean follow, boolean arrow, boolean colorBySpeed,
                boolean northArrow, boolean scaleBar, boolean rings, String pathColor, String dotColor, String trackColor,
                String font) {
 
-    static MapLook wholeFlight(PanelLook panel) {
+    public static MapLook wholeFlight(PanelLook panel) {
         return new MapLook(360, 360, panel, false, false, false, false, false, false, "#38bdf8ff", "#ffffffff",
                 trackOn(panel), "Modern");
     }
 
-    static MapLook following(PanelLook panel) {
+    public static MapLook following(PanelLook panel) {
         return new MapLook(360, 360, panel, true, true, false, false, false, true, "#38bdf8ff", "#ffffffff",
                 trackOn(panel), "Modern");
     }
@@ -29,38 +29,38 @@ record MapLook(double width, double height, PanelLook panel, boolean follow, boo
     }
 
     /** @param newTrack colour of the path ahead and the distance rings */
-    MapLook withTrack(String newTrack) {
+    public MapLook withTrack(String newTrack) {
         return new MapLook(width, height, panel, follow, arrow, colorBySpeed, northArrow, scaleBar, rings,
                 pathColor, dotColor, newTrack, font);
     }
 
-    MapLook withSize(double newWidth, double newHeight) {
+    public MapLook withSize(double newWidth, double newHeight) {
         return new MapLook(newWidth, newHeight, panel, follow, arrow, colorBySpeed, northArrow, scaleBar, rings,
                 pathColor, dotColor, trackColor, font);
     }
 
-    MapLook withColors(String newPath, String newDot) {
+    public MapLook withColors(String newPath, String newDot) {
         return new MapLook(width, height, panel, follow, arrow, colorBySpeed, northArrow, scaleBar, rings,
                 newPath, newDot, trackColor, font);
     }
 
-    MapLook withFont(String newFont) {
+    public MapLook withFont(String newFont) {
         return new MapLook(width, height, panel, follow, arrow, colorBySpeed, northArrow, scaleBar, rings,
                 pathColor, dotColor, trackColor, newFont);
     }
 
-    MapLook withArrow() {
+    public MapLook withArrow() {
         return new MapLook(width, height, panel, follow, true, colorBySpeed, northArrow, scaleBar, rings,
                 pathColor, dotColor, trackColor, font);
     }
 
-    MapLook coloredBySpeed() {
+    public MapLook coloredBySpeed() {
         return new MapLook(width, height, panel, follow, arrow, true, northArrow, scaleBar, rings,
                 pathColor, dotColor, trackColor, font);
     }
 
     /** With a north arrow and a scale. */
-    MapLook withDetails() {
+    public MapLook withDetails() {
         return new MapLook(width, height, panel, follow, arrow, colorBySpeed, true, true, rings,
                 pathColor, dotColor, trackColor, font);
     }

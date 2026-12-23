@@ -1,5 +1,6 @@
 package com.nikipo.ardupilotoverlay.overlay.style;
 
+import com.nikipo.ardupilotoverlay.overlay.WidgetRegistry;
 import com.nikipo.ardupilotoverlay.overlay.model.UnitSystem;
 import com.nikipo.ardupilotoverlay.overlay.widget.Attitude;
 import com.nikipo.ardupilotoverlay.overlay.widget.MapPosition;
@@ -12,7 +13,6 @@ import com.nikipo.ardupilotoverlay.overlay.widget.StyleProperty.ColorProperty;
 import com.nikipo.ardupilotoverlay.overlay.widget.StyleProperty.FlagProperty;
 import com.nikipo.ardupilotoverlay.overlay.widget.StyleProperty.NumberProperty;
 import com.nikipo.ardupilotoverlay.overlay.widget.StyleProperty.TextProperty;
-import com.nikipo.ardupilotoverlay.overlay.widget.WidgetRegistry;
 import com.nikipo.ardupilotoverlay.overlay.widget.WidgetRenderer;
 import com.nikipo.ardupilotoverlay.overlay.widget.WidgetStyle;
 import com.nikipo.ardupilotoverlay.overlay.widget.WidgetType;

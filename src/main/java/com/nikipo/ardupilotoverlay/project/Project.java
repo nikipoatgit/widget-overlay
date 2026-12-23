@@ -1,20 +1,23 @@
 package com.nikipo.ardupilotoverlay.project;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.nikipo.ardupilotoverlay.export.ExportSettings;
+import com.nikipo.ardupilotoverlay.export.model.ExportSettings;
+import com.nikipo.ardupilotoverlay.media.VideoInfo;
 import com.nikipo.ardupilotoverlay.overlay.model.OverlayDocument;
 import com.nikipo.ardupilotoverlay.telemetry.Telemetry;
-import com.nikipo.ardupilotoverlay.videoplayer.VideoInfo;
+import com.nikipo.ardupilotoverlay.util.AppVersion;
 
 import java.nio.file.Path;
 
 import static com.nikipo.ardupilotoverlay.util.FileUtility.getFileNameWithoutExtension;
 
 /** Everything the user has set up. Saved as JSON by {@link ProjectStore}. */
-@JsonPropertyOrder({"version", "name", "videoFile", "telemetryFile", "videoInfo", "overlay", "export"})
+@JsonPropertyOrder({"version", "appVersion", "name", "videoFile", "telemetryFile", "videoInfo", "overlay", "export"})
 public class Project {
 
+    /** Raised with every change of the project file, see docs/releasing.md. */
     static final int CURRENT_VERSION = 2;
 
     private int version = CURRENT_VERSION;
@@ -46,6 +49,12 @@ public class Project {
 
     public void setVersion(int version) {
         this.version = version;
+    }
+
+    /** The app that wrote the file. Only for people and error messages; {@link #getVersion} decides. */
+    @JsonProperty
+    public String getAppVersion() {
+        return AppVersion.CURRENT;
     }
 
     public String getName() {

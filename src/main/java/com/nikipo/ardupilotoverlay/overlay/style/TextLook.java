@@ -8,29 +8,29 @@ package com.nikipo.ardupilotoverlay.overlay.style;
  * @param valueSize height of the font of the value
  * @param labelSize height of the font of the label
  */
-record TextLook(String mark, String font, double valueSize, double labelSize,
+public record TextLook(String mark, String font, double valueSize, double labelSize,
                 String textColor, String labelColor, String accent, PanelLook panel) {
 
-    static final TextLook PLAIN = new TextLook("None", "Modern", 54, 20, "#ffffffff", "#ffffffb8", "#38bdf8ff",
+    public static final TextLook PLAIN = new TextLook("None", "Modern", 54, 20, "#ffffffff", "#ffffffb8", "#38bdf8ff",
             PanelLook.none());
 
-    TextLook withMark(String value) {
+    public TextLook withMark(String value) {
         return new TextLook(value, font, valueSize, labelSize, textColor, labelColor, accent, panel);
     }
 
-    TextLook withFont(String value) {
+    public TextLook withFont(String value) {
         return new TextLook(mark, value, valueSize, labelSize, textColor, labelColor, accent, panel);
     }
 
-    TextLook withSizes(double newValueSize, double newLabelSize) {
+    public TextLook withSizes(double newValueSize, double newLabelSize) {
         return new TextLook(mark, font, newValueSize, newLabelSize, textColor, labelColor, accent, panel);
     }
 
-    TextLook withColors(String newText, String newLabel, String newAccent) {
+    public TextLook withColors(String newText, String newLabel, String newAccent) {
         return new TextLook(mark, font, valueSize, labelSize, newText, newLabel, newAccent, panel);
     }
 
-    TextLook withPanel(PanelLook value) {
+    public TextLook withPanel(PanelLook value) {
         return new TextLook(mark, font, valueSize, labelSize, textColor, labelColor, accent, value);
     }
 }

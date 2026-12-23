@@ -32,7 +32,7 @@ public record StatusReading(TextProperty label, Function<String, Level> level) i
                 : AUTOMATIC.contains(mode) ? Level.AUTOMATIC : Level.NEUTRAL;
     }
 
-    Level level(StyleInput input) {
+    public Level level(StyleInput input) {
         return input.value() == null ? Level.NEUTRAL : level.apply(input.value().toString());
     }
 

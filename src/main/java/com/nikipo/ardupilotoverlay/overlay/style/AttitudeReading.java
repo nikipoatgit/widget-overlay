@@ -19,12 +19,12 @@ public final class AttitudeReading implements Reading {
     private static final Adjustment PITCH = Adjustment.named("pitchMultiplier", "pitchOffset", "Pitch");
 
     /** The corrected attitude, or null when there is none. */
-    static Attitude attitude(StyleInput input) {
+    public static Attitude attitude(StyleInput input) {
         return input.value() instanceof Attitude raw && Double.isFinite(raw.roll()) && Double.isFinite(raw.pitch())
                 ? new Attitude(ROLL.apply(input, raw.roll()), PITCH.apply(input, raw.pitch())) : null;
     }
 
-    static List<StyleProperty<?>> adjustments() {
+    public static List<StyleProperty<?>> adjustments() {
         List<StyleProperty<?>> all = new ArrayList<>(ROLL.properties());
         all.addAll(PITCH.properties());
         return all;

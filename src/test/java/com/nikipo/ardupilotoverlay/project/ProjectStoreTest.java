@@ -1,11 +1,12 @@
 package com.nikipo.ardupilotoverlay.project;
 
-import com.nikipo.ardupilotoverlay.export.ExportSettings;
-import com.nikipo.ardupilotoverlay.export.VideoCodec;
+import com.nikipo.ardupilotoverlay.export.model.ExportSettings;
+import com.nikipo.ardupilotoverlay.export.model.VideoCodec;
+import com.nikipo.ardupilotoverlay.media.VideoInfo;
 import com.nikipo.ardupilotoverlay.overlay.model.UnitSystem;
 import com.nikipo.ardupilotoverlay.overlay.model.WidgetInstance;
 import com.nikipo.ardupilotoverlay.telemetry.TelemetryCapability;
-import com.nikipo.ardupilotoverlay.videoplayer.VideoInfo;
+import com.nikipo.ardupilotoverlay.util.AppVersion;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -87,14 +88,46 @@ class ProjectStoreTest {
     void rejectsFilesThatAreNotProjects() throws IOException {
         Path file = Files.writeString(directory.resolve("bad.json"), "not json");
 
-        assertThrows(IOException.class, () -> ProjectStore.load(file));
+        IOException error = assertThrows(IOException.class, () -> ProjectStore.load(file));
+        assertEquals("This file is not a project of this app: bad.json", error.getMessage());
+    }
+
+    @Test
+    void refusesProjectsOfNewerVersions() throws IOException {
+        Path file = Files.writeString(directory.resolve("newer.json"), """
+                {"version": 99, "appVersion": "7.1.0", "somethingNew": true}""");
+
+        IOException error = assertThrows(IOException.class, () -> ProjectStore.load(file));
+        assertTrue(error.getMessage().contains("newer version of the app (7.1.0)"), error.getMessage());
+        assertTrue(Files.readString(file).contains("somethingNew"), "left as it was");
+    }
+
+    @Test
+    void remembersWhichAppWroteTheFile() throws IOException {
+        Path file = directory.resolve("project.json");
+        ProjectStore.save(new Project(null), file);
+        assertTrue(Files.readString(file).contains("\"appVersion\" : \"" + AppVersion.CURRENT + "\""));
+        assertTrue(AppVersion.CURRENT.matches("\\d+\\.\\d+\\.\\d+"), AppVersion.CURRENT);
+    }
+
+    @Test
+    void failedSavingKeepsTheOldFile() throws IOException {
+        Path file = directory.resolve("project.json");
+        ProjectStore.save(new Project(null), file);
+        String before = Files.readString(file);
+        // Something in the way of the temporary file makes saving fail.
+        Path obstacle = Files.createDirectory(directory.resolve("project.json.part"));
+        Files.writeString(obstacle.resolve("content"), "");
+
+        assertThrows(IOException.class, () -> ProjectStore.save(new Project(Path.of("other.mp4")), file));
+        assertEquals(before, Files.readString(file));
     }
 
     @Test
     void openingRestoresTelemetryAndFailsCleanlyWhenAFileIsMissing() throws Exception {
         ProjectManager manager = ProjectManager.getInstance();
         Project project = new Project(null);
-        project.setTelemetryFile(Path.of("doc/log_0_2026-7-10-15-49-50.bin").toAbsolutePath());
+        project.setTelemetryFile(Path.of("src/test/resources/logs/arduplane.bin").toAbsolutePath());
         Path good = directory.resolve("good.json");
         ProjectStore.save(project, good);
         project.setTelemetryFile(directory.resolve("missing.bin"));
@@ -152,7 +185,7 @@ class ProjectStoreTest {
     void convertsTheSyncOffsetOfVersion1Projects() throws Exception {
         Project project = new Project(null);
         project.setVersion(1);
-        project.setTelemetryFile(Path.of("doc/log_0_2026-7-10-15-49-50.bin").toAbsolutePath());
+        project.setTelemetryFile(Path.of("src/test/resources/logs/arduplane.bin").toAbsolutePath());
         project.getOverlay().setSyncOffsetMs(440_077);
         Path file = directory.resolve("old.json");
         ProjectStore.save(project, file);

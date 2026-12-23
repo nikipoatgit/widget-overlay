@@ -39,12 +39,12 @@ public final class PositionReading implements Reading {
         return input.value() instanceof Position ? latitude(input) + "   " + longitude(input) : MISSING;
     }
 
-    String latitude(StyleInput input) {
+    public String latitude(StyleInput input) {
         return input.value() instanceof Position position
                 ? format(input, LATITUDE.apply(input, position.latitude()), "N", "S") : MISSING;
     }
 
-    String longitude(StyleInput input) {
+    public String longitude(StyleInput input) {
         return input.value() instanceof Position position
                 ? format(input, LONGITUDE.apply(input, position.longitude()), "E", "W") : MISSING;
     }

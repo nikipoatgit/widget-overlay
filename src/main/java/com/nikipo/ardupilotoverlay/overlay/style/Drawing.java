@@ -1,6 +1,5 @@
 package com.nikipo.ardupilotoverlay.overlay.style;
 
-import com.nikipo.ardupilotoverlay.overlay.widget.Position;
 import com.nikipo.ardupilotoverlay.overlay.widget.Section;
 import com.nikipo.ardupilotoverlay.overlay.widget.StyleProperty.ColorProperty;
 
@@ -19,32 +18,32 @@ import java.awt.image.BufferedImage;
 import java.util.function.Consumer;
 
 /** Colours and drawing helpers that give all styles the same look. */
-final class Drawing {
+public final class Drawing {
 
-    static final ColorProperty TEXT = new ColorProperty("textColor", "Text", "#ffffffff", Section.COLORS);
-    static final ColorProperty ACCENT = new ColorProperty("accent", "Accent", "#38bdf8ff", Section.COLORS);
+    public static final ColorProperty TEXT = new ColorProperty("textColor", "Text", "#ffffffff", Section.COLORS);
+    public static final ColorProperty ACCENT = new ColorProperty("accent", "Accent", "#38bdf8ff", Section.COLORS);
     static final ColorProperty LABEL_COLOR = new ColorProperty("labelColor", "Label text", "#ffffffb8", Section.COLORS);
-    static final ColorProperty TRACK = new ColorProperty("track", "Unfilled part", "#ffffff40", Section.COLORS);
+    public static final ColorProperty TRACK = new ColorProperty("track", "Unfilled part", "#ffffff40", Section.COLORS);
 
     static final String PANEL = "#0f172a99";
-    static final String GOOD = "#34d399ff";
-    static final String WARNING = "#fbbf24ff";
-    static final String BAD = "#f87171ff";
+    public static final String GOOD = "#34d399ff";
+    public static final String WARNING = "#fbbf24ff";
+    public static final String BAD = "#f87171ff";
 
     /** The same setting as {@link #TEXT}, for styles whose text is not white. */
-    static ColorProperty text(String color) {
+    public static ColorProperty text(String color) {
         return new ColorProperty(TEXT.key(), TEXT.label(), color, TEXT.section());
     }
 
-    static ColorProperty accent(String color) {
+    public static ColorProperty accent(String color) {
         return new ColorProperty(ACCENT.key(), ACCENT.label(), color, ACCENT.section());
     }
 
-    static ColorProperty labelColor(String color) {
+    public static ColorProperty labelColor(String color) {
         return new ColorProperty(LABEL_COLOR.key(), LABEL_COLOR.label(), color, LABEL_COLOR.section());
     }
 
-    static ColorProperty track(String color) {
+    public static ColorProperty track(String color) {
         return new ColorProperty(TRACK.key(), TRACK.label(), color, TRACK.section());
     }
 
@@ -58,7 +57,7 @@ final class Drawing {
      *
      * @return a copy of the graphics, to be disposed
      */
-    static Graphics2D unflipped(Graphics2D g, double left, double width) {
+    public static Graphics2D unflipped(Graphics2D g, double left, double width) {
         Graphics2D part = (Graphics2D) g.create();
         if (part.getTransform().getDeterminant() < 0) {
             part.translate(2 * left + width, 0);
@@ -67,7 +66,7 @@ final class Drawing {
         return part;
     }
 
-    static void line(Graphics2D g, Shape shape, Color color, double width) {
+    public static void line(Graphics2D g, Shape shape, Color color, double width) {
         g.setColor(color);
         g.setStroke(new BasicStroke((float) width, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         g.draw(shape);
@@ -80,14 +79,14 @@ final class Drawing {
      * @param sweep length in degrees; negative values run against the clock
      * @param cap   {@link BasicStroke#CAP_ROUND} or {@link BasicStroke#CAP_BUTT}
      */
-    static void arc(Graphics2D g, double radius, double from, double sweep, double width, int cap, Color color) {
+    public static void arc(Graphics2D g, double radius, double from, double sweep, double width, int cap, Color color) {
         g.setColor(color);
         g.setStroke(new BasicStroke((float) width, cap, BasicStroke.JOIN_ROUND));
         g.draw(new Arc2D.Double(-radius, -radius, 2 * radius, 2 * radius, 90 - from, -sweep, Arc2D.OPEN));
     }
 
     /** A line that points away from the origin, at an angle like on a compass. */
-    static void tick(Graphics2D g, double angle, double from, double to, double width, Color color) {
+    public static void tick(Graphics2D g, double angle, double from, double to, double width, Color color) {
         double x = Math.sin(Math.toRadians(angle));
         double y = -Math.cos(Math.toRadians(angle));
         g.setColor(color);
@@ -96,12 +95,12 @@ final class Drawing {
     }
 
     /** The same colour with another opacity, from 0 to 1, on top of its own. */
-    static Color faded(Color color, double opacity) {
+    public static Color faded(Color color, double opacity) {
         return new Color(color.getRed(), color.getGreen(), color.getBlue(), (int) (color.getAlpha() * opacity));
     }
 
     /** A triangle whose tip is at a point. At 0 degrees it points up, at 90 to the right. */
-    static void pointer(Graphics2D g, double x, double y, double size, double degrees, Color color) {
+    public static void pointer(Graphics2D g, double x, double y, double size, double degrees, Color color) {
         Path2D triangle = new Path2D.Double();
         triangle.moveTo(0, 0);
         triangle.lineTo(-size * 0.6, size);
@@ -117,7 +116,7 @@ final class Drawing {
      * A colour between two others; fraction 0 gives the first and 1 the second. The hue of a see-through
      * colour counts less, so an invisible one only makes the other fade.
      */
-    static Color mix(Color first, Color second, double fraction) {
+    public static Color mix(Color first, Color second, double fraction) {
         double part = Math.max(0, Math.min(1, fraction));
         double alpha = first.getAlpha() * (1 - part) + second.getAlpha() * part;
         double weight = alpha == 0 ? 0 : second.getAlpha() * part / alpha;
@@ -127,7 +126,7 @@ final class Drawing {
     }
 
     /** Draws a line made of several parts, so that see-through colours do not add up where the parts overlap. */
-    static void joined(Graphics2D g, Rectangle2D area, Consumer<Graphics2D> parts) {
+    public static void joined(Graphics2D g, Rectangle2D area, Consumer<Graphics2D> parts) {
         Rectangle pixels = g.getTransform().createTransformedShape(area).getBounds();
         BufferedImage layer = new BufferedImage(pixels.width + 1, pixels.height + 1,
                 BufferedImage.TYPE_INT_ARGB_PRE);
@@ -145,7 +144,7 @@ final class Drawing {
     }
 
     /** Position of a value between two limits, from 0 to 1. */
-    static double fraction(double value, double min, double max) {
+    public static double fraction(double value, double min, double max) {
         return Double.isFinite(value) && max != min ? Math.max(0, Math.min(1, (value - min) / (max - min))) : 0;
     }
 }

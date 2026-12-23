@@ -1,12 +1,16 @@
 package com.nikipo.ardupilotoverlay.export;
 
+import com.nikipo.ardupilotoverlay.export.model.ExportSettings;
+import com.nikipo.ardupilotoverlay.export.model.FileFormat;
+import com.nikipo.ardupilotoverlay.export.model.Processor;
+import com.nikipo.ardupilotoverlay.export.model.VideoCodec;
+import com.nikipo.ardupilotoverlay.media.VideoEngine;
+import com.nikipo.ardupilotoverlay.media.VideoEngine.VideoFrame;
+import com.nikipo.ardupilotoverlay.media.VideoInfo;
 import com.nikipo.ardupilotoverlay.overlay.model.WidgetInstance;
 import com.nikipo.ardupilotoverlay.project.Project;
 import com.nikipo.ardupilotoverlay.telemetry.Telemetry;
 import com.nikipo.ardupilotoverlay.telemetry.TelemetryCapability;
-import com.nikipo.ardupilotoverlay.videoplayer.VideoEngine;
-import com.nikipo.ardupilotoverlay.videoplayer.VideoEngine.VideoFrame;
-import com.nikipo.ardupilotoverlay.videoplayer.VideoInfo;
 import org.bytedeco.ffmpeg.global.avcodec;
 import org.bytedeco.ffmpeg.global.avutil;
 import org.bytedeco.javacv.FFmpegFrameGrabber;
@@ -23,8 +27,8 @@ import java.nio.ByteBuffer;
 import java.nio.ShortBuffer;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 import java.util.Arrays;
+import java.util.List;
 import java.util.concurrent.CancellationException;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -77,7 +81,8 @@ class ExporterTest {
                 recorder.record(frame);
                 short[] samples = new short[SAMPLE_RATE / FPS * 2];
                 for (int s = 0; i >= FPS && s < samples.length; s++) {
-                    samples[s] = (short) (20_000 * Math.sin(s / 2 * 0.1));
+                    int moment = s / 2;
+                    samples[s] = (short) (20_000 * Math.sin(moment * 0.1));
                 }
                 recorder.recordSamples(SAMPLE_RATE, 2, ShortBuffer.wrap(samples));
             }
@@ -105,7 +110,7 @@ class ExporterTest {
     }
 
     private static void assertColor(int[] expected, VideoFrame frame, double x, double y) {
-        int index = ((int) (y * frame.height()) * frame.width() + (int) (x * frame.width())) * 4;
+        int index = (((int) (y * frame.height())) * frame.width() + (int) (x * frame.width())) * 4;
         for (int channel = 0; channel < 3; channel++) {
             assertEquals(expected[channel], frame.pixels()[index + channel] & 0xFF, 6, "channel " + channel);
         }

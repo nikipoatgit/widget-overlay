@@ -1,7 +1,7 @@
 package com.nikipo.ardupilotoverlay.telemetry.parser;
 
-import com.nikipo.ardupilotoverlay.telemetry.Telemetry;
 import com.nikipo.ardupilotoverlay.telemetry.ContinuousTimeSeries;
+import com.nikipo.ardupilotoverlay.telemetry.Telemetry;
 import com.nikipo.ardupilotoverlay.telemetry.TelemetryCapability;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;

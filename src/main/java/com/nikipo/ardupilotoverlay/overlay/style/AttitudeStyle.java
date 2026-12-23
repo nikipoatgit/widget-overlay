@@ -2,9 +2,9 @@ package com.nikipo.ardupilotoverlay.overlay.style;
 
 import com.nikipo.ardupilotoverlay.overlay.widget.Attitude;
 import com.nikipo.ardupilotoverlay.overlay.widget.Section;
+import com.nikipo.ardupilotoverlay.overlay.widget.StyleCategory;
 import com.nikipo.ardupilotoverlay.overlay.widget.StyleInput;
 import com.nikipo.ardupilotoverlay.overlay.widget.StyleProperty;
-import com.nikipo.ardupilotoverlay.overlay.widget.StyleCategory;
 import com.nikipo.ardupilotoverlay.overlay.widget.StyleProperty.FlagProperty;
 import com.nikipo.ardupilotoverlay.overlay.widget.StyleProperty.NumberProperty;
 
@@ -19,46 +19,46 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** The parts that graphical roll and pitch styles have in common. */
-abstract class AttitudeStyle extends BaseStyle {
+public abstract class AttitudeStyle extends BaseStyle {
 
-    static final NumberProperty LINE_WIDTH = new NumberProperty("lineWidth", "Line width", 3.0, 1, 12, 1, Section.DETAILS);
-    static final NumberProperty PITCH_RANGE =
+    public static final NumberProperty LINE_WIDTH = new NumberProperty("lineWidth", "Line width", 3.0, 1, 12, 1, Section.DETAILS);
+    public static final NumberProperty PITCH_RANGE =
             new NumberProperty("pitchRange", "Visible pitch (°)", 50.0, 10, 180, 10, Section.SCALE);
-    static final NumberProperty PITCH_STEP =
+    public static final NumberProperty PITCH_STEP =
             new NumberProperty("pitchStep", "Pitch line every (°)", 10.0, 5, 45, 5, Section.DETAILS);
-    static final FlagProperty PITCH_NUMBERS = new FlagProperty("pitchNumbers", "Pitch numbers", true, Section.DETAILS);
-    static final FlagProperty ROLL_SCALE = new FlagProperty("rollScale", "Roll scale", true, Section.DETAILS);
+    public static final FlagProperty PITCH_NUMBERS = new FlagProperty("pitchNumbers", "Pitch numbers", true, Section.DETAILS);
+    public static final FlagProperty ROLL_SCALE = new FlagProperty("rollScale", "Roll scale", true, Section.DETAILS);
 
     private static final int[] ROLL_MARKS = {-60, -45, -30, -20, -10, 0, 10, 20, 30, 45, 60};
 
-    AttitudeStyle(StyleCategory category, String id, String name, PanelLook look) {
+    public AttitudeStyle(StyleCategory category, String id, String name, PanelLook look) {
         super(category, id, name, look);
     }
 
     @Override
-    final boolean canFlip() {
+    protected final boolean canFlip() {
         return false;
     }
 
     /** What the subclass offers, followed by the settings all attitude styles share. */
     @Override
-    final List<StyleProperty<?>> contentProperties() {
+    protected final List<StyleProperty<?>> contentProperties() {
         List<StyleProperty<?>> all = new ArrayList<>(styleProperties());
         all.addAll(List.of(LINE_WIDTH, PITCH_RANGE, PITCH_STEP, PITCH_NUMBERS, ROLL_SCALE));
         all.addAll(AttitudeReading.adjustments());
         return all;
     }
 
-    abstract List<StyleProperty<?>> styleProperties();
+    protected abstract List<StyleProperty<?>> styleProperties();
 
     /** Without a value the aircraft is drawn level. */
-    static Attitude attitude(StyleInput input) {
+    public static Attitude attitude(StyleInput input) {
         Attitude attitude = AttitudeReading.attitude(input);
         return attitude == null ? new Attitude(0, 0) : attitude;
     }
 
     /** Moves the horizon from the origin to where the pilot sees it: opposite to roll, and down when pitching up. */
-    static AffineTransform horizon(Attitude attitude, double unitsPerDegree) {
+    public static AffineTransform horizon(Attitude attitude, double unitsPerDegree) {
         AffineTransform transform = AffineTransform.getRotateInstance(Math.toRadians(-attitude.roll()));
         transform.translate(0, attitude.pitch() * unitsPerDegree);
         return transform;
@@ -70,7 +70,7 @@ abstract class AttitudeStyle extends BaseStyle {
      * @param gap         empty space on each side of the middle
      * @param maxDistance how far from the middle lines may be
      */
-    static void paintPitchLines(Graphics2D g, StyleInput input, double unitsPerDegree, double halfLength,
+    protected static void paintPitchLines(Graphics2D g, StyleInput input, double unitsPerDegree, double halfLength,
                                 double gap, double maxDistance, double textSize, Color color) {
         if (AttitudeReading.attitude(input) == null) {
             return;
@@ -119,7 +119,7 @@ abstract class AttitudeStyle extends BaseStyle {
      * How far a line reaches to one side, so that both sides look equally long. Only when the other side
      * has almost no room does the line reach further.
      */
-    static double balanced(double end, double other) {
+    public static double balanced(double end, double other) {
         double rest = Math.max(0, Math.min(1, (90 - other) / 50));
         return Math.min(end, other + (end - other) * rest);
     }
@@ -130,7 +130,7 @@ abstract class AttitudeStyle extends BaseStyle {
      *
      * @param end angle of the last mark on each side
      */
-    static void paintRollScale(Graphics2D g, StyleInput input, double radius, int end,
+    protected static void paintRollScale(Graphics2D g, StyleInput input, double radius, int end,
                                Color color, Color pointerColor) {
         double width = input.get(LINE_WIDTH);
         for (int mark : ROLL_MARKS) {
@@ -151,7 +151,7 @@ abstract class AttitudeStyle extends BaseStyle {
     }
 
     /** Draws the fixed aircraft symbol at the origin. */
-    static void paintAircraft(Graphics2D g, double halfWidth, Color color, double width) {
+    protected static void paintAircraft(Graphics2D g, double halfWidth, Color color, double width) {
         for (int side : new int[]{-1, 1}) {
             Path2D wing = new Path2D.Double();
             wing.moveTo(side * halfWidth, 0);
@@ -163,7 +163,7 @@ abstract class AttitudeStyle extends BaseStyle {
         g.fill(new Ellipse2D.Double(-width, -width, 2 * width, 2 * width));
     }
 
-    static void paintMissingValue(Graphics2D g, StyleInput input, double y, Color color) {
+    protected static void paintMissingValue(Graphics2D g, StyleInput input, double y, Color color) {
         if (AttitudeReading.attitude(input) == null) {
             Lettering.modern(48).drawCentered(g, Reading.MISSING, 0, y, color);
         }

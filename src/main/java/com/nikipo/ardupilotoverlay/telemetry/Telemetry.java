@@ -5,7 +5,6 @@ import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
 
-
 public class Telemetry {
 
     private final EnumSet<TelemetryCapability> capabilities = EnumSet.noneOf(TelemetryCapability.class);

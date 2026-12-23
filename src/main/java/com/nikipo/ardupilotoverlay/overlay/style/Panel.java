@@ -14,7 +14,7 @@ import java.awt.geom.RoundRectangle2D;
 import java.util.List;
 
 /** The background and border that every style offers, so these settings are the same everywhere. */
-final class Panel {
+public final class Panel {
 
     private final boolean round;
     private final FlagProperty shown;

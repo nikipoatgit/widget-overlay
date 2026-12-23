@@ -24,14 +24,14 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /** The path flown so far and the aircraft on it. The styles are different settings of the same map. */
-class MapStyle extends BaseStyle {
+public class MapStyle extends BaseStyle {
 
     private static final ColorProperty SLOW = new ColorProperty("map.slow", "Slow", "#38bdf8ff", Section.COLORS);
     private static final ColorProperty FAST = new ColorProperty("map.fast", "Fast", "#fb7185ff", Section.COLORS);
     private static final NumberProperty LINE_WIDTH = new NumberProperty("map.line", "Path width", 5.0, 1, 30, 1, Section.DETAILS);
     private static final NumberProperty DOT_SIZE =
             new NumberProperty("map.dotSize", "Aircraft size", 18.0, 4, 80, 2, Section.DETAILS);
-    static final NumberProperty RADIUS =
+    public static final NumberProperty RADIUS =
             new NumberProperty("map.radius", "Follow: radius (m)", 150.0, 10, 20_000, 10, Section.SCALE);
     private static final FlagProperty START = new FlagProperty("map.start", "Start point", true, Section.DETAILS);
 
@@ -39,23 +39,23 @@ class MapStyle extends BaseStyle {
     /** Keeps the view steady when the aircraft hardly moved. */
     private static final double MIN_EXTENT_METERS = 20;
 
-    final NumberProperty width;
-    final NumberProperty height;
+    protected final NumberProperty width;
+    protected final NumberProperty height;
     private final ChoiceProperty view;
-    final ChoiceProperty up;
+    public final ChoiceProperty up;
     private final ChoiceProperty marker;
     private final ChoiceProperty coloring;
     private final FlagProperty wholePath;
     private final FlagProperty north;
     private final FlagProperty scaleBar;
-    final FlagProperty rings;
-    final ColorProperty path;
+    public final FlagProperty rings;
+    protected final ColorProperty path;
     private final ColorProperty dot;
     /** Also for subclasses that draw more unfilled parts. */
-    final ColorProperty track;
-    final ChoiceProperty font;
+    public final ColorProperty track;
+    public final ChoiceProperty font;
 
-    MapStyle(StyleCategory category, String id, String name, MapLook look) {
+    public MapStyle(StyleCategory category, String id, String name, MapLook look) {
         super(category, id, name, look.panel());
         boolean follow = look.follow();
         // These make up the style, so each style keeps its own values.
@@ -80,18 +80,18 @@ class MapStyle extends BaseStyle {
     }
 
     @Override
-    final boolean canFlip() {
+    protected final boolean canFlip() {
         return false;
     }
 
     @Override
-    List<StyleProperty<?>> contentProperties() {
+    protected List<StyleProperty<?>> contentProperties() {
         return List.of(width, height, view, up, wholePath, path, dot, SLOW, FAST, track, coloring,
                 LINE_WIDTH, marker, DOT_SIZE, START, north, scaleBar, rings, RADIUS, font);
     }
 
     @Override
-    boolean contentApplies(StyleProperty<?> property, StyleInput input) {
+    protected boolean contentApplies(StyleProperty<?> property, StyleInput input) {
         boolean bySpeed = input.get(coloring).equals("Speed");
         if (property == SLOW || property == FAST) {
             return bySpeed;
@@ -109,12 +109,12 @@ class MapStyle extends BaseStyle {
     }
 
     @Override
-    Size contentSize(StyleInput input) {
+    protected Size contentSize(StyleInput input) {
         return new Size(input.get(width), input.get(height));
     }
 
     @Override
-    void paintContent(Graphics2D g, StyleInput input) {
+    protected void paintContent(Graphics2D g, StyleInput input) {
         double w = input.get(width);
         double h = input.get(height);
         Shape face = face(input);

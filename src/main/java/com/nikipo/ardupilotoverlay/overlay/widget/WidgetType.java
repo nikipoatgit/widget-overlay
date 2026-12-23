@@ -45,7 +45,7 @@ public record WidgetType(TelemetryCapability capability, double x, double y,
             return capability.name();
         }
         StringBuilder result = new StringBuilder();
-        for (String word : capability.name().toLowerCase(Locale.ROOT).split("_")) {
+        for (String word : capability.name().toLowerCase(Locale.ROOT).split("_", -1)) {
             if (!result.isEmpty()) {
                 result.append(' ');
             }

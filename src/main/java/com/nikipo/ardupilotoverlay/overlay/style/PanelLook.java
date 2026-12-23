@@ -10,31 +10,31 @@ package com.nikipo.ardupilotoverlay.overlay.style;
  * @param padding     room between the edge and the content
  * @param borderWidth 0 for no border; a border does not need a background
  */
-record PanelLook(boolean shown, String color, boolean round, double corners, double padding,
+public record PanelLook(boolean shown, String color, boolean round, double corners, double padding,
                  double borderWidth, String borderColor) {
 
     private static final String DARK = "#0f172a99";
     private static final String LIGHT_BORDER = "#ffffff80";
 
     /** No background, but a suitable one appears when the user turns it on. */
-    static PanelLook none() {
+    public static PanelLook none() {
         return new PanelLook(false, DARK, false, 14, 16, 0, LIGHT_BORDER);
     }
 
-    static PanelLook box(String color, double corners, double padding) {
+    public static PanelLook box(String color, double corners, double padding) {
         return new PanelLook(true, color, false, corners, padding, 0, LIGHT_BORDER);
     }
 
     /** A round background for round instruments. */
-    static PanelLook disc(String color, double padding) {
+    public static PanelLook disc(String color, double padding) {
         return new PanelLook(true, color, true, 0, padding, 0, LIGHT_BORDER);
     }
 
-    PanelLook withBorder(double width, String color) {
+    public PanelLook withBorder(double width, String color) {
         return new PanelLook(shown, this.color, round, corners, padding, width, color);
     }
 
-    PanelLook hidden() {
+    public PanelLook hidden() {
         return new PanelLook(false, color, round, corners, padding, borderWidth, borderColor);
     }
 }

@@ -3,4 +3,4 @@
 <BorderPane xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:id="root"
-            fx:controller="com.nikipo.ardupilotoverlay.ui.controllers.OverlayController"/>
+            fx:controller="com.nikipo.ardupilotoverlay.ui.page.OverlayController"/>

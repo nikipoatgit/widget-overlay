@@ -14,7 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** A label and a value, optionally with a line or icon beside them. {@link TextLook} makes it suit a category. */
-class TextStyle extends BaseStyle {
+public class TextStyle extends BaseStyle {
 
     private static final ChoiceProperty LABEL_POSITION =
             new ChoiceProperty("labelPosition", "Label position", "Above", List.of("Above", "Below"), Section.TEXT);
@@ -35,7 +35,7 @@ class TextStyle extends BaseStyle {
     private final ColorProperty labelColor;
     private final ColorProperty accent;
 
-    TextStyle(StyleCategory category, String id, String name, Subject subject, TextLook look) {
+    public TextStyle(StyleCategory category, String id, String name, Subject subject, TextLook look) {
         super(category, id, name, look.panel());
         this.reading = subject.reading();
         this.icon = subject.icon();
@@ -54,7 +54,7 @@ class TextStyle extends BaseStyle {
     }
 
     @Override
-    List<StyleProperty<?>> contentProperties() {
+    protected List<StyleProperty<?>> contentProperties() {
         List<StyleProperty<?>> all = new ArrayList<>(reading.properties());
         all.addAll(List.of(SHOW_LABEL, textColor, labelColor, accent, font, valueSize, labelSize, align,
                 LABEL_POSITION, mark));
@@ -62,7 +62,7 @@ class TextStyle extends BaseStyle {
     }
 
     @Override
-    boolean contentApplies(StyleProperty<?> property, StyleInput input) {
+    protected boolean contentApplies(StyleProperty<?> property, StyleInput input) {
         if (property == accent) {
             return !input.get(mark).equals("None");
         }
@@ -74,12 +74,12 @@ class TextStyle extends BaseStyle {
     }
 
     @Override
-    Size contentSize(StyleInput input) {
+    protected Size contentSize(StyleInput input) {
         return new Layout(input).contentSize;
     }
 
     @Override
-    void paintContent(Graphics2D g, StyleInput input) {
+    protected void paintContent(Graphics2D g, StyleInput input) {
         Layout layout = new Layout(input);
         double width = layout.contentSize.width();
         double height = layout.contentSize.height();

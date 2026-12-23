@@ -75,7 +75,7 @@ class WidgetRendererTest {
     void opacityFadesEverything() {
         BufferedImage faded = render(Map.of("opacity", 50));
         assertEquals(75, alpha(faded, 64, 64), 2);
-        assertEquals(alpha(render(Map.of()), MARGIN - 3, 64) / 2, alpha(faded, MARGIN - 3, 64), 2);
+        assertEquals(alpha(render(Map.of()), MARGIN - 3, 64) / 2.0, alpha(faded, MARGIN - 3, 64), 2);
     }
 
     @Test

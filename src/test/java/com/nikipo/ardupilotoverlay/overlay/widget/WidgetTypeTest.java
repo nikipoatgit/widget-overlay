@@ -1,5 +1,6 @@
 package com.nikipo.ardupilotoverlay.overlay.widget;
 
+import com.nikipo.ardupilotoverlay.overlay.WidgetRegistry;
 import com.nikipo.ardupilotoverlay.telemetry.TelemetryCapability;
 import org.junit.jupiter.api.Test;
 

@@ -13,7 +13,7 @@
 
 <ScrollPane xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.nikipo.ardupilotoverlay.ui.controllers.ExportController"
+            fx:controller="com.nikipo.ardupilotoverlay.ui.page.ExportController"
             fitToWidth="true" fitToHeight="true">
     <StackPane>
         <VBox spacing="16" maxWidth="480" alignment="CENTER_LEFT">

@@ -22,7 +22,7 @@ class BinParserTest {
 
     @BeforeAll
     static void parseSampleLog() throws Exception {
-        telemetry = new BinParser().parse(Path.of("doc/log_0_2026-7-10-15-49-50.bin"));
+        telemetry = new BinParser().parse(Path.of("src/test/resources/logs/arduplane.bin"));
     }
 
     @Test

@@ -2,8 +2,7 @@ package com.nikipo.ardupilotoverlay.ui;
 
 import com.nikipo.ardupilotoverlay.project.Project;
 import com.nikipo.ardupilotoverlay.project.ProjectManager;
-import com.nikipo.ardupilotoverlay.project.WizardStep;
-import com.nikipo.ardupilotoverlay.ui.controllers.MainLayoutController;
+import com.nikipo.ardupilotoverlay.ui.control.Dialogs;
 import javafx.concurrent.Task;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;

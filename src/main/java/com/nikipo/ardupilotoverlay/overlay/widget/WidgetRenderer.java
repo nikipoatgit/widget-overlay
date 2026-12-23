@@ -158,7 +158,7 @@ public final class WidgetRenderer {
         int drop = (int) Math.round(input.get(WidgetStyle.SHADOW_DISTANCE) * scale);
         for (int y = drop; y < height; y++) {
             double position = Math.max(0, (y - drop + 0.5) / cell - 0.5);
-            int row = (int) position * columns;
+            int row = ((int) position) * columns;
             int down = (int) ((position - (int) position) * 256);
             for (int x = 0; x < width; x++) {
                 int pixel = pixels[y * width + x];

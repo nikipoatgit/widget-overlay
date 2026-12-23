@@ -511,6 +511,31 @@
     -fx-font-size: 13px;
 }
 
+/* ===== Home ===== */
+
+.recent-projects {
+    -fx-padding: 24 0 0 0;
+    -fx-spacing: 2;
+}
+
+.recent-projects > .secondary-label {
+    -fx-padding: 0 12 6 12;
+}
+
+.recent-project {
+    -fx-background-color: transparent;
+    -fx-alignment: center-left;
+    -fx-padding: 6 12;
+}
+
+.recent-project:hover {
+    -fx-background-color: -control;
+}
+
+.recent-project .secondary-label {
+    -fx-font-size: 11px;
+}
+
 /* ===== Player ===== */
 
 .playback-time {

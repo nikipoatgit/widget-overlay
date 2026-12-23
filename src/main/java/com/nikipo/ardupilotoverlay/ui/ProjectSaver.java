@@ -3,7 +3,9 @@ package com.nikipo.ardupilotoverlay.ui;
 import com.nikipo.ardupilotoverlay.project.Project;
 import com.nikipo.ardupilotoverlay.project.ProjectManager;
 import com.nikipo.ardupilotoverlay.project.ProjectStore;
-import com.nikipo.ardupilotoverlay.util.Settings;
+import com.nikipo.ardupilotoverlay.settings.RecentProjects;
+import com.nikipo.ardupilotoverlay.settings.Settings;
+import com.nikipo.ardupilotoverlay.ui.control.Dialogs;
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
@@ -18,8 +20,8 @@ import org.slf4j.LoggerFactory;
 import java.io.IOException;
 import java.nio.file.Path;
 
-import static com.nikipo.ardupilotoverlay.util.FileFilters.PROJECT;
-import static com.nikipo.ardupilotoverlay.util.FileUtility.chooseSaveFile;
+import static com.nikipo.ardupilotoverlay.ui.control.FileDialogs.PROJECT;
+import static com.nikipo.ardupilotoverlay.ui.control.FileDialogs.chooseSaveFile;
 
 /** Saves the current project, asking the user where needed. */
 public final class ProjectSaver {
@@ -69,6 +71,7 @@ public final class ProjectSaver {
         }
         try {
             ProjectStore.save(project, file);
+            RecentProjects.getInstance().add(file);
             return true;
         } catch (IOException e) {
             logger.error("Failed to save project {}", file, e);

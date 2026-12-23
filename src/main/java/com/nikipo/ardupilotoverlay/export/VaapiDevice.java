@@ -1,5 +1,6 @@
 package com.nikipo.ardupilotoverlay.export;
 
+import com.nikipo.ardupilotoverlay.export.model.Processor;
 import org.bytedeco.ffmpeg.avcodec.AVCodecContext;
 import org.bytedeco.ffmpeg.avutil.AVBufferRef;
 import org.bytedeco.ffmpeg.avutil.AVFrame;
@@ -49,7 +50,7 @@ public final class VaapiDevice implements AutoCloseable {
     }
 
     /** Whether the processor is used in this way on this computer. */
-    static boolean isUsedFor(Processor processor) {
+    public static boolean isUsedFor(Processor processor) {
         return LINUX && (processor == Processor.INTEL || processor == Processor.AMD);
     }
 

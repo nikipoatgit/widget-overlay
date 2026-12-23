@@ -21,9 +21,11 @@ class CsvParserTest {
     @Test
     void parsesCommonTelemetryColumnsAndSeconds() throws IOException, ParserException {
         Path file = tempDir.resolve("flight.csv");
-        Files.writeString(file, "time,Roll,Lat,Voltage,Armed,Mode\n"
-                + "0,1.5,51.2,12.4,false,MANUAL\n"
-                + "1,3.5,51.4,12.1,true,AUTO\n");
+        Files.writeString(file, """
+                time,Roll,Lat,Voltage,Armed,Mode
+                0,1.5,51.2,12.4,false,MANUAL
+                1,3.5,51.4,12.1,true,AUTO
+                """);
 
         Telemetry telemetry = new CsvParser().parse(file);
 
@@ -31,7 +33,7 @@ class CsvParserTest {
         assertEquals(2.5, telemetry.roll.sample(500_000), 0.0001);
         assertEquals(51.4, telemetry.latitude.latest(), 1e-9);
         assertEquals(12.1, telemetry.batteryVoltage.latest(), 0.0001);
-        assertEquals(Boolean.TRUE, telemetry.armed.latest());
+        assertEquals(true, telemetry.armed.latest());
         assertEquals("AUTO", telemetry.flightMode.latest());
         assertTrue(telemetry.hasCapability(TelemetryCapability.ROLL_PITCH));
         assertTrue(telemetry.hasCapability(TelemetryCapability.LATITUDE));

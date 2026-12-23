@@ -21,7 +21,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * @param tracking extra space between letters, as a fraction of the size
  */
-record Lettering(Font font, double tracking) {
+public record Lettering(Font font, double tracking) {
 
     private static final Map<String, String> FILES = new LinkedHashMap<>();
 
@@ -41,13 +41,13 @@ record Lettering(Font font, double tracking) {
     }
 
     /** The fonts the user can choose from. */
-    static final List<String> NAMES = List.copyOf(FILES.keySet());
+    public static final List<String> NAMES = List.copyOf(FILES.keySet());
 
     private static final FontRenderContext CONTEXT = new FontRenderContext(null, true, true);
     private static final Map<String, Font> LOADED = new ConcurrentHashMap<>();
     private static final double LABEL_TRACKING = 0.06;
 
-    static Lettering of(String name, double size) {
+    public static Lettering of(String name, double size) {
         return new Lettering(font(FILES.get(name), size), 0);
     }
 
@@ -56,35 +56,35 @@ record Lettering(Font font, double tracking) {
     }
 
     /** For small captions in capitals. */
-    static Lettering label(double size) {
+    public static Lettering label(double size) {
         return new Lettering(font("Barlow-Medium", size), LABEL_TRACKING);
     }
 
     /** The same font with letters further apart, which suits small capitals. */
-    Lettering spaced(double newTracking) {
+    public Lettering spaced(double newTracking) {
         return new Lettering(font, newTracking);
     }
 
-    Lettering resized(double factor) {
+    public Lettering resized(double factor) {
         return new Lettering(font.deriveFont((float) (font.getSize2D() * factor)), tracking);
     }
 
     /** The same font, smaller if the text would not fit. */
-    Lettering fitting(String text, double room) {
+    public Lettering fitting(String text, double room) {
         double width = width(text);
         return width <= room ? this : resized(Math.max(0.01, room / width));
     }
 
     /** Height of capital letters and digits. */
-    double capitalHeight() {
+    public double capitalHeight() {
         return font.createGlyphVector(CONTEXT, "H").getVisualBounds().getHeight();
     }
 
-    double width(String text) {
+    public double width(String text) {
         return layOut(text, null, 0, 0);
     }
 
-    void draw(Graphics2D g, String text, double x, double baseline, Color color) {
+    public void draw(Graphics2D g, String text, double x, double baseline, Color color) {
         Path2D shape = new Path2D.Double();
         double width = layOut(text, shape, x, baseline);
         Graphics2D part = Drawing.unflipped(g, x, width);
@@ -94,7 +94,7 @@ record Lettering(Font font, double tracking) {
     }
 
     /** Draws a value and the unit behind it, which stay in this order when the widget is flipped. */
-    void drawWithUnit(Graphics2D g, String text, double x, double baseline, Color color,
+    public void drawWithUnit(Graphics2D g, String text, double x, double baseline, Color color,
                       Lettering unitFont, String unit, double gap, Color unitColor) {
         double unitX = x + width(text) + gap;
         Graphics2D part = Drawing.unflipped(g, x, unit.isEmpty() ? width(text) : unitX + unitFont.width(unit) - x);
@@ -104,7 +104,7 @@ record Lettering(Font font, double tracking) {
     }
 
     /** Draws the text with its middle at a point. */
-    void drawCentered(Graphics2D g, String text, double x, double y, Color color) {
+    public void drawCentered(Graphics2D g, String text, double x, double y, Color color) {
         draw(g, text, x - width(text) / 2, y + capitalHeight() / 2, color);
     }
 

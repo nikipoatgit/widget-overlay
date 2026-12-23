@@ -1,6 +1,11 @@
 package com.nikipo.ardupilotoverlay.export;
 
-import com.nikipo.ardupilotoverlay.videoplayer.PixelConverter;
+import com.nikipo.ardupilotoverlay.export.model.ExportSettings;
+import com.nikipo.ardupilotoverlay.export.model.FileFormat;
+import com.nikipo.ardupilotoverlay.export.model.OutputFormat;
+import com.nikipo.ardupilotoverlay.export.model.Processor;
+import com.nikipo.ardupilotoverlay.export.model.VideoCodec;
+import com.nikipo.ardupilotoverlay.media.PixelConverter;
 import org.bytedeco.ffmpeg.avcodec.AVCodec;
 import org.bytedeco.ffmpeg.avcodec.AVCodecContext;
 import org.bytedeco.ffmpeg.avcodec.AVPacket;
@@ -88,6 +93,11 @@ final class VideoEncoder implements AutoCloseable {
                 .filter(processor -> VaapiDevice.exists(processor) && !works(VideoCodec.H264, processor)).toList();
     }
 
+    private static String encoderName(VideoCodec codec, Processor processor) {
+        String name = codec.encoder(processor);
+        return VaapiDevice.isUsedFor(processor) ? name.substring(0, name.indexOf('_')) + "_vaapi" : name;
+    }
+
     /** FFmpeg lists encoders even when the graphics card or its driver is missing, so each is tried once. */
     private static boolean works(VideoCodec codec, Processor processor) {
         if (codec.encoder(processor) == null) {
@@ -123,7 +133,7 @@ final class VideoEncoder implements AutoCloseable {
         check(avformat_alloc_output_context2(file, null, format.muxer(), target.toString()), "create the file");
         try {
             graphics = VaapiDevice.isUsedFor(processor) ? new VaapiDevice(processor) : null;
-            video = new Track(settings.getCodec().encoder(processor), codec -> {
+            video = new Track(encoderName(settings.getCodec(), processor), codec -> {
                 AVRational frameRate = av_d2q(output.frameRate(), 1_001_000);
                 codec.width(output.width()).height(output.height()).pix_fmt(pixelFormat);
                 codec.framerate(frameRate).time_base(av_inv_q(frameRate));

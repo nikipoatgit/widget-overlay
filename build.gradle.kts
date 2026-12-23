@@ -67,6 +67,12 @@ java {
     }
 }
 
+tasks.processResources {
+    val values = mapOf("version" to version)
+    inputs.properties(values)
+    filesMatching("version.properties") { expand(values) }
+}
+
 tasks.test {
     useJUnitPlatform()
 }

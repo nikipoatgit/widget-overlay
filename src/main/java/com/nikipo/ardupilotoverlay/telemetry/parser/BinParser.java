@@ -1,7 +1,7 @@
 package com.nikipo.ardupilotoverlay.telemetry.parser;
 
-import com.nikipo.ardupilotoverlay.telemetry.Telemetry;
 import com.nikipo.ardupilotoverlay.telemetry.Home;
+import com.nikipo.ardupilotoverlay.telemetry.Telemetry;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;

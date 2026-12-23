@@ -20,19 +20,19 @@ public record NumberReading(TextProperty label, TextProperty unit, NumberPropert
                 Adjustment.named("scale", "offset", "Value"));
     }
 
-    static NumberProperty decimals(int defaultValue) {
+    public static NumberProperty decimals(int defaultValue) {
         return new NumberProperty("decimals", "Decimals", (double) defaultValue, 0, 8, 1, Section.CONTENT);
     }
 
     /** The number as displayed, after the user's correction and unit system, or NaN when there is none. */
-    double value(StyleInput input) {
+    public double value(StyleInput input) {
         return input.value() instanceof Number number
                 ? input.units().convert(adjustment.apply(input, number.doubleValue()), input.get(unit))
                 : Double.NaN;
     }
 
     /** The unit before the user changed it. */
-    String usualUnit() {
+    public String usualUnit() {
         return unit.defaultValue();
     }
 
@@ -51,7 +51,7 @@ public record NumberReading(TextProperty label, TextProperty unit, NumberPropert
         return List.of(label, unit, decimals, adjustment.multiplier(), adjustment.offset());
     }
 
-    static String format(double value, int digits) {
+    public static String format(double value, int digits) {
         if (!Double.isFinite(value)) {
             return MISSING;
         }

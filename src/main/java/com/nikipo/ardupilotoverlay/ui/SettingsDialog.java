@@ -1,6 +1,7 @@
 package com.nikipo.ardupilotoverlay.ui;
 
-import com.nikipo.ardupilotoverlay.util.Settings;
+import com.nikipo.ardupilotoverlay.settings.Settings;
+import com.nikipo.ardupilotoverlay.ui.control.Dialogs;
 import javafx.beans.property.BooleanProperty;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
