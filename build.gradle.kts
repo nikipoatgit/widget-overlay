@@ -36,7 +36,7 @@ javafx {
 // Dependencies
 // ============================
 
-val javacvVersion = "1.5.12"
+val javacvVersion = "1.5.14"
 val ffmpegVersion = "7.1.1-$javacvVersion"
 
 /** The native libraries of this computer only. All platforms together would add several hundred megabytes. */
