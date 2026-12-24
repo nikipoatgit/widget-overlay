@@ -56,7 +56,7 @@ fails if no window opens or the log has an error:
 | Download | Built on | Note |
 |---|---|---|
 | `x64.deb` | Ubuntu 22.04 | For Debian 12, Ubuntu 22.04 and newer. Built on the oldest system, because a package does not run on systems older than that |
-| `arm64.deb` | Ubuntu 22.04 on ARM | The same for ARM, such as a Raspberry Pi with a 64-bit system |
+| `arm64.deb` | Ubuntu 24.04 on ARM | For Debian 13, Ubuntu 24.04 and newer, such as a Raspberry Pi with a 64-bit system. JavaFX for ARM does not run on older ones |
 | `x64.exe` | Windows | Installs for one user, without administrator rights. Needs WiX 3 to build, which GitHub has. Java 21 cannot use WiX 4 or newer |
 | `mac-apple-silicon.dmg` | macOS on Apple Silicon | |
 | `mac-intel.dmg` | macOS on Intel | GitHub plans to end these machines in 2027 |

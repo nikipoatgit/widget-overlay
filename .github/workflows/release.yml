@@ -19,7 +19,7 @@ jobs:
         include:
           # The oldest system available, because the package does not run on systems older than this one.
           - { os: ubuntu-22.04, name: linux-x64 }
-          - { os: ubuntu-22.04-arm, name: linux-arm64 }
+          - { os: ubuntu-24.04-arm, name: linux-arm64 }  # JavaFX for ARM needs this one
           - { os: windows-2022, name: windows-x64 }  # has WiX 3, which jpackage of Java 21 needs; the ARM one has not
           - { os: macos-15, name: mac-apple-silicon }
           - { os: macos-15-intel, name: mac-intel }
