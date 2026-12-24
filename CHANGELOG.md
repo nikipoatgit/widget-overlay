@@ -2,7 +2,7 @@
 
 What changed for users, the newest version first. [Releasing](docs/releasing.md) explains the version numbers.
 
-## 1.0.0 (not released yet)
+## 1.0.0 (2026-12-25)
 
 The first version.
 
