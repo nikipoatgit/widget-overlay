@@ -2,7 +2,7 @@
 
 Checked on 2026-12-23. Remove entries as they are fixed.
 
-- Only Linux has been tried. The installers for Windows and macOS have not been built or tested yet.
+- Only Linux has been tried. The installers for Windows, macOS and Linux on ARM have not been built or tested yet.
 - The export was tested with NVIDIA graphics, and with Intel graphics on Linux. AMD, Apple, and Intel on Windows are
   untested.
 - HDR videos are exported as normal videos without tone mapping, so their colours look flat.

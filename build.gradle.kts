@@ -28,7 +28,8 @@ application {
 }
 
 javafx {
-    version = "21.0.8"
+    // Not every version exists for Linux on ARM.
+    version = "21.0.11"
     modules = listOf("javafx.controls", "javafx.fxml")
 }
 
@@ -175,6 +176,15 @@ tasks.register<Exec>("installer") {
             else -> args("--linux-shortcut", "--linux-app-category", "video", "--linux-menu-group", "AudioVideo;Video",
                 "--linux-package-deps", "libgtk-3-0, libgl1, libxxf86vm1, libxtst6, libpulse0, libdrm2, libxcb-shm0",
                 "--resource-dir", assets.resolve("linux"))
+        }
+        // jpackage names the files differently on each system. Inside, the .deb still says amd64, as Debian requires.
+        val arm = nativePlatform.endsWith("arm64")
+        val system = if (mac) (if (arm) "mac-apple-silicon" else "mac-intel") else if (arm) "arm64" else "x64"
+        val name = "Widget-Overlay-$version-$system"
+        doLast {
+            val made = target.listFiles()!!.single()
+            val named = target.resolve("$name.${made.extension}")
+            if (!made.renameTo(named)) throw GradleException("Cannot rename $made to $named")
         }
     }
 }
