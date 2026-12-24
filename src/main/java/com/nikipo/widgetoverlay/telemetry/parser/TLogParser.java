@@ -48,6 +48,8 @@ public final class TLogParser implements TelemetryParser {
 
     private Vehicle vehicle;
     private int systemId;
+    /** The latest home position, until a heartbeat tells whether the vehicle has landed. */
+    private Home newHome;
 
     @Override
     public Telemetry parse(Path file) throws IOException, ParserException {
@@ -59,6 +61,7 @@ public final class TLogParser implements TelemetryParser {
             // After damaged data, search byte by byte for the next packet.
             position += length > 0 ? length : 1;
         }
+        updateHome(telemetry);
         if (telemetry.getCapabilities().isEmpty()) {
             throw new ParserException("No ArduPilot telemetry found in " + file.getFileName());
         }
@@ -127,6 +130,7 @@ public final class TLogParser implements TelemetryParser {
                 if (t.armed.isEmpty() || t.armed.latest() != armed) {
                     t.add(ARMED, t.armed, timeUs, armed);
                 }
+                updateHome(t);
             }
             case SYS_STATUS -> {
                 int millivolts = unsigned(p, 14);
@@ -170,9 +174,18 @@ public final class TLogParser implements TelemetryParser {
                 t.add(WIND_DIRECTION, t.windDirection, timeUs, compass(p.getFloat(0)));
                 t.add(WIND_SPEED, t.windSpeed, timeUs, p.getFloat(4));
             }
-            case HOME_POSITION -> t.setHome(
-                    new Home(p.getInt(0) / 1e7, p.getInt(4) / 1e7, p.getInt(8) / 1000.0));
+            case HOME_POSITION ->
+                newHome = new Home(p.getInt(0) / 1e7, p.getInt(4) / 1e7, p.getInt(8) / 1000.0);
         }
+    }
+
+    /** ArduPilot moves home to the vehicle when it is disarmed, so a home after landing is not that of the flight. */
+    private void updateHome(Telemetry t) {
+        boolean landed = t.armed.size() > 1 && !t.armed.latest(); // only changes are stored
+        if (newHome != null && (t.getHome() == null || !landed)) {
+            t.setHome(newHome);
+        }
+        newHome = null;
     }
 
     /** Maps MAVLink's MAV_TYPE; returns null for anything that is not a vehicle. */

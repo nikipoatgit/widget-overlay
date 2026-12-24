@@ -9,6 +9,8 @@ classDiagram
     TelemetryParser <|.. TLogParser
     TelemetryParser <|.. CsvParser
     TelemetryLoader ..> TelemetryParser : picks by extension
+    CsvParser --> CsvMapping : which column holds which value
+    CsvTable ..> CsvMapping : suggests
     class Telemetry {
         -EnumSet~TelemetryCapability~ capabilities
         +ContinuousTimeSeries roll, altitude, ...
@@ -49,8 +51,37 @@ repeat it.
 | Parser | Notes |
 |---|---|
 | `BinParser` | ArduPilot DataFlash logs. Finds fields by the names in the log itself. If a channel is empty, the field was probably renamed in that firmware. Reads only the first battery, GPS and so on. Guesses are marked `ASSUMPTION`. A record only counts when another one or the end of the file follows it, so damaged parts are skipped. Home is the last home position before landing. The signal is that of the receiver, or of the telemetry radio if there is no other |
-| `TLogParser` | MAVLink 1 and 2. Checks the checksum of each packet and skips damaged bytes. Shares the names of flight modes with `BinParser` through `Vehicle`, which shows unknown modes as `MODE` and their number |
-| `CsvParser` | Finds columns by many usual names. Time columns ending in `us` are microseconds, all others seconds. Empty cells, `NaN` and cells missing at the end of a row are skipped, and so are rows without a time |
+| `TLogParser` | MAVLink 1 and 2. Checks the checksum of each packet and skips damaged bytes. Shares the names of flight modes with `BinParser` through `Vehicle`, which shows unknown modes as `MODE` and their number. Home is the last home position before landing |
+| `CsvParser` | Reads the columns that a `CsvMapping` names, see below. Empty cells, texts such as `NaN` or `null`, and cells missing at the end of a row are skipped, and so are rows without a time |
+
+## CSV files
+
+Every program names its columns differently and uses other units, so the user matches the columns in a dialog. The project
+saves the result.
+
+| Class | Job |
+|---|---|
+| `CsvField` | The values that can be read, with the units and the usual column names of each |
+| `CsvUnit` | A unit, how it is written in column names, and how to convert it |
+| `CsvMapping` | The column and unit of each value. Saved in the project |
+| `CsvReader` | Reads rows. Finds the separator (comma, semicolon or tab) and the character set, and names the columns |
+| `CsvConverter` | Turns the text of a cell into a value |
+| `CsvGuess` | What a column probably holds, judged by its name |
+| `CsvTable` | What the dialog shows: the columns, the best guess, and an example of each |
+
+- Without a mapping, `CsvParser` uses the best guess. Projects from version 1.0 depend on this, so the names that version
+  knew (`firstNames` in `CsvField`) always win. Do not change them or their order.
+- The example of a column is its first value that is not zero, because 0 looks the same in every unit. A column is not
+  guessed if this value cannot be read.
+- Without a unit in the name, the unit is that of the app, unless the value shows another one: dates by their text, times
+  since 1970 by their size, positions above 180 are whole numbers, and percentages below 1 are fractions.
+- A time without a unit that does not count from 1970 is read as seconds, even if the program wrote milliseconds. Only the
+  user can see this, in the example.
+- Rows must be in time order. A log that ends earlier than it starts is refused.
+- A time of day without a date continues with the next day after midnight.
+- Decimal commas are accepted if the separator is not a comma.
+- `CsvTable` reads the first 1000 rows only. `suggestUnit` is for a column that the user chose.
+- EdgeTX writes latitude and longitude into one column, `GPS`. This cannot be read yet.
 
 The files in `src/test/resources` are `logs/arduplane.bin`, a real flight, and two `.tlog` files written with
 pymavlink.

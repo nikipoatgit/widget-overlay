@@ -27,11 +27,12 @@ classDiagram
 
 ```json
 {
-  "version" : 2,
+  "version" : 3,
   "appVersion" : "1.0.0",
   "name" : "Morning flight",
   "videoFile" : "/videos/morning.mp4",
-  "telemetryFile" : "/logs/morning.bin",
+  "telemetryFile" : "/logs/morning.csv",
+  "csvMapping" : { "TIME" : { "name" : "time_ms", "unit" : "MILLISECONDS" } },
   "videoInfo" : { }, "overlay" : { }, "export" : { }
 }
 ```
@@ -40,6 +41,8 @@ classDiagram
   information. [Releasing](../releasing.md#the-project-file) explains when to raise the format version.
 - Every property with a getter and a setter is saved. Mark anything else with `@JsonIgnore`.
 - Style ids, property keys and the names of saved enum values are part of the format. Never rename them.
+- `csvMapping` holds the columns of a CSV log. It is null for other logs, and for projects from version 1.0, whose columns
+  are guessed.
 - Video and log are saved as absolute paths. If one is missing, opening fails with a message, and the project that is
   open stays open.
 - Files are written to a `.part` file first and then replaced in one step, so a crash cannot damage them.

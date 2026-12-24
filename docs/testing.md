@@ -25,6 +25,7 @@ fix it. Name tests after what should happen, such as `failedSavingKeepsTheOldFil
 | Changed | Try by hand |
 |---|---|
 | Parser | Open a real log. Compare height, speed, mode and voltage at two moments with another program |
+| CSV columns | Open a `.csv` file. Change columns and units with the mouse and with the keyboard, cancel, and open it. Save, close and open the project: it must not ask again |
 | Style or widget | With a value, without one, flipped, turned, at 20 % and 500 %, on a bright and a dark video. Compare the editor with an export |
 | Editor | Drag, snap, undo and redo, delete, change the order of layers. Undo must restore exactly what was there |
 | Video or sound | Seek to several places, play to the end, trim, mute. Try a phone video that is stored rotated |

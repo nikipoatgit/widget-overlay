@@ -6,6 +6,11 @@ import com.nikipo.widgetoverlay.media.VideoInfo;
 import com.nikipo.widgetoverlay.overlay.model.UnitSystem;
 import com.nikipo.widgetoverlay.overlay.model.WidgetInstance;
 import com.nikipo.widgetoverlay.telemetry.TelemetryCapability;
+import com.nikipo.widgetoverlay.telemetry.parser.CsvField;
+import com.nikipo.widgetoverlay.telemetry.parser.CsvMapping;
+import com.nikipo.widgetoverlay.telemetry.parser.CsvMapping.Column;
+import com.nikipo.widgetoverlay.telemetry.parser.CsvUnit;
+import com.nikipo.widgetoverlay.telemetry.parser.ParserException;
 import com.nikipo.widgetoverlay.util.AppVersion;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -218,5 +223,54 @@ class ProjectStoreTest {
         assertEquals(0.2, widget.getX());
         assertEquals(Map.of("scale", 2.0, "offset", 5.0, "unit", " km", "decimals", 3),
                 widget.getProperties());
+    }
+
+    @Test
+    void opensProjectsSavedBeforeCsvColumnsCouldBeMatched() throws Exception {
+        Path log = Files.writeString(directory.resolve("flight.csv"), "time,roll\n0,1\n1,2\n");
+        Path file = Files.writeString(directory.resolve("old.json"), """
+                {"version": 2, "appVersion": "1.0.0", "telemetryFile": "%s", "overlay": {"syncOffsetMs": 500}}"""
+                .formatted(log.toString().replace('\\', '/')));
+
+        ProjectManager.getInstance().openProject(file);
+        Project opened = ProjectManager.getInstance().getCurrentProject();
+
+        assertEquals(Project.CURRENT_VERSION, opened.getVersion());
+        assertNull(opened.getCsvMapping());
+        assertEquals(2, opened.getTelemetry().roll.size());
+        assertEquals(500, opened.getOverlay().getSyncOffsetMs());
+    }
+
+    @Test
+    void remembersTheColumnsOfACsvLog() throws Exception {
+        Path log = Files.writeString(directory.resolve("flight.csv"), "t,height\n0,100\n");
+        CsvMapping mapping = new CsvMapping();
+        mapping.set(CsvField.TIME, new Column("t", CsvUnit.SECONDS));
+        mapping.set(CsvField.ALTITUDE, new Column("height", CsvUnit.FEET));
+        ProjectManager manager = ProjectManager.getInstance();
+        manager.newProjectWithoutVideo();
+        manager.loadTelemetry(log, mapping);
+        Path file = directory.resolve("project.json");
+        ProjectStore.save(manager.getCurrentProject(), file);
+
+        manager.openProject(file);
+        Project opened = manager.getCurrentProject();
+
+        assertEquals(new Column("height", CsvUnit.FEET), opened.getCsvMapping().get(CsvField.ALTITUDE));
+        assertNull(opened.getCsvMapping().get(CsvField.ROLL));
+        assertEquals(30.48f, opened.getTelemetry().altitude.latest());
+        assertFalse(ProjectStore.hasUnsavedChanges(opened));
+
+        CsvMapping other = new CsvMapping();
+        other.set(CsvField.TIME, new Column("t", CsvUnit.SECONDS));
+        other.set(CsvField.ALTITUDE, new Column("height", CsvUnit.METERS));
+        manager.loadTelemetry(log, other);
+        assertTrue(ProjectStore.hasUnsavedChanges(opened));
+
+        CsvMapping wrong = new CsvMapping();
+        wrong.set(CsvField.TIME, new Column("missing", CsvUnit.SECONDS));
+        assertThrows(ParserException.class, () -> manager.loadTelemetry(log, wrong));
+        assertSame(other, opened.getCsvMapping(), "left as it was");
+        assertEquals(100f, opened.getTelemetry().altitude.latest());
     }
 }

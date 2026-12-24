@@ -67,6 +67,10 @@ sequenceDiagram
     Page->>PM: loadVideo
     PM->>PM: opens a VideoEngine, creates the Project
     User->>Page: chooses a log
+    opt CSV file
+        Page->>Tel: read the columns
+        User->>Page: matches the columns
+    end
     Page->>PM: loadTelemetry
     PM->>Tel: parse
     Tel-->>PM: Telemetry

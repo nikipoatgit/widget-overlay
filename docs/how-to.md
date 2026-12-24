@@ -15,7 +15,8 @@ It gets a style in every category without extra work. Tests: `WidgetRegistryTest
 1. Add it to `TelemetryCapability`.
 2. Add a time series to `Telemetry` with the right interpolation: `LINEAR` for quantities, `ANGLE` for directions,
    `NONE` for counts.
-3. Fill it in each parser whose format has it, with `Telemetry.add`.
+3. Fill it in each parser whose format has it, with `Telemetry.add`. For CSV files, add it to `CsvField` with its usual
+   column names, and to `CsvParser.add`.
 4. Add a widget as described above. `WidgetRegistryTest` fails until every capability has one.
 5. Raise the version of the project file, because older apps do not know the new name. See
    [Releasing](releasing.md#the-project-file).
@@ -53,6 +54,12 @@ Add a property to `Settings` and a `createSwitch` line to `SettingsDialog`. Neve
 1. Implement `TelemetryParser` in `telemetry.parser`. Throw `ParserException` with a message that a pilot understands.
 2. Add the extension to `TelemetryLoader`, and to `TELEMETRY` in `FileDialogs`.
 3. Add a small real file to `src/test/resources`, and test values that you checked with another program.
+
+## Recognise more columns of CSV files
+
+Add the name to its value in `CsvField`, in lower case letters and digits only and without the unit. Never add it to the
+first list, which is for projects of version 1.0. A new unit goes to `CsvUnit` with the ways it is written. Tests:
+`CsvTableTest`.
 
 ## Add a page
 

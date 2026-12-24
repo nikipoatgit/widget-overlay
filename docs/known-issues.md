@@ -11,6 +11,9 @@ Checked on 2026-12-25. Remove entries as they are fixed.
 - AVI files that do not store the time of every picture can show a wrong one after a jump.
 - A video without a stored length, such as an interrupted recording, is read completely each time it is opened.
 - The start size of the window on small screens, such as 1280 x 720, is untested.
-- `TLogParser` has only been tested with generated files, not with a log from a real ground station.
+- `TLogParser` was compared with pymavlink on two real copter flights of 2015 (MAVLink 1) and three simulated ones
+  (MAVLink 2). A recent real flight, and real wind and signal values, are untested.
+- A `.tlog` whose ground station clock jumped during the recording can have a wrong length.
+- The guesses for CSV columns were made from the usual names of other programs, not from their real files.
 - The default range of the voltage widget (9.9 to 12.6 V) fits a 3S battery. The number of cells is not detected.
 - `BinParser` assumes that RSSI is a fraction from 0 to 1. The sample log has no RSSI, so this is unverified.

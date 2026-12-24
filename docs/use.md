@@ -20,9 +20,9 @@ Press **Next**.
 
 Only data that the log contains is offered as a widget.
 
-A `.csv` file needs a column `time` or `timestamp` in seconds, or `time_us` in microseconds. Other columns are found by
-their names, such as `roll`, `pitch`, `heading`, `lat`, `lon`, `altitude`, `ground_speed` and `voltage`. Values are metric,
-and signal and remaining battery are percentages from 0 to 100.
+Every program writes `.csv` files differently, so the app asks which column holds which value and in which unit. It fills
+in its best guess. Compare the examples on the right, in metric units, with what you know about the flight, correct what
+is wrong, and press **Open**. Only the time and one more value are required. The project remembers your choice.
 
 ## 3. Match the log to the video
 

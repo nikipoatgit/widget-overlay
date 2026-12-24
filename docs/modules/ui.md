@@ -18,7 +18,7 @@ stateDiagram-v2
     Home --> ProjectConfig: Open Project or a recent one, otherwise
     MediaSelector --> ProjectConfig: video chosen or skipped
     ProjectConfig --> TelemetrySelector: Next
-    TelemetrySelector --> Overlay: parse OK
+    TelemetrySelector --> Overlay: parse OK, for a CSV file after matching its columns
     Overlay --> Export
 ```
 
@@ -29,6 +29,9 @@ stateDiagram-v2
 - A page that owns a player or a timer stops it in `Navigable.close()`.
 - Open files with `UIOrchestrator.runInBackground`. It shows "Loading..." and reports errors. Never load a video while a
   page is playing one.
+- For a `.csv` file, `TelemetrySelectorController` reads the `CsvTable` first and shows `CsvMappingDialog`. It starts with
+  the last mapping (of the project, or of a try that failed to load) if the file has all of its columns, otherwise with
+  `CsvTable.suggest()`. A new `CsvField` or `CsvUnit` appears in the dialog by itself.
 - `Overlay.fxml` is an empty shell. The editor is built in Java, see [Overlay](overlay.md#the-editor).
 - The home page lists the last four projects from `RecentProjects`. Files that do not exist at the moment are left out
   but not forgotten, because they may be on a drive that is not connected.

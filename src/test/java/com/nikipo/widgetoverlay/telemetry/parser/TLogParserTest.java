@@ -8,6 +8,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HexFormat;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -60,5 +61,32 @@ class TLogParserTest {
 
         assertTrue(t.armed.latest());
         assertTrue(t.flightMode.isEmpty());
+    }
+
+    // MAVLink 2 packets written with pymavlink.
+    private static final String DISARMED = "00000000000f4240fd09000000010100000000000000010300040337db";
+    private static final String ARMED = "00000000002dc6c0fd09000000010100000000000000010380040359f6";
+    private static final String HOME_AT_START = "00000000001e8480fd0b0000000101f20000806c23eb8098cf5840e9085062";
+    private static final String HOME_AT_LANDING = "00000000003d0900fd0b0000000101f2000000d68aea8098cf5800c409572f";
+
+    @Test
+    void keepsTheHomeOfTheFlightWhenItMovesAfterLanding(@TempDir Path directory) throws Exception {
+        // The new home can arrive before the heartbeat that says the vehicle is disarmed.
+        Telemetry t = parse(directory, DISARMED, HOME_AT_START, ARMED, HOME_AT_LANDING, DISARMED,
+                HOME_AT_LANDING, DISARMED);
+
+        assertEquals(-35, t.getHome().latitudeDegrees(), 1e-9);
+        assertEquals(584, t.getHome().altitudeMeters(), 1e-9);
+    }
+
+    @Test
+    void readsAHomeThatIsTheLastPacket(@TempDir Path directory) throws Exception {
+        assertEquals(-35, parse(directory, ARMED, HOME_AT_START).getHome().latitudeDegrees(), 1e-9);
+        assertEquals(-36, parse(directory, ARMED, DISARMED, HOME_AT_LANDING).getHome().latitudeDegrees(), 1e-9);
+    }
+
+    private static Telemetry parse(Path directory, String... packets) throws Exception {
+        byte[] log = HexFormat.of().parseHex(String.join("", packets));
+        return new TLogParser().parse(Files.write(directory.resolve("home.tlog"), log));
     }
 }

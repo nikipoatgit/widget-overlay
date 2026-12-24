@@ -7,6 +7,7 @@ import com.nikipo.widgetoverlay.export.model.ExportSettings;
 import com.nikipo.widgetoverlay.media.VideoInfo;
 import com.nikipo.widgetoverlay.overlay.model.OverlayDocument;
 import com.nikipo.widgetoverlay.telemetry.Telemetry;
+import com.nikipo.widgetoverlay.telemetry.parser.CsvMapping;
 import com.nikipo.widgetoverlay.util.AppVersion;
 
 import java.nio.file.Path;
@@ -14,16 +15,18 @@ import java.nio.file.Path;
 import static com.nikipo.widgetoverlay.util.FileUtility.getFileNameWithoutExtension;
 
 /** Everything the user has set up. Saved as JSON by {@link ProjectStore}. */
-@JsonPropertyOrder({"version", "appVersion", "name", "videoFile", "telemetryFile", "videoInfo", "overlay", "export"})
+@JsonPropertyOrder({"version", "appVersion", "name", "videoFile", "telemetryFile", "csvMapping", "videoInfo",
+        "overlay", "export"})
 public class Project {
 
     /** Raised with every change of the project file, see docs/releasing.md. */
-    static final int CURRENT_VERSION = 2;
+    static final int CURRENT_VERSION = 3;
 
     private int version = CURRENT_VERSION;
     private String name;
     private Path videoFile;
     private Path telemetryFile;
+    private CsvMapping csvMapping;
     private VideoInfo videoInfo = new VideoInfo(0.0);
     private OverlayDocument overlay = new OverlayDocument();
     private ExportSettings export = new ExportSettings();
@@ -79,6 +82,15 @@ public class Project {
 
     public void setTelemetryFile(Path telemetryFile) {
         this.telemetryFile = telemetryFile;
+    }
+
+    /** The columns of a CSV log, or null for other logs and for projects saved before the user could match them. */
+    public CsvMapping getCsvMapping() {
+        return csvMapping;
+    }
+
+    public void setCsvMapping(CsvMapping csvMapping) {
+        this.csvMapping = csvMapping;
     }
 
     public VideoInfo getVideoInfo() {

@@ -3,6 +3,7 @@ package com.nikipo.widgetoverlay.project;
 import com.nikipo.widgetoverlay.media.VideoEngine;
 import com.nikipo.widgetoverlay.media.VideoInfo;
 import com.nikipo.widgetoverlay.overlay.model.OverlayDocument;
+import com.nikipo.widgetoverlay.telemetry.parser.CsvMapping;
 import com.nikipo.widgetoverlay.telemetry.parser.ParserException;
 import com.nikipo.widgetoverlay.telemetry.parser.TelemetryLoader;
 import org.bytedeco.javacv.FFmpegFrameGrabber;
@@ -62,15 +63,16 @@ public final class ProjectManager {
         setCurrent(project, engine);
     }
 
-    public void loadTelemetry(Path file) throws IOException, ParserException {
-        loadTelemetry(currentProject, file);
+    /** @param mapping the columns of a CSV file, null for other formats */
+    public void loadTelemetry(Path file, CsvMapping mapping) throws IOException, ParserException {
+        loadTelemetry(currentProject, file, mapping);
         currentProject.getOverlay().setSyncOffsetMs(0);
     }
 
     public void openProject(Path file) throws IOException, ParserException {
         Project project = ProjectStore.load(file);
         if (project.getTelemetryFile() != null) {
-            loadTelemetry(project, project.getTelemetryFile());
+            loadTelemetry(project, project.getTelemetryFile(), project.getCsvMapping());
         }
         upgrade(project);
         setCurrent(project, project.getVideoFile() == null ? null : openVideo(project.getVideoFile()));
@@ -81,10 +83,12 @@ public final class ProjectManager {
         setCurrent(null, null);
     }
 
-    private static void loadTelemetry(Project project, Path file) throws IOException, ParserException {
+    private static void loadTelemetry(Project project, Path file, CsvMapping mapping)
+            throws IOException, ParserException {
         requireReadableFile(file);
-        project.setTelemetry(TelemetryLoader.load(file));
+        project.setTelemetry(TelemetryLoader.load(file, mapping));
         project.setTelemetryFile(file);
+        project.setCsvMapping(mapping);
     }
 
     /** Version 1 counted the sync offset from the autopilot's boot, not from the start of the log. */
