@@ -10,7 +10,8 @@ other pages are listed in the [documentation](docs/README.md).
 3. Follow the [checklist](docs/testing.md#before-you-hand-in-a-change).
 4. Open a pull request. Say what changed and how you tested it, and add a picture if it can be seen.
 
-The build must be green on Linux, Windows and macOS before it is merged.
+GitHub checks nothing by itself. Before a merge, the maintainer starts **Actions > Build** for the branch, and it must be
+green on Linux, Windows and macOS.
 
 ## Code
 

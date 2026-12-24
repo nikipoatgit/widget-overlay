@@ -1,11 +1,9 @@
 # Builds the installers and tests that each one installs and starts.
-# A tag such as v1.2.0 also puts them in a draft release, which a person checks and publishes.
-# Started by hand, it only builds the installers, for trying them out.
+# Runs only by hand: Actions > Release > Run workflow. For a branch, it only builds them, for trying them out.
+# For a tag such as v1.2.0, it also puts them in a draft release, which a person checks and publishes.
 name: Release
 
 on:
-  push:
-    tags: ["v*"]
   workflow_dispatch:
 
 permissions:

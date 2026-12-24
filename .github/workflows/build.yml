@@ -1,10 +1,9 @@
 # Compiles the app and runs all tests on every supported system.
+# Runs only by hand: Actions > Build > Run workflow.
 name: Build
 
 on:
-  push:
-    branches: [main]
-  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read

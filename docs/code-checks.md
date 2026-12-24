@@ -57,7 +57,7 @@ unused imports.
 `.github/dependabot.yml` makes GitHub look for newer Gradle libraries and GitHub Actions once a month. It opens a pull
 request for each.
 
-**When a pull request arrives**, read the release notes, wait for the build, and start the app once. Take special care with:
+**When a pull request arrives**, read the release notes, run **Actions > Build** for its branch, and start the app once. Take special care with:
 
 - **JavaCV, JavaCPP and FFmpeg** belong together. Change `javacvVersion` and `ffmpegVersion` at the same time. Then do the
   video, sound and export parts of the [release list](testing.md#before-a-release).

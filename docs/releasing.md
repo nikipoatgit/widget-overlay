@@ -71,15 +71,16 @@ Java of Ubuntu, for example, it needs packages that Debian does not have.
 1. Go through [the release list](testing.md#before-a-release) with installers from a trial run: on GitHub, choose
    **Actions > Release > Run workflow**. This does not publish anything.
 2. Set `version` in `build.gradle.kts`. In `CHANGELOG.md`, put the version and the date above the changes.
-3. Merge this into `main`, and wait until the build is green on all three systems.
-4. Create and push the tag. It must match the version, or the workflow stops:
+3. Merge this into `main`. Choose **Actions > Build > Run workflow**, and wait until it is green on all three systems.
+4. Create and push the tag. This starts nothing yet:
 
    ```bash
    git tag v1.0.0
    git push origin v1.0.0
    ```
 
-5. GitHub builds the installers and creates a **draft** release. It must have five files: two `.deb`, one
+5. Choose **Actions > Release > Run workflow**, and select the **tag** instead of the branch. It must match the version, or
+   the workflow stops. GitHub builds the installers and creates a **draft** release. It must have five files: two `.deb`, one
    `.exe` and two `.dmg`. Check them, replace the text with the changelog, and
    publish it.
 6. Publish the documentation: **Actions > Documentation > Run workflow**.
