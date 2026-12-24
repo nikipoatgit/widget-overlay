@@ -1,6 +1,6 @@
 # Code checks
 
-Four tools look for problems. They were tried with Java 21 and Gradle 9.3. Please do not add Checkstyle, PMD, SpotBugs
+Four tools look for problems. They were tried with Java 21 and Gradle 9.9. Please do not add Checkstyle, PMD, SpotBugs
 or SonarQube.
 
 | Tool | Finds | Runs |

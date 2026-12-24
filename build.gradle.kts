@@ -61,15 +61,15 @@ dependencies {
     runtimeOnly("org.bytedeco:ffmpeg:$ffmpegVersion:$nativePlatform-gpl")
 
     // Project files and telemetry logs
-    implementation("com.fasterxml.jackson.core:jackson-databind:2.20.0")
+    implementation("com.fasterxml.jackson.core:jackson-databind:2.23.1")
     implementation("org.apache.commons:commons-csv:1.14.1")
 
     // Logging
-    implementation("org.slf4j:slf4j-api:2.0.17")
-    runtimeOnly("ch.qos.logback:logback-classic:1.5.18")
+    implementation("org.slf4j:slf4j-api:2.0.20")
+    runtimeOnly("ch.qos.logback:logback-classic:1.6.10")
 
     // Tests and code checks
-    testImplementation(platform("org.junit:junit-bom:6.0.0"))
+    testImplementation(platform("org.junit:junit-bom:6.1.3"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testImplementation("com.tngtech.archunit:archunit:1.5.1")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
@@ -116,7 +116,7 @@ val javaModules = listOf(
     "javafx.controls", "javafx.fxml",
 )
 
-val installerFiles by tasks.registering(Sync::class) {
+val installerFiles = tasks.register<Sync>("installerFiles") {
     description = "Collects the libraries for the installer."
     into(layout.buildDirectory.dir("installer-files"))
     val isJavaFx = { name: String -> name.startsWith("javafx-") }
