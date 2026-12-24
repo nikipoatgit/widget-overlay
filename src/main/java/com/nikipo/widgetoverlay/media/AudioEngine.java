@@ -22,11 +22,16 @@ final class AudioEngine {
 
     private static final Logger logger = LoggerFactory.getLogger(AudioEngine.class);
     private static final double BUFFER_SECONDS = 0.2;
+    /** Short enough that a pause takes effect at once. */
+    private static final int SILENCE_SAMPLES = 1024;
+    /** Times are rounded, so shorter gaps in the sound are none. */
+    private static final double MIN_GAP_SECONDS = 0.1;
 
     private final Path source;
     private final Thread worker = new Thread(this::run, "audio-playback");
     private volatile boolean muted;
-    private volatile SourceDataLine line;
+    /** Package-private for the tests, like {@link #playFrom}. */
+    volatile SourceDataLine line;
 
     // Guarded by this. Every play or pause gets a new request number, which
     // tells the worker that what it is doing is out of date.
@@ -153,12 +158,13 @@ final class AudioEngine {
     }
 
     /** Returns whether any sound was played. */
-    private boolean playFrom(FFmpegFrameGrabber grabber, double seconds, int handled, Runnable started)
-            throws Exception {
+    boolean playFrom(FFmpegFrameGrabber grabber, double seconds, int handled, Runnable started) throws Exception {
         long offset = VideoEngine.startTimeUs(grabber);
-        grabber.setAudioTimestamp((long) (seconds * 1_000_000));
+        VideoEngine.seekSound(grabber, seconds);
         line.flush();
+        int frameSize = line.getFormat().getFrameSize();
         boolean hasStarted = false;
+        long written = 0;
         while (true) {
             Frame frame = grabber.grabSamples();
             if (frame == null) {
@@ -169,24 +175,48 @@ final class AudioEngine {
             }
             byte[] bytes = toBytes((ShortBuffer) frame.samples[0]);
             // The file is read in blocks, so drop samples before the target.
-            double early = seconds - (frame.timestamp - offset) / 1_000_000.0;
-            int skip = hasStarted ? 0
-                    : ((int) Math.max(0, early * frame.sampleRate)) * line.getFormat().getFrameSize();
+            double early = seconds + (double) written / frame.sampleRate - (frame.timestamp - offset) / 1_000_000.0;
+            if (hasStarted && early > -MIN_GAP_SECONDS) {
+                early = 0;
+            }
+            int skip = ((int) Math.max(0, early * frame.sampleRate)) * frameSize;
             if (skip >= bytes.length) {
                 continue;
             }
-            synchronized (this) {
-                if (request != handled) {
+            // The sound may begin later than the picture or have gaps.
+            long silence = (long) Math.max(0, -early * frame.sampleRate);
+            written += silence + (bytes.length - skip) / frameSize;
+            while (silence > 0) {
+                int count = (int) Math.min(silence, SILENCE_SAMPLES);
+                if (!write(new byte[count * frameSize], 0, handled)) {
                     return hasStarted;
                 }
-                line.start();
+                silence -= count;
+                if (!hasStarted) {
+                    hasStarted = true;
+                    started.run();
+                }
             }
-            line.write(bytes, skip, bytes.length - skip);
+            if (!write(bytes, skip, handled)) {
+                return hasStarted;
+            }
             if (!hasStarted) {
                 hasStarted = true;
                 started.run();
             }
         }
+    }
+
+    /** Returns false without writing when the request is out of date. */
+    private boolean write(byte[] bytes, int start, int handled) {
+        synchronized (this) {
+            if (request != handled) {
+                return false;
+            }
+            line.start();
+        }
+        line.write(bytes, start, bytes.length - start);
+        return true;
     }
 
     private byte[] toBytes(ShortBuffer samples) {

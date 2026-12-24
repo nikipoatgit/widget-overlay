@@ -13,6 +13,7 @@ import com.nikipo.widgetoverlay.overlay.widget.WidgetRenderer;
 import com.nikipo.widgetoverlay.overlay.widget.WidgetStyle;
 import com.nikipo.widgetoverlay.overlay.widget.WidgetType;
 import javafx.collections.ListChangeListener;
+import javafx.collections.WeakListChangeListener;
 import javafx.scene.Cursor;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
@@ -37,6 +38,8 @@ public final class OverlayCanvas extends Pane {
     private final CommandStack commands;
     private final Map<String, WidgetView> views = new HashMap<>();
     private final Map<String, Object> values = new HashMap<>();
+    /** The document outlives the editor and holds this only weakly, so that a closed canvas is not kept. */
+    private final ListChangeListener<WidgetInstance> widgetsListener = change -> refresh();
     /** Show what a dragged widget is aligned with. */
     private final Line verticalGuide = createLine("overlay-guide-line");
     private final Line horizontalGuide = createLine("overlay-guide-line");
@@ -61,7 +64,7 @@ public final class OverlayCanvas extends Pane {
         video.heightProperty().bind(heightProperty());
         setClip(video);
         hideGuides();
-        document.getWidgets().addListener((ListChangeListener<WidgetInstance>) change -> refresh());
+        document.getWidgets().addListener(new WeakListChangeListener<>(widgetsListener));
         widthProperty().addListener(observable -> refresh());
         heightProperty().addListener(observable -> refresh());
         state.showGridProperty().addListener(observable -> refresh());

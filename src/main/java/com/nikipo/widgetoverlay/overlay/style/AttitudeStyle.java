@@ -79,7 +79,8 @@ public abstract class AttitudeStyle extends BaseStyle {
         }
         Attitude attitude = attitude(input);
         Graphics2D sky = (Graphics2D) g.create();
-        sky.transform(horizon(attitude, unitsPerDegree));
+        AffineTransform horizon = horizon(attitude, unitsPerDegree);
+        sky.transform(horizon);
         Lettering font = Lettering.modern(textSize);
         double width = input.get(LINE_WIDTH);
         int step = input.get(PITCH_STEP).intValue();
@@ -98,7 +99,7 @@ public abstract class AttitudeStyle extends BaseStyle {
                     line.lineTo(side * halfLength, y + hook);
                     Drawing.line(sky, line, color, width);
                     double numberX = side * (halfLength + textSize * 1.1);
-                    double strength = awayFromWings(sky, g, numberX, y, textSize);
+                    double strength = awayFromWings(horizon, numberX, y, textSize);
                     if (input.get(PITCH_NUMBERS) && strength > 0) {
                         font.drawCentered(sky, String.valueOf(Math.abs(angle)), numberX, y,
                                 Drawing.faded(color, strength));
@@ -110,10 +111,8 @@ public abstract class AttitudeStyle extends BaseStyle {
     }
 
     /** Numbers fade out while they pass the wings of the fixed aircraft symbol, from 0 to 1. */
-    private static double awayFromWings(Graphics2D sky, Graphics2D fixed, double x, double y, double textSize) {
-        Point2D middle = fixed.getTransform().transform(new Point2D.Double(), null);
-        Point2D point = sky.getTransform().transform(new Point2D.Double(x, y), null);
-        double distance = Math.abs(point.getY() - middle.getY()) / fixed.getTransform().getScaleY() / textSize;
+    private static double awayFromWings(AffineTransform horizon, double x, double y, double textSize) {
+        double distance = Math.abs(horizon.transform(new Point2D.Double(x, y), null).getY()) / textSize;
         return Math.max(0, Math.min(1, 2 * (distance - 0.8)));
     }
 

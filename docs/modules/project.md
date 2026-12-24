@@ -43,6 +43,8 @@ classDiagram
 - Video and log are saved as absolute paths. If one is missing, opening fails with a message, and the project that is
   open stays open.
 - Files are written to a `.part` file first and then replaced in one step, so a crash cannot damage them.
+- A JSON file without a whole number as `version` and an `overlay` is refused, because it belongs to another app and
+  autosave would replace its content.
 - A file from a newer format is refused, because saving it again would lose what this version does not know.
 
 ## Saving

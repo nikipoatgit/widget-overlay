@@ -1,13 +1,11 @@
 package com.nikipo.widgetoverlay.media;
 
-import org.bytedeco.ffmpeg.global.avcodec;
-import org.bytedeco.javacv.FFmpegFrameRecorder;
-import org.bytedeco.javacv.Frame;
+import org.bytedeco.ffmpeg.global.avutil;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import java.nio.ByteBuffer;
 import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -22,30 +20,13 @@ class VideoEngineTest {
     @TempDir
     Path directory;
 
-    /** Three seconds of video whose frames get steadily brighter. MPEG-TS files do not start at time zero. */
+    /** Three seconds of video. MPEG-TS files do not start at time zero. */
     private Path createVideo(String format) throws Exception {
-        Path file = directory.resolve("video." + format);
-        try (FFmpegFrameRecorder recorder = new FFmpegFrameRecorder(file.toFile(), 64, 48)) {
-            recorder.setFormat(format.equals("ts") ? "mpegts" : format);
-            recorder.setVideoCodec(avcodec.AV_CODEC_ID_MPEG4);
-            recorder.setFrameRate(FPS);
-            recorder.setGopSize(45);
-            recorder.start();
-            for (int i = 0; i < FRAMES; i++) {
-                Frame frame = new Frame(64, 48, Frame.DEPTH_UBYTE, 3);
-                ByteBuffer pixels = (ByteBuffer) frame.image[0];
-                while (pixels.hasRemaining()) {
-                    pixels.put((byte) (i * 2));
-                }
-                pixels.flip();
-                recorder.record(frame);
-            }
-        }
-        return file;
+        return TestVideo.write(directory.resolve("video"), format, FPS, FRAMES, false, true);
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"mp4", "ts"})
+    @ValueSource(strings = {"mp4", "mpegts"})
     void findsTheExactFrameAtAnyTime(String format) throws Exception {
         VideoEngine engine = new VideoEngine(createVideo(format));
         try {
@@ -58,8 +39,69 @@ class VideoEngineTest {
         }
     }
 
+    /** MKV stores whole milliseconds. With AAC sound it also starts before time zero. */
     @ParameterizedTest
-    @ValueSource(strings = {"mp4", "ts"})
+    @ValueSource(booleans = {false, true})
+    void findsTheExactFrameWhenTimesAreRounded(boolean sound) throws Exception {
+        Path file = TestVideo.write(directory.resolve("video"), "matroska", 60, 180, sound, true);
+        VideoEngine engine = new VideoEngine(file);
+        try {
+            double first = engine.grabFrame().seconds();
+            for (int index : new int[]{100, 0, 1, 2, 8, 44, 45, 46, 179, 5, 0}) {
+                double seconds = first + index / 60.0;
+                assertEquals(seconds, engine.grabFrameAt(seconds).seconds(), 0.0015, "frame " + index);
+            }
+        } finally {
+            engine.close();
+        }
+    }
+
+    @Test
+    void findsTheLengthOfAnInterruptedRecording() throws Exception {
+        Path file = TestVideo.write(directory.resolve("video"), "matroska", FPS, FRAMES, true, false);
+        VideoEngine engine = new VideoEngine(file);
+        try {
+            assertEquals(FRAMES / FPS, engine.getDuration(), 0.05);
+            assertEquals((FRAMES - 1) / FPS, engine.grabFrameAt(100).seconds(), 0.05);
+        } finally {
+            engine.close();
+        }
+    }
+
+    /** Screen recordings store no frames while nothing changes. */
+    @Test
+    void showsTheFrameBeforeAGap() throws Exception {
+        Path whole = TestVideo.write(directory.resolve("whole"), "mp4", FPS, 180, false, true);
+        Path file = TestVideo.cut(whole, directory.resolve("gap"), "mp4", avutil.AVMEDIA_TYPE_VIDEO, 0.99, 4.49);
+        VideoEngine engine = new VideoEngine(file);
+        try {
+            assertEquals(29 / FPS, engine.grabFrameAt(3).seconds(), 0.001);
+            assertEquals(135 / FPS, engine.grabFrame().seconds(), 0.001);
+            assertEquals(136 / FPS, engine.grabFrame().seconds(), 0.001);
+            engine.grabFrameAt(3);
+            assertEquals(10 / FPS, engine.grabFrameAt(10 / FPS).seconds(), 0.001);
+            assertEquals(11 / FPS, engine.grabFrame().seconds(), 0.001);
+        } finally {
+            engine.close();
+        }
+    }
+
+    /** Thermal cameras often record less than ten frames per second. */
+    @Test
+    void showsTheCurrentFrameOfASlowVideo() throws Exception {
+        VideoEngine engine = new VideoEngine(
+                TestVideo.write(directory.resolve("video"), "mp4", 5, 30, false, true));
+        try {
+            assertEquals(3, engine.grabFrameAt(3.1).seconds(), 0.001);
+            assertEquals(3.2, engine.grabFrame().seconds(), 0.001);
+            assertEquals(0, engine.grabFrameAt(0.15).seconds(), 0.001);
+        } finally {
+            engine.close();
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"mp4", "mpegts"})
     void seekingPastTheEndGivesTheLastFrame(String format) throws Exception {
         VideoEngine engine = new VideoEngine(createVideo(format));
         try {

@@ -42,6 +42,7 @@ public final class OverlayEditorView extends BorderPane implements AutoCloseable
     private final VideoInfo videoInfo;
     private final OverlayCanvas canvas;
     private final InspectorPanel inspector;
+    private final ComboBox<UnitSystem> units = new ComboBox<>();
     private final Player player;
     private final TelemetrySynchronizer synchronizer;
 
@@ -75,6 +76,8 @@ public final class OverlayEditorView extends BorderPane implements AutoCloseable
         main.setDividerPositions(0.73);
         setCenter(main);
 
+        // Text fields would keep these keys for themselves.
+        addEventFilter(KeyEvent.KEY_PRESSED, this::handleUndo);
         addEventHandler(KeyEvent.KEY_PRESSED, this::handleShortcut);
         synchronizer.start();
     }
@@ -98,13 +101,16 @@ public final class OverlayEditorView extends BorderPane implements AutoCloseable
     }
 
     private Node createSettings(Runnable exportAction) {
-        ComboBox<UnitSystem> units = new ComboBox<>();
         units.getItems().setAll(UnitSystem.values());
         units.setValue(document.getUnitSystem());
         units.valueProperty().addListener((observable, oldValue, value) -> {
-            document.setUnitSystem(value);
-            // The usual ends of scales depend on the unit.
-            inspector.refresh();
+            // Undo has already changed the document when it updates this control.
+            if (value != document.getUnitSystem()) {
+                commands.execute(new ChangePropertyCommand<>(
+                        document::setUnitSystem, document.getUnitSystem(), value));
+                // The usual ends of scales depend on the unit.
+                inspector.refresh();
+            }
         });
 
         VBox content = new VBox(12, header("Properties"), inspector, new Separator(),
@@ -130,26 +136,35 @@ public final class OverlayEditorView extends BorderPane implements AutoCloseable
         return label;
     }
 
-    private void handleShortcut(KeyEvent event) {
-        if (event.isShortcutDown() && event.getCode() == KeyCode.Z) {
-            if (event.isShiftDown()) {
-                commands.redo();
-            } else {
-                commands.undo();
-            }
-            if (!document.getWidgets().contains(state.getSelected())) {
-                state.selectedProperty().set(null);
-            }
-            canvas.refresh();
-            inspector.refresh();
-        } else if (event.getCode() == KeyCode.DELETE) {
-            deleteSelected();
-        } else if (event.getCode() == KeyCode.ESCAPE) {
-            state.selectedProperty().set(null);
-        } else if (event.getCode() == KeyCode.SPACE) {
-            player.togglePlayPause();
-        } else {
+    private void handleUndo(KeyEvent event) {
+        // Windows reports AltGr as Ctrl+Alt, and AltGr+Z types a letter on some keyboards.
+        if (!event.isShortcutDown() || event.isAltDown() || event.getCode() != KeyCode.Z) {
             return;
+        }
+        // A field stores what was typed when it loses the focus, and that must happen before the undo.
+        canvas.requestFocus();
+        if (event.isShiftDown()) {
+            commands.redo();
+        } else {
+            commands.undo();
+        }
+        if (!document.getWidgets().contains(state.getSelected())) {
+            state.selectedProperty().set(null);
+        }
+        units.setValue(document.getUnitSystem());
+        canvas.refresh();
+        inspector.refresh();
+        event.consume();
+    }
+
+    private void handleShortcut(KeyEvent event) {
+        switch (event.getCode()) {
+            case DELETE -> deleteSelected();
+            case ESCAPE -> state.selectedProperty().set(null);
+            case SPACE -> player.togglePlayPause();
+            default -> {
+                return;
+            }
         }
         event.consume();
     }

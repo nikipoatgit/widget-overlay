@@ -24,6 +24,7 @@ public final class TLogParser implements TelemetryParser {
     private static final int MAVLINK_1 = 0xFE;
     private static final int MAVLINK_2 = 0xFD;
     private static final int AUTOPILOT_COMPONENT = 1;
+    private static final int ARDUPILOT = 3; // MAV_AUTOPILOT_ARDUPILOTMEGA
     private static final int ARMED_FLAG = 0x80;
 
     /** Messages the overlay uses, with the checksum seed MAVLink assigns to each. */
@@ -119,7 +120,9 @@ public final class TLogParser implements TelemetryParser {
                 }
                 vehicle = sender;
                 systemId = system;
-                t.add(FLIGHT_MODE, t.flightMode, timeUs, vehicle.modeName(p.getInt(0)));
+                if (p.get(5) == ARDUPILOT) { // others number their modes differently
+                    t.add(FLIGHT_MODE, t.flightMode, timeUs, vehicle.modeName(p.getInt(0)));
+                }
                 boolean armed = (p.get(6) & ARMED_FLAG) != 0;
                 if (t.armed.isEmpty() || t.armed.latest() != armed) {
                     t.add(ARMED, t.armed, timeUs, armed);

@@ -113,8 +113,8 @@ final class LaunchCourseStyle extends BaseStyle {
                 input.get(NAME_SIZE) / text.valueFont(input).font().getSize2D());
         // Names stay inside the background.
         double nameEnd = half - font.width("000") / 2;
-        int dotEvery = input.get(DOT_EVERY).intValue();
-        int nameEvery = input.get(NAME_EVERY).intValue();
+        int dotEvery = Compass.step(input, DOT_EVERY);
+        int nameEvery = Compass.step(input, NAME_EVERY);
         for (int angle = (int) Math.ceil(heading - degrees); angle <= heading + degrees; angle++) {
             double x = (angle - heading) / degrees * half;
             double strength = Math.min(1, (1 - Math.abs(x) / half) / (1 - FADE_FROM));

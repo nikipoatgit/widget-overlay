@@ -159,7 +159,7 @@ public final class WidgetRegistry {
     private static WidgetType direction(TelemetryCapability capability, double x, double y, Kind kind, Icon icon,
                                         String label, Function<Telemetry, TimeSeries<?, ?>> channel) {
         return widget(capability, x, y, single(channel),
-                new Subject(kind, new NumberReading(label, "°", 0), icon, false));
+                new Subject(kind, new NumberReading(label, "°", 0, true), icon, false));
     }
 
     /** A number with usual limits. */

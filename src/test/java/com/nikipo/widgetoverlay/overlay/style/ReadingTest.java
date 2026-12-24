@@ -3,7 +3,9 @@ package com.nikipo.widgetoverlay.overlay.style;
 import com.nikipo.widgetoverlay.overlay.model.UnitSystem;
 import com.nikipo.widgetoverlay.overlay.widget.Attitude;
 import com.nikipo.widgetoverlay.overlay.widget.Position;
+import com.nikipo.widgetoverlay.overlay.widget.Section;
 import com.nikipo.widgetoverlay.overlay.widget.StyleInput;
+import com.nikipo.widgetoverlay.overlay.widget.StyleProperty.NumberProperty;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
@@ -32,6 +34,21 @@ class ReadingTest {
         StyleInput imperial = new StyleInput(100, Map.of(), UnitSystem.IMPERIAL);
         assertEquals("328.1", reading.text(imperial));
         assertEquals("ft", reading.unit(imperial));
+        assertEquals("338.1", reading.text(new StyleInput(100, Map.of("offset", 10.0), UnitSystem.IMPERIAL)),
+                "the offset is in the shown unit");
+    }
+
+    @Test
+    void directionsStayWithinTheCircle() {
+        NumberReading direction = new NumberReading("HEADING", "°", 0, true);
+        assertEquals("5", direction.text(input(355, Map.of("offset", 10.0))));
+        assertEquals("355", direction.text(input(5, Map.of("offset", -10.0))));
+        assertEquals("270", direction.text(input(-90, Map.of())));
+        assertEquals("0", direction.text(input(359.7, Map.of())));
+        assertEquals("359.7", direction.text(input(359.7, Map.of("decimals", 1))));
+        assertEquals("--", direction.text(input(Double.NaN, Map.of())));
+
+        assertEquals("-73.5", new NumberReading("LONGITUDE", "°", 1).text(input(-73.5, Map.of())));
     }
 
     @Test
@@ -51,6 +68,8 @@ class ReadingTest {
         StyleInput input = input(new Attitude(10, 5), Map.of("rollMultiplier", -1.0, "pitchOffset", 2.0));
         assertEquals(new Attitude(-10, 7), AttitudeReading.attitude(input));
         assertEquals("-10°  /  7°", new AttitudeReading().text(input));
+        assertEquals("170°  /  0°", new AttitudeReading().text(
+                input(new Attitude(-170, 0), Map.of("rollOffset", -20.0))), "roll stays from -180 to 180");
     }
 
     @Test
@@ -67,6 +86,26 @@ class ReadingTest {
         for (String font : Lettering.NAMES) {
             assertEquals(Lettering.of(font, 50).width("111.1"), Lettering.of(font, 50).width("808.0"), 1e-3, font);
         }
+    }
+
+    @Test
+    void textThatTheFontCannotShowUsesAnotherFont() {
+        Lettering readable = Lettering.of("Bold", 20).spaced(0.06);
+        assertEquals(readable.width("Скорость"), Lettering.label(20).width("Скорость"), 1e-3);
+        assertNotEquals(readable.width("SPEED"), Lettering.label(20).width("SPEED"), 1e-3);
+    }
+
+    @Test
+    void compassStepsDivideTheCircle() {
+        NumberProperty every = new NumberProperty("every", "Every", 30.0, 5, 90, 5, Section.SCALE);
+        for (double wanted = 5; wanted <= 90; wanted += 5) {
+            for (double minimum : new double[]{0, 25, 70, 130, 200, 500}) {
+                int step = Compass.step(input(0, Map.of("every", wanted)), every, minimum);
+                assertEquals(0, 360 % step, wanted + " at least " + minimum + ": " + step);
+            }
+        }
+        assertEquals(30, Compass.step(input(0, Map.of()), every, 30));
+        assertEquals(60, Compass.step(input(0, Map.of()), every, 31));
     }
 
     @Test

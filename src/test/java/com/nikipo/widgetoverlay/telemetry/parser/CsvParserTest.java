@@ -65,4 +65,51 @@ class CsvParserTest {
         assertThrows(ParserException.class, () -> parse("time,other\n0,1\n"), "no known channel");
         assertThrows(ParserException.class, () -> parse("time,Roll\n0,abc\n"), "bad number");
     }
+
+    @Test
+    void acceptsWholeNumbersWrittenWithDecimals() throws Exception {
+        Telemetry telemetry = parse("time,satellites,remaining\n0,12.0,87.5\n");
+
+        assertEquals(12, telemetry.satellites.latest());
+        assertEquals(88, telemetry.batteryRemaining.latest());
+    }
+
+    @Test
+    void treatsNanAsAnEmptyCell() throws Exception {
+        Telemetry telemetry = parse("""
+                time,roll,lat,lon,satellites
+                0,1,51.2,4.1,12
+                1,nan,NaN,NaN,NaN
+                2,3,51.4,4.3,13
+                """);
+
+        assertEquals(2, telemetry.roll.size());
+        assertEquals(2, telemetry.latitude.size());
+        assertEquals(2, telemetry.satellites.size());
+        assertTrue(telemetry.getRoute().size() > 1);
+        assertTrue(Double.isFinite(telemetry.getRoute().minX()));
+        assertTrue(Double.isFinite(telemetry.getRoute().maxX()));
+    }
+
+    @Test
+    void acceptsColumnsWithoutAName() throws Exception {
+        assertEquals(1, parse(",time,roll\n0,0,1\n").roll.latest());
+        assertEquals(1, parse("time,roll,,\n0,1,,\n").roll.latest());
+    }
+
+    @Test
+    void skipsRowsWithoutATime() throws Exception {
+        Telemetry telemetry = parse("roll,time\n1,100\n2,NaN\n3,\n4,101\n5\n");
+
+        assertEquals(2, telemetry.roll.size());
+        assertEquals(100_000_000, telemetry.getStartTimeUs());
+    }
+
+    @Test
+    void keepsTheValuesOfAShortRow() throws Exception {
+        Telemetry telemetry = parse("time,roll,pitch\n0,1,5\n1,2,6\n2,3\n");
+
+        assertEquals(3, telemetry.roll.size());
+        assertEquals(2, telemetry.pitch.size());
+    }
 }

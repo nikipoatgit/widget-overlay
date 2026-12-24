@@ -55,4 +55,13 @@ class ExportSettingsTest {
         settings.setFrameRate(25);
         assertEquals(new OutputFormat(1920, 1080, 25, 20_000_000), settings.output(WIDE, 1080, 60));
     }
+
+    @Test
+    void staysBelowTheHighestBitrateOfAv1() {
+        settings.setQuality(Quality.CUSTOM);
+        settings.setCustomMbps(120);
+        assertEquals(120_000_000, settings.output(WIDE, 1080, 30).videoBitrate());
+        settings.setCodec(VideoCodec.AV1);
+        assertEquals(100_000_000, settings.output(WIDE, 1080, 30).videoBitrate());
+    }
 }

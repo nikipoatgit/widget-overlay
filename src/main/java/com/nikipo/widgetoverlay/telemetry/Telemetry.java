@@ -9,13 +9,14 @@ public class Telemetry {
 
     private final EnumSet<TelemetryCapability> capabilities = EnumSet.noneOf(TelemetryCapability.class);
 
-    public final ContinuousTimeSeries<Float> roll = new ContinuousTimeSeries<>(Interpolation.LINEAR);
+    // Inverted flight passes from 180 to -180, which must not turn the horizon upright in between.
+    public final ContinuousTimeSeries<Float> roll = new ContinuousTimeSeries<>(Interpolation.SIGNED_ANGLE);
     public final ContinuousTimeSeries<Float> pitch = new ContinuousTimeSeries<>(Interpolation.LINEAR);
     // Headings must wrap through 0/360 rather than interpolate across a full turn.
     public final ContinuousTimeSeries<Float> heading = new ContinuousTimeSeries<>(Interpolation.ANGLE);
 
     public final ContinuousTimeSeries<Double> latitude = new ContinuousTimeSeries<>(Interpolation.LINEAR);
-    public final ContinuousTimeSeries<Double> longitude = new ContinuousTimeSeries<>(Interpolation.LINEAR);
+    public final ContinuousTimeSeries<Double> longitude = new ContinuousTimeSeries<>(Interpolation.SIGNED_ANGLE);
 
     public final ContinuousTimeSeries<Float> altitude = new ContinuousTimeSeries<>(Interpolation.LINEAR);
     public final ContinuousTimeSeries<Float> relativeAltitude = new ContinuousTimeSeries<>(Interpolation.LINEAR);
@@ -86,10 +87,12 @@ public class Telemetry {
     public List<TimedValue<String>> getEvents() {
         List<TimedValue<String>> events = new ArrayList<>();
         events.add(new TimedValue<>(getStartTimeUs(), "Log start"));
+        Boolean previousArmed = null;
         for (TimedValue<Boolean> sample : armed.getBuffer()) {
-            if (sample.timeUs() > getStartTimeUs()) {
+            if (sample.timeUs() > getStartTimeUs() && !sample.value().equals(previousArmed)) {
                 events.add(new TimedValue<>(sample.timeUs(), sample.value() ? "Armed" : "Disarmed"));
             }
+            previousArmed = sample.value();
         }
         String previousMode = null;
         for (TimedValue<String> sample : flightMode.getBuffer()) {

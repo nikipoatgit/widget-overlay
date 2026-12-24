@@ -131,7 +131,8 @@ abstract class CardsTile extends BaseStyle {
             widest = Math.max(widest, valueWidth(input, other, unit, size));
         }
         double capital = Lettering.of(input.get(font), size).capitalHeight();
-        size *= Math.min(1, Math.min(roomWidth / widest, roomHeight / capital));
+        // A large icon or label may leave no height at all.
+        size *= Math.min(1, Math.min(roomWidth / widest, Math.max(12, roomHeight) / capital));
 
         double start = x;
         if (right) {

@@ -33,6 +33,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -213,6 +214,54 @@ class StyleFamilyTest {
         for (WidgetStyle style : styles) {
             assertFalse(style.applies(WidgetStyle.FLIPPED, input(null, Map.of())), style.id());
         }
+    }
+
+    /** The number and the scale beside it must show the same direction. */
+    @ParameterizedTest
+    @EnumSource(value = TelemetryCapability.class, names = {"HEADING", "WIND_DIRECTION"})
+    void correctedDirectionsLookLikeMeasuredOnes(TelemetryCapability capability) {
+        for (WidgetStyle style : registry.get(capability).styles()) {
+            assertArrayEquals(pixels(draw(style, 5.0, Map.of())),
+                    pixels(draw(style, 355.0, Map.of("offset", 10.0))), style.id());
+        }
+    }
+
+    @Test
+    void pitchNumbersStayWhenTheWidgetIsRotated() {
+        Set<String> missing = new TreeSet<>();
+        for (WidgetStyle style : registry.get(TelemetryCapability.ROLL_PITCH).styles()) {
+            if (style.properties().contains(AttitudeStyle.PITCH_NUMBERS) && pitchNumbersShow(style, 0)) {
+                for (double rotation : new double[]{90, 180}) {
+                    if (!pitchNumbersShow(style, rotation)) {
+                        missing.add(style.id() + " " + rotation);
+                    }
+                }
+            }
+        }
+        assertEquals(Set.of(), missing);
+    }
+
+    private static boolean pitchNumbersShow(WidgetStyle style, double rotation) {
+        Attitude level = new Attitude(0, 0);
+        return !Arrays.equals(pixels(draw(style, level, Map.of("rotation", rotation, "pitchNumbers", true))),
+                pixels(draw(style, level, Map.of("rotation", rotation, "pitchNumbers", false))));
+    }
+
+    /** With little room the text gets smaller, but it must not vanish or turn upside down. */
+    @Test
+    void textStaysReadableWithLittleRoom() {
+        WidgetStyle card = registry.get(TelemetryCapability.FLIGHT_MODE).style("cardState");
+        WidgetStyle line = registry.get(TelemetryCapability.WIND_SPEED).style("cockpitData");
+        assertTrue(difference(card, "AUTO", "LOITER", Map.of("cardState.badgeSize", 90.0)) > 40);
+        assertTrue(difference(line, 12.0, 88.8, Map.of("cockpitData.width", 120.0)) > 40);
+    }
+
+    /** How many pixels change with the value. */
+    private static long difference(WidgetStyle style, Object value, Object other, Map<String, Object> properties) {
+        int[] before = pixels(draw(style, value, properties));
+        int[] after = pixels(draw(style, other, properties));
+        assertEquals(before.length, after.length, style.id());
+        return IntStream.range(0, before.length).filter(i -> before[i] != after[i]).count();
     }
 
     private boolean hasEffect(TelemetryCapability capability, String styleId, String key) {

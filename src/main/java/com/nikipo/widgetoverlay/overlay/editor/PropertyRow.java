@@ -22,6 +22,7 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.Slider;
 import javafx.scene.control.TextField;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Priority;
@@ -142,8 +143,10 @@ final class PropertyRow extends GridPane {
                            Function<Double, Object> toStored) {
         NumberSpinner spinner = new NumberSpinner(limits.min(), limits.max(), value, limits.step());
         addControl(label, spinner);
+        // A typed number beyond the limits is reported as well, although the field then shows the limit.
         if (!withSlider) {
-            spinner.valueProperty().addListener((observable, old, number) -> change(toStored.apply(number)));
+            spinner.valueProperty().addListener(
+                    (observable, old, number) -> change(toStored.apply(limits.read(number))));
             return;
         }
         Slider slider = new Slider(limits.min(), limits.max(), value);
@@ -152,9 +155,12 @@ final class PropertyRow extends GridPane {
         spinner.valueProperty().addListener((observable, old, number) -> {
             if (!slider.isValueChanging()) {
                 slider.setValue(number);
-                change(toStored.apply(number));
+                change(toStored.apply(limits.read(number)));
             }
         });
+        // JavaFX counts only a press on the thumb as dragging, but the line beside it can be dragged as well.
+        slider.addEventFilter(MouseEvent.MOUSE_PRESSED, event -> slider.setValueChanging(true));
+        slider.addEventFilter(MouseEvent.MOUSE_RELEASED, event -> slider.setValueChanging(false));
         // While dragging, the video already shows the result. Only the end of the movement can be undone.
         Object[] before = new Object[1];
         slider.valueProperty().addListener((observable, old, number) -> {

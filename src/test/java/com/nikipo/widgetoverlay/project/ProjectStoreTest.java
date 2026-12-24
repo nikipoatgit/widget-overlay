@@ -93,6 +93,17 @@ class ProjectStoreTest {
     }
 
     @Test
+    void rejectsJsonOfOtherApps() throws IOException {
+        for (String json : new String[]{"{\"version\": 1, \"mission\": {}}", "{\"overlay\": {}}", "{}", "null"}) {
+            Path file = Files.writeString(directory.resolve("other.json"), json);
+
+            IOException error = assertThrows(IOException.class, () -> ProjectStore.load(file), json);
+            assertEquals("This file is not a project of this app: other.json", error.getMessage());
+            assertEquals(json, Files.readString(file), "left as it was");
+        }
+    }
+
+    @Test
     void refusesProjectsOfNewerVersions() throws IOException {
         Path file = Files.writeString(directory.resolve("newer.json"), """
                 {"version": 99, "appVersion": "7.1.0", "somethingNew": true}""");

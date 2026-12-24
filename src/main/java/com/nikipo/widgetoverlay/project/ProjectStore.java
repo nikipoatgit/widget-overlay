@@ -60,10 +60,18 @@ public final class ProjectStore {
                 throw new IOException("This project was saved with a newer version of the app ("
                         + json.path("appVersion").asText() + "). Update the app to open it.");
             }
+            // Any other JSON file would open as an empty project, and saving would replace its content.
+            if (!json.path("version").isInt() || !json.path("overlay").isObject()) {
+                throw notAProject(file, null);
+            }
             return MAPPER.treeToValue(json, Project.class);
         } catch (JsonProcessingException e) {
-            throw new IOException("This file is not a project of this app: " + file.getFileName(), e);
+            throw notAProject(file, e);
         }
+    }
+
+    private static IOException notAProject(Path file, Exception cause) {
+        return new IOException("This file is not a project of this app: " + file.getFileName(), cause);
     }
 
     /** Updates the project's own file. Does nothing if the project was never saved. */

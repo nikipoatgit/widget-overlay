@@ -26,6 +26,17 @@ class RouteTest {
     }
 
     @Test
+    void crossesThe180thMeridian() {
+        telemetry.addPosition(0, 0.001, 179.999);
+        telemetry.addPosition(10_000_000, 0.001, -179.999);
+
+        Route route = telemetry.getRoute();
+
+        assertEquals(222.4, route.maxX() - route.minX(), 0.1);
+        assertEquals(180, Math.abs(telemetry.longitude.sample(5_000_000)), 1e-9);
+    }
+
+    @Test
     void findsTheFlownPart() {
         telemetry.addPosition(1_000_000, 1.0, 1.0);
         telemetry.addPosition(2_000_000, 1.1, 1.0);

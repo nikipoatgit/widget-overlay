@@ -107,10 +107,7 @@ final class HudHeadingStyle extends BaseStyle {
         double unitsPerDegree = input.get(WIDTH) / input.get(RANGE);
         Lettering font = numbers(input);
         // Wide ranges get fewer numbers instead of unreadable ones.
-        int step = input.get(NUMBER_EVERY).intValue();
-        while (step * unitsPerDegree < 2.4 * input.get(NUMBER_SIZE)) {
-            step *= 2;
-        }
+        int step = Compass.step(input, NUMBER_EVERY, 2.4 * input.get(NUMBER_SIZE) / unitsPerDegree);
         int first = (int) Math.ceil((heading - input.get(RANGE) / 2) / 5);
         int last = (int) Math.floor((heading + input.get(RANGE) / 2) / 5);
         for (int i = first; i <= last; i++) {

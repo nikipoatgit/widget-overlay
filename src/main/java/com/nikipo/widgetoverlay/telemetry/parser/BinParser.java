@@ -1,7 +1,10 @@
 package com.nikipo.widgetoverlay.telemetry.parser;
 
+import com.nikipo.widgetoverlay.telemetry.ContinuousTimeSeries;
 import com.nikipo.widgetoverlay.telemetry.Home;
+import com.nikipo.widgetoverlay.telemetry.Interpolation;
 import com.nikipo.widgetoverlay.telemetry.Telemetry;
+import com.nikipo.widgetoverlay.telemetry.TimedValue;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -35,7 +38,6 @@ import static com.nikipo.widgetoverlay.telemetry.TelemetryCapability.*;
  * given firmware version; each is flagged where it's used:
  *   - which message carries RSSI (RAD vs RSSI vs none at all)
  *   - the EV (event) ids used to detect armed/disarmed
- *   - what ORGN.Type means (we just take the first ORGN record as home)
  */
 public class BinParser implements TelemetryParser {
 
@@ -52,9 +54,13 @@ public class BinParser implements TelemetryParser {
     private static final int EVENT_ARMED = 10;
     private static final int EVENT_DISARMED = 11;
 
+    /** ORGN.Type of the home position. Type 0 is the origin of the position estimate. */
+    private static final int HOME_ORIGIN = 1;
+
     private final Map<Integer, FormatDef> formats = new HashMap<>();
     private Vehicle vehicle;
-    private boolean homeSet = false;
+    /** Signal of the telemetry radio, only used when the log has none of the receiver. */
+    private final ContinuousTimeSeries<Integer> radioRssi = new ContinuousTimeSeries<>(Interpolation.NONE);
 
     @Override
     public Telemetry parse(Path file) throws IOException, ParserException {
@@ -69,7 +75,6 @@ public class BinParser implements TelemetryParser {
         formats.put(FMT_MSG_TYPE, new FormatDef(FMT_MSG_TYPE, "FMT", "BBnNZ",
                 new String[]{"Type", "Length", "Name", "Format", "Columns"}));
 
-        int recordCount = 0;
         int skipped = 0;
 
         while (r.remaining() >= 3) {
@@ -97,17 +102,14 @@ public class BinParser implements TelemetryParser {
             int type = r.uint8();
 
             FormatDef def = formats.get(type);
-            if (def == null) {
-                // A message type whose FMT record we haven't seen yet (or a
-                // corrupted file). We don't know its length, so we can't
-                // safely skip over it - stop rather than mis-parsing the
-                // rest of the file as garbage.
-                break;
-            }
-
             int recordStart = r.position();
-            if (r.remaining() < def.size())
-                break; // truncated trailing record
+            if (def == null || !r.isRecordEnd(recordStart + def.size())) {
+                // An unknown message type, or a damaged or cut-off record.
+                // Its values cannot be trusted, so look for the next record.
+                r.position(afterH1);
+                skipped++;
+                continue;
+            }
 
             Map<String, Object> fields;
             try {
@@ -131,7 +133,6 @@ public class BinParser implements TelemetryParser {
             // Always land exactly at the end of the record, regardless of
             // how many bytes were actually consumed while decoding it.
             r.position(recordStart + def.size());
-            recordCount++;
         }
 
         // Most logs end in the middle of a record, because the power was cut. More than that is damage.
@@ -139,8 +140,13 @@ public class BinParser implements TelemetryParser {
         if (unread > LONGEST_RECORD) {
             logger.warn("{} is damaged. {} of {} bytes could not be read", file, unread, bytes.length);
         }
-        if (recordCount == 0) {
-            throw new ParserException("No recognizable ArduPilot dataflash records found in " + file);
+        if (telemetry.rssi.isEmpty()) {
+            for (TimedValue<Integer> sample : radioRssi.getBuffer()) {
+                telemetry.add(RSSI, telemetry.rssi, sample.timeUs(), sample.value());
+            }
+        }
+        if (telemetry.getCapabilities().isEmpty()) {
+            throw new ParserException("No flight data found in " + file.getFileName());
         }
 
         return telemetry;
@@ -198,7 +204,10 @@ public class BinParser implements TelemetryParser {
             case "CTUN" -> {
                 if (timeUs == null)
                     break;
-                Float climb = asFloat(firstField(fields, "ClimbRate", "CRt"));
+                Object climbRaw = firstField(fields, "ClimbRate", "CRt");
+                // Older firmware logs whole centimetres per second, newer firmware metres per second.
+                Float climb = climbRaw instanceof Integer centimetres ? Float.valueOf(centimetres / 100f)
+                        : asFloat(climbRaw);
                 t.add(CLIMB_RATE, t.climbRate, timeUs, climb);
                 Float vspd = asFloat(fields.get("VSpd"));
                 t.add(VERTICAL_SPEED, t.verticalSpeed, timeUs, vspd);
@@ -234,14 +243,15 @@ public class BinParser implements TelemetryParser {
                 t.add(WIND_DIRECTION, t.windDirection, timeUs, dir);
             }
 
-            // ASSUMPTION: RSSI comes from either a "RAD" (telemetry radio)
-            // or "RSSI" record depending on firmware/setup. The value
-            // is converted to percent.
+            // A log can hold the signal of the telemetry radio ("RAD") and of
+            // the receiver ("RSSI"). Both are converted to percent.
             case "RAD" -> {
                 if (timeUs == null)
                     break;
                 Integer rssi = asInt(fields.get("RSSI"));
-                t.add(RSSI, t.rssi, timeUs, rssi == null ? null : Math.round(rssi * 100 / 254f));
+                if (rssi != null) {
+                    radioRssi.add(timeUs, Math.round(rssi * 100 / 254f));
+                }
             }
             case "RSSI" -> {
                 if (timeUs == null)
@@ -268,19 +278,22 @@ public class BinParser implements TelemetryParser {
                     break;
                 Integer id = asInt(fields.get("Id"));
                 if (id != null && (id == EVENT_ARMED || id == EVENT_DISARMED)) {
-                    if (t.armed.isEmpty()) {
+                    if (t.armed.isEmpty() && t.getStartTimeUs() > 0) {
                         // Only changes are logged, so the state before the first
-                        // change is its opposite.
+                        // change is its opposite. Without earlier samples there
+                        // is no such time.
                         t.add(ARMED, t.armed, t.getStartTimeUs(), id != EVENT_ARMED);
                     }
                     t.add(ARMED, t.armed, timeUs, id == EVENT_ARMED);
                 }
             }
 
-            // ASSUMPTION: first ORGN record in the log is treated as home,
-            // regardless of its Type field (EKF origin vs AHRS home etc.).
+            // Home moves with the aircraft until it is armed, and again after
+            // it is disarmed. The origin is close to it and stands in for it.
             case "ORGN" -> {
-                if (!homeSet) {
+                Integer origin = asInt(fields.get("Type"));
+                boolean landed = !t.armed.isEmpty() && !t.armed.latest();
+                if (t.getHome() == null || (origin != null && origin == HOME_ORIGIN && !landed)) {
                     Object latRaw = fields.get("Lat");
                     Object lngRaw = fields.get("Lng");
                     if (latRaw != null && lngRaw != null) {
@@ -289,7 +302,6 @@ public class BinParser implements TelemetryParser {
                         Object altRaw = fields.get("Alt");
                         double alt = altRaw != null ? ((Number) altRaw).doubleValue() : 0.0;
                         t.setHome(new Home(lat, lng, alt));
-                        homeSet = true;
                     }
                 }
             }
@@ -306,7 +318,8 @@ public class BinParser implements TelemetryParser {
         Integer remPct = asInt(fields.get("RemPct"));
         t.add(BATTERY_VOLTAGE, t.batteryVoltage, timeUs, volt);
         t.add(BATTERY_CURRENT, t.batteryCurrent, timeUs, curr);
-        t.add(BATTERY_REMAINING, t.batteryRemaining, timeUs, remPct);
+        // 255 means that the percentage is not known.
+        t.add(BATTERY_REMAINING, t.batteryRemaining, timeUs, remPct == null || remPct > 100 ? null : remPct);
     }
 
     private void detectVehicle(String message) {
@@ -432,6 +445,12 @@ public class BinParser implements TelemetryParser {
         int position() { return pos; }
         void position(int p) { pos = p; }
         int remaining() { return data.length - pos; }
+
+        /** Whether a record can end here: the next one follows, or the file ends. */
+        boolean isRecordEnd(int p) {
+            return p == data.length
+                    || p + 1 < data.length && (data[p] & 0xFF) == HEAD1 && (data[p + 1] & 0xFF) == HEAD2;
+        }
 
         int uint8() { return data[pos++] & 0xFF; }
         int int8() { return data[pos++]; }

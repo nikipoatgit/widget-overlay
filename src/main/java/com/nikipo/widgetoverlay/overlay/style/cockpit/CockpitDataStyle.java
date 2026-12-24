@@ -76,9 +76,10 @@ final class CockpitDataStyle extends BaseStyle {
     protected void paintContent(Graphics2D g, StyleInput input) {
         Size size = contentSize(input);
         Color small = input.color(CockpitStyle.LABEL_COLOR);
-        // The label takes at most half of the line, and the value fits into the rest.
+        // The label takes at most half of the line, less if the line is short, and the value fits into the rest.
         String label = input.get(reading.label());
-        Lettering labelFont = CockpitStyle.labelLettering(label, input.get(LABEL_SIZE), size.width() / 2);
+        Lettering labelFont = CockpitStyle.labelLettering(label, input.get(LABEL_SIZE),
+                Math.min(size.width() / 2, size.width() - 2 * GAP - 60));
         double middle = size.height() / 2;
         labelFont.draw(g, label, 0, middle + labelFont.capitalHeight() / 2, small);
         double left = label.isEmpty() ? 0 : labelFont.width(label) + GAP;
@@ -95,14 +96,15 @@ final class CockpitDataStyle extends BaseStyle {
             unit = "";
         }
         Lettering font = Lettering.of(input.get(FONT), input.get(VALUE_SIZE));
-        double unitWidth = unit.isEmpty() ? 0 : labelFont.width(unit) + 5;
+        Lettering unitFont = labelFont.fitting(unit, 0.4 * (size.width() - left));
+        double unitWidth = unit.isEmpty() ? 0 : unitFont.width(unit) + 5;
         double room = size.width() - left - unitWidth;
         if (font.width(text) > room) {
             font = Lettering.of(input.get(FONT), input.get(VALUE_SIZE) * room / font.width(text));
         }
         double baseline = middle + font.capitalHeight() / 2;
         font.drawWithUnit(g, text, size.width() - unitWidth - font.width(text), baseline, valueColor(input),
-                labelFont, unit, 5, small);
+                unitFont, unit, 5, small);
     }
 
     private Color valueColor(StyleInput input) {

@@ -32,6 +32,24 @@ class TimeSeriesTest {
     }
 
     @Test
+    void angleIsAlwaysBetween0And360() {
+        ContinuousTimeSeries<Float> west = series(Interpolation.ANGLE, -90, -90);
+        for (long timeUs : new long[]{0, 100, 133, 200, 300}) {
+            assertEquals(270, west.sample(timeUs), 1e-6, "at " + timeUs);
+        }
+        assertEquals(0, series(Interpolation.ANGLE, -10, 10).sample(150), 1e-6);
+    }
+
+    @Test
+    void signedAngleTakesTheShortestWayThrough180() {
+        assertEquals(175, series(Interpolation.SIGNED_ANGLE, 170, -170).sample(125), 1e-6);
+        assertEquals(180, Math.abs(series(Interpolation.SIGNED_ANGLE, 170, -170).sample(150)), 1e-6);
+        assertEquals(-175, series(Interpolation.SIGNED_ANGLE, 170, -170).sample(175), 1e-6);
+        assertEquals(-7.5, series(Interpolation.SIGNED_ANGLE, -10, -5).sample(150), 1e-6);
+        assertEquals(0, series(Interpolation.SIGNED_ANGLE, -10, 10).sample(150), 1e-6);
+    }
+
+    @Test
     void holdsTheNearestValueOutsideTheRecording() {
         assertEquals(10, series(Interpolation.LINEAR, 10, 20).sample(0), 1e-6);
         assertEquals(20, series(Interpolation.LINEAR, 10, 20).sample(10_000), 1e-6);

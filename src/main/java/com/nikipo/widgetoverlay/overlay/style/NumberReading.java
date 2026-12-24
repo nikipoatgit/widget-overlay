@@ -9,16 +9,24 @@ import com.nikipo.widgetoverlay.overlay.widget.StyleProperty.TextProperty;
 import java.util.List;
 import java.util.Locale;
 
-/** A single number with unit and decimals. */
+/**
+ * A single number with unit and decimals.
+ *
+ * @param direction whether the number is a compass direction, which stays from 0 to 360 when it is corrected
+ */
 public record NumberReading(TextProperty label, TextProperty unit, NumberProperty decimals,
-                            Adjustment adjustment)
+                            Adjustment adjustment, boolean direction)
         implements Reading {
 
     public NumberReading(String label, String unit, int decimals) {
+        this(label, unit, decimals, false);
+    }
+
+    public NumberReading(String label, String unit, int decimals, boolean direction) {
         this(new TextProperty("label", "Label", label, Section.CONTENT),
                 new TextProperty("unit", "Unit", unit, Section.CONTENT),
                 decimals(decimals),
-                Adjustment.named("scale", "offset", "Value"));
+                Adjustment.named("scale", "offset", "Value"), direction);
     }
 
     public static NumberProperty decimals(int defaultValue) {
@@ -27,9 +35,13 @@ public record NumberReading(TextProperty label, TextProperty unit, NumberPropert
 
     /** The number as displayed, after the user's correction and unit system, or NaN when there is none. */
     public double value(StyleInput input) {
-        return input.value() instanceof Number number
-                ? input.units().convert(adjustment.apply(input, number.doubleValue()), input.get(unit))
-                : Double.NaN;
+        if (!(input.value() instanceof Number number)) {
+            return Double.NaN;
+        }
+        // The offset is added last, so it is in the unit that the user sees.
+        double value = input.units().convert(number.doubleValue() * input.get(adjustment.multiplier()),
+                input.get(unit)) + input.get(adjustment.offset());
+        return direction ? (value % 360 + 360) % 360 : value;
     }
 
     /** The unit before the user changed it. */
@@ -39,7 +51,10 @@ public record NumberReading(TextProperty label, TextProperty unit, NumberPropert
 
     @Override
     public String text(StyleInput input) {
-        return format(value(input), input.get(decimals).intValue());
+        int digits = input.get(decimals).intValue();
+        String text = format(value(input), digits);
+        // Just before north a direction is rounded up to a full circle.
+        return direction && text.equals(format(360, digits)) ? format(0, digits) : text;
     }
 
     @Override

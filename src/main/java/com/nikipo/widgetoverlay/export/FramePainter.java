@@ -26,6 +26,9 @@ import java.util.concurrent.Future;
 /** Draws the finished pictures: the adjusted video with the widgets on top, as the editor shows them. */
 final class FramePainter implements AutoCloseable {
 
+    /** Files store times rounded to as much as this. */
+    private static final double TIME_ROUNDING = 0.001;
+
     private final int width;
     private final int height;
     private final double frameSeconds;
@@ -63,11 +66,13 @@ final class FramePainter implements AutoCloseable {
 
     /** Moves on to the picture of the video for this time. Times must not go back. */
     void advanceTo(double videoSeconds) throws IOException {
+        // At half the frame rate every second picture lies exactly in the middle. Rounding must not decide about it.
+        double latest = videoSeconds + frameSeconds / 2 - Math.min(TIME_ROUNDING, frameSeconds / 4);
         while (next != null) {
             Picture picture = Exporter.await(next);
             if (picture == null) {
                 next = null;
-            } else if (current == null || picture.seconds() <= videoSeconds + frameSeconds / 2) {
+            } else if (current == null || picture.seconds() <= latest) {
                 current = picture.image();
                 next = reading.submit(() -> toPicture(video.grabFrame()));
             } else {
