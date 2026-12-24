@@ -64,7 +64,7 @@ fails if no window opens or the log has an error:
 Only publish installers from GitHub. A `.deb` built on another computer depends on the libraries of that computer. With the
 Java of Ubuntu, for example, it needs packages that Debian does not have.
 
-`src/packaging` contains the icons, the Linux menu entry and the test that starts the installed app.
+`src/packaging` contains the icons, the Linux menu entry and install scripts, and the test that starts the installed app.
 
 ## Making a release
 

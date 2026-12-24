@@ -1,0 +1,5 @@
+#!/bin/sh
+# Before removing or updating.
+set -e
+
+rm -f /usr/share/applications/widget-overlay-widget-overlay.desktop

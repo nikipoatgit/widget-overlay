@@ -1,0 +1,8 @@
+#!/bin/sh
+# After installing or updating. jpackage's own script fails on systems without a full desktop.
+set -e
+
+if [ "$1" = configure ]; then
+    install -D -m 644 /opt/widget-overlay/lib/widget-overlay-widget-overlay.desktop \
+        /usr/share/applications/widget-overlay-widget-overlay.desktop
+fi
