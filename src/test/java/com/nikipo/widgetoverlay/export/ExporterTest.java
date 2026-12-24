@@ -267,6 +267,39 @@ class ExporterTest {
     }
 
     @Test
+    void cancellingAfterTheLastPictureKeepsAnOlderFile() throws Exception {
+        Path file = Files.writeString(directory.resolve("export.mp4"), "older");
+        boolean[] cancelled = new boolean[1];
+        VideoEngine engine = new VideoEngine(project.getVideoFile());
+        try {
+            assertThrows(CancellationException.class, () -> new Exporter(project, engine)
+                    .export(file, (done, all) -> cancelled[0] = done == all, () -> cancelled[0]));
+        } finally {
+            engine.close();
+        }
+        assertEquals("older", Files.readString(file));
+        assertFalse(Files.exists(directory.resolve("export.mp4.part")));
+    }
+
+    @Test
+    void keepsTheNewVideoWhenTheOldFileCannotBeReplaced() throws Exception {
+        // Like a file that is open in a player on Windows, a folder with content cannot be replaced.
+        Files.writeString(Files.createDirectory(directory.resolve("export.mp4")).resolve("content"), "");
+        Files.writeString(directory.resolve("export (2).mp4"), "other");
+        IOException failure = assertThrows(IOException.class, () -> export("export.mp4"));
+        assertTrue(failure.getMessage().contains("export (3).mp4"), failure.getMessage());
+        assertEquals(3 * FPS, countFrames(directory.resolve("export (3).mp4")));
+        assertEquals("other", Files.readString(directory.resolve("export (2).mp4")));
+        assertFalse(Files.exists(directory.resolve("export.mp4.part")));
+    }
+
+    @Test
+    void saysWhenTheFolderCannotBeWrittenTo() {
+        IOException failure = assertThrows(IOException.class, () -> export("missing/export.mp4"));
+        assertEquals("Cannot write to this folder. Choose another one.", failure.getMessage());
+    }
+
+    @Test
     void neverReplacesTheOriginalVideo() throws Exception {
         long size = Files.size(project.getVideoFile());
         assertThrows(IOException.class, () -> export("video.mp4"));

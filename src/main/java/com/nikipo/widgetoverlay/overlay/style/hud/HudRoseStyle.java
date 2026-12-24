@@ -93,7 +93,7 @@ final class HudRoseStyle extends BaseStyle {
     private void paintRing(Graphics2D g, StyleInput input, double radius, double turn, boolean known) {
         Color color = Drawing.faded(text.color(input), known ? 1 : 0.4);
         Lettering letters = Lettering.of(text.font(input), input.get(LETTER_SIZE));
-        int step = input.get(DOT_EVERY).intValue();
+        int step = Compass.step(input, DOT_EVERY);
         for (int degrees = 0; degrees < 360; degrees += 5) {
             double angle = Math.toRadians(degrees + turn);
             double x = Math.sin(angle) * radius;

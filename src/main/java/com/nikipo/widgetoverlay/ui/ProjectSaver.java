@@ -75,7 +75,8 @@ public final class ProjectSaver {
             return true;
         } catch (IOException e) {
             logger.error("Failed to save project {}", file, e);
-            Dialogs.showError("Cannot save project", e.getMessage());
+            Dialogs.showError("Cannot save project", "Cannot write to " + file
+                    + ". Check that the folder exists, can be changed and has free space.");
             return false;
         }
     }

@@ -24,6 +24,7 @@ public class CsvParser implements TelemetryParser {
         CSVFormat format = CSVFormat.DEFAULT.builder()
                 .setHeader()
                 .setSkipHeaderRecord(true)
+                .setAllowMissingColumnNames(true)
                 .setIgnoreEmptyLines(true)
                 .setTrim(true)
                 .get();
@@ -45,7 +46,7 @@ public class CsvParser implements TelemetryParser {
             int rowNumber = 1;
             for (CSVRecord record : parser) {
                 rowNumber++;
-                if (record.size() == 0) {
+                if (!hasValue(record, timeHeader)) {
                     continue;
                 }
 
@@ -133,7 +134,7 @@ public class CsvParser implements TelemetryParser {
                                    TelemetryCapability capability, String... names) {
         String header = findHeader(headers, names);
         if (header != null && hasValue(record, header)) {
-            telemetry.add(capability, series, timeUs, Integer.parseInt(record.get(header)));
+            telemetry.add(capability, series, timeUs, (int) Math.round(Double.parseDouble(record.get(header))));
         }
     }
 
@@ -147,8 +148,9 @@ public class CsvParser implements TelemetryParser {
         return null;
     }
 
+    /** Rows can be shorter than the header, and many tools write NaN for a missing value. */
     private static boolean hasValue(CSVRecord record, String header) {
-        return record.isMapped(header) && !record.get(header).isBlank();
+        return record.isSet(header) && !record.get(header).isBlank() && !record.get(header).equalsIgnoreCase("nan");
     }
 
     private static long parseTime(String value, String normalizedHeader) {

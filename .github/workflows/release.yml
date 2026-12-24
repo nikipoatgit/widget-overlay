@@ -1,4 +1,5 @@
-# Builds the installers. A tag such as v1.2.0 also creates a draft release with them.
+# Builds the installers and tests that each one installs and starts.
+# A tag such as v1.2.0 also puts them in a draft release, which a person checks and publishes.
 # Started by hand, it only builds the installers, for trying them out.
 name: Release
 
@@ -18,10 +19,12 @@ jobs:
         include:
           # The oldest system available, because the package does not run on systems older than this one.
           - { os: ubuntu-22.04, name: linux-x64 }
-          - { os: windows-latest, name: windows-x64 }
-          - { os: macos-latest, name: macos-apple-silicon }
-          - { os: macos-15-intel, name: macos-intel }
+          - { os: ubuntu-24.04-arm, name: linux-arm64 }  # JavaFX for ARM needs this one
+          - { os: windows-2022, name: windows-x64 }  # has WiX 3, which jpackage of Java 21 needs; the ARM one has not
+          - { os: macos-15, name: mac-apple-silicon }
+          - { os: macos-15-intel, name: mac-intel }
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     defaults:
       run:
         shell: bash
@@ -29,23 +32,45 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
         with:
-          distribution: temurin
+          distribution: corretto
           java-version: 21
       - uses: gradle/actions/setup-gradle@v6
       - name: Compare the tag with the version in build.gradle.kts
         if: github.ref_type == 'tag'
         run: grep -qxF "version = \"${GITHUB_REF_NAME#v}\"" build.gradle.kts
+      - name: Libraries that FFmpeg for ARM does not bring
+        if: matrix.name == 'linux-arm64'
+        run: sudo apt-get update && sudo apt-get install -y libva2 libva-drm2
       - run: ./gradlew build installer
-      - name: Name the file after its system
+
+      - name: Install and start (Linux)
+        if: runner.os == 'Linux'
         run: |
-          version=$(sed -n 's/^version = "\(.*\)"/\1/p' build.gradle.kts)
-          for file in build/installer/*; do
-            mv "$file" "build/installer/widget-overlay-$version-${{ matrix.name }}.${file##*.}"
-          done
+          sudo apt-get update && sudo apt-get install -y xvfb ./build/installer/*.deb
+          xvfb-run -a src/packaging/smoke-test.sh /opt/widget-overlay/bin/widget-overlay
+      - name: Install (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $setup = Get-Item build/installer/*.exe
+          $result = Start-Process $setup -ArgumentList '/quiet', '/norestart' -Wait -PassThru
+          if ($result.ExitCode -ne 0) { throw "The installer ended with $($result.ExitCode)" }
+      - name: Start (Windows)
+        if: runner.os == 'Windows'
+        run: src/packaging/smoke-test.sh "$(cygpath "$LOCALAPPDATA")/Widget Overlay/Widget Overlay.exe"
+      - name: Install and start (macOS)
+        if: runner.os == 'macOS'
+        # Opening the image asks to accept the licence.
+        run: |
+          PAGER=cat hdiutil attach build/installer/*.dmg -mountpoint /tmp/widget-overlay -nobrowse <<< "Y"
+          cp -R "/tmp/widget-overlay/Widget Overlay.app" /Applications/
+          hdiutil detach /tmp/widget-overlay
+          src/packaging/smoke-test.sh "/Applications/Widget Overlay.app/Contents/MacOS/Widget Overlay"
+
       - uses: actions/upload-artifact@v7
         with:
-          name: ${{ matrix.name }}
-          path: build/installer
+          name: Widget-Overlay-${{ matrix.name }}
+          path: build/installer/*
           if-no-files-found: error
 
   release:
@@ -59,7 +84,7 @@ jobs:
         with:
           path: installers
           merge-multiple: true
-      - run: gh release create "$GITHUB_REF_NAME" installers/* --draft --title "$GITHUB_REF_NAME" --generate-notes
+      - run: gh release create "$GITHUB_REF_NAME" installers/* --draft --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

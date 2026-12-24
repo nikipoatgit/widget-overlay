@@ -65,3 +65,16 @@ Add a property to `Settings` and a `createSwitch` line to `SettingsDialog`. Neve
 
 Extend `VideoCodec` or `FileFormat` in `export.model`. `ExporterTest` exports with each combination. Play the file in at
 least two players, one of them the standard player of a system.
+
+## Change the documentation
+
+The website is made from `docs/`, and the pages about the code from the comments in it. Add a new page to a list in
+`docs/index.md`. Look at the result before you hand it in:
+
+```bash
+pip install -r docs/requirements.txt
+sphinx-build -W -c docs . docs/_build    # then open docs/_build/index.html
+doxygen                                  # then open build/docs/html/index.html
+```
+
+GitHub publishes both when somebody chooses **Actions > Documentation > Run workflow**.

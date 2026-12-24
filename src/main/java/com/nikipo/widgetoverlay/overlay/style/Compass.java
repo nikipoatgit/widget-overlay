@@ -23,6 +23,15 @@ public final class Compass {
         return nearest;
     }
 
+    /** The angle between two marks, but larger if marks would be closer together than a minimum in degrees. */
+    public static int step(StyleInput input, NumberProperty property, double minimum) {
+        int step = step(input, property);
+        while (step < minimum) {
+            step *= 2;
+        }
+        return 360 / Math.max(1, 360 / step);
+    }
+
     /** "N" or "SW" for the eight main directions, and the angle for all others. */
     public static String name(int degrees) {
         int angle = Math.floorMod(degrees, 360);

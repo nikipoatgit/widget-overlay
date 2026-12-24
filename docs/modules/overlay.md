@@ -42,7 +42,8 @@ classDiagram
 - A `Subject` tells a family what is to be shown: the kind of value, its reading, icon and usual limits. The family
   returns its styles for it, the best one first. Every family must have one for every kind.
 - A `Reading` turns the raw value into what is shown. Every number has a multiplier and an offset (`Adjustment`), so
-  users can correct it.
+  users can correct it. The offset is in the unit that is shown, such as feet. Corrected directions stay from 0 to 360,
+  and roll from -180 to 180.
 - `WidgetInstance.properties` holds only what the user changed. Styles that use the same key share the value when the
   user switches between them. Use another key where that makes no sense.
 - `NaN` and `null` mean "no value". Show `--`, and never something that looks real, such as a needle at zero.
@@ -58,6 +59,8 @@ classDiagram
   telemetry value, or controls would come and go during playback.
 - Every colour has an opacity slider, so respect the alpha of colours. Blend with `Drawing.mix`, and draw lines made of
   overlapping parts with `Drawing.joined`.
+- `Lettering` switches to Noto Sans for text that its font cannot show, such as Cyrillic. None of the
+  fonts has Chinese.
 - Reuse `Drawing`, `Lettering` (digits of equal width, `fitting` for long text), `Icon`, `Limits`, `LevelColors` and
   `StateColors`.
 
@@ -89,9 +92,14 @@ classDiagram
     CommandStack o-- Command
 ```
 
-- Every change to the document goes through `CommandStack`, so that it can be undone.
+- Every change to the document goes through `CommandStack`, so that it can be undone. This includes the sync offset
+  and the unit system.
 - Changes to the list and the selection refresh the canvas at once. Changed properties appear with the next tick of
   `TelemetrySynchronizer`. Undo and redo refresh canvas and inspector themselves.
+- `OverlayEditorView` takes the undo and redo keys before a text field can. It moves the focus to the canvas first, so
+  that text still being typed is stored as its own step.
+- The document lives as long as the project, but every visit builds a new editor. Listen to the document only through
+  weak listeners, and keep the listener itself in a field.
 - `InspectorPanel` groups the settings of a style by `Section`, and `PropertyRow` builds the control. A new setting needs
   no code in the editor, only a new *kind* of setting does.
 - `Snapper` finds the line at which a dragged widget stops. It lines up what the user sees

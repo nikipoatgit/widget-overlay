@@ -49,7 +49,9 @@ public final class Route {
     }
 
     public double east(double longitude) {
-        return (longitude - startLongitude) * METERS_PER_DEGREE * Math.cos(Math.toRadians(startLatitude));
+        // The short way round, because longitude jumps from 180 to -180.
+        double difference = Math.IEEEremainder(longitude - startLongitude, 360);
+        return difference * METERS_PER_DEGREE * Math.cos(Math.toRadians(startLatitude));
     }
 
     public double north(double latitude) {

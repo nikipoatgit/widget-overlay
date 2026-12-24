@@ -41,8 +41,8 @@ stateDiagram-v2
 | `SymbolButton`, `SymbolToggle` | Buttons with an icon and a tooltip. A toggle is dark while it is on |
 | `TimelineSlider`, `PlayerButtons` | Everything that plays |
 | `VideoStage` | Showing the video. Widgets go into its `widgetLayer` |
-| `NumberSpinner` | Entering a number |
-| `FileDialogs` | Choosing files. Remembers the last folder for each kind of file |
+| `NumberSpinner` | Entering a number. The value is stored on Enter or when the field loses the focus |
+| `FileDialogs` | Choosing files. Remembers the last folder for each kind of file and adds a missing extension when saving |
 | `Dialogs` | Error messages. Your own dialogs need `Dialogs.applyTheme`, because they are windows of their own |
 
 ## Theme

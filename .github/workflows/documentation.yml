@@ -1,0 +1,42 @@
+# Builds the documentation website and publishes it on GitHub Pages.
+# Runs only by hand: Actions > Documentation > Run workflow.
+name: Documentation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Guides
+        run: |
+          pip install -r docs/requirements.txt
+          sphinx-build -W -c docs . docs/_build
+      - name: Code
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends doxygen
+          mkdir -p build/docs
+          doxygen
+          mv build/docs/html docs/_build/code
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs/_build
+      - id: deploy
+        uses: actions/deploy-pages@v5

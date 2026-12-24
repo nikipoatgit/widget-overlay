@@ -113,9 +113,11 @@ public record Lettering(Font font, double tracking) {
         if (text.isEmpty()) {
             return 0;
         }
-        double digitWidth = digitWidth();
+        // Most of the fonts have only Latin letters, but labels and units may be typed in any language.
+        Font used = font.canDisplayUpTo(text) < 0 ? font : font(FILES.get("Bold"), font.getSize2D());
+        double digitWidth = digitWidth(used);
         double spacing = tracking * font.getSize2D();
-        GlyphVector glyphs = font.createGlyphVector(CONTEXT, text);
+        GlyphVector glyphs = used.createGlyphVector(CONTEXT, text);
         double x = 0;
         for (int i = 0; i < glyphs.getNumGlyphs(); i++) {
             double natural = glyphs.getGlyphMetrics(i).getAdvanceX();
@@ -131,7 +133,7 @@ public record Lettering(Font font, double tracking) {
         return x - spacing;
     }
 
-    private double digitWidth() {
+    private static double digitWidth(Font font) {
         GlyphVector digits = font.createGlyphVector(CONTEXT, "0123456789");
         double widest = 0;
         for (int i = 0; i < digits.getNumGlyphs(); i++) {

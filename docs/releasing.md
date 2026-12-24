@@ -50,19 +50,21 @@ enough. Then:
 users need to install nothing else. The result is about 60 MB.
 
 **An installer can only be built on the system it is for.** GitHub does this for all of them, in
-`.github/workflows/release.yml`:
+`.github/workflows/release.yml`. It also installs each one and runs `src/packaging/smoke-test.sh`, which starts the app and
+fails if no window opens or the log has an error:
 
 | Download | Built on | Note |
 |---|---|---|
-| `linux-x64.deb` | Ubuntu 22.04 | For Debian 12, Ubuntu 22.04 and newer. Built on the oldest system, because a package does not run on systems older than that |
-| `windows-x64.exe` | Windows | Installs for one user, without administrator rights. Needs WiX 3 to build, which GitHub has. Java 21 cannot use WiX 4 or newer |
-| `macos-apple-silicon.dmg` | macOS on Apple Silicon | |
-| `macos-intel.dmg` | macOS on Intel | GitHub plans to end these machines in 2027 |
+| `x64.deb` | Ubuntu 22.04 | For Debian 12, Ubuntu 22.04 and newer. Built on the oldest system, because a package does not run on systems older than that |
+| `arm64.deb` | Ubuntu 24.04 on ARM | For Debian 13, Ubuntu 24.04 and newer, such as a Raspberry Pi with a 64-bit system. JavaFX for ARM does not run on older ones |
+| `x64.exe` | Windows | Installs for one user, without administrator rights. Needs WiX 3 to build, which GitHub has. Java 21 cannot use WiX 4 or newer |
+| `mac-apple-silicon.dmg` | macOS on Apple Silicon | |
+| `mac-intel.dmg` | macOS on Intel | GitHub plans to end these machines in 2027 |
 
 Only publish installers from GitHub. A `.deb` built on another computer depends on the libraries of that computer. With the
 Java of Ubuntu, for example, it needs packages that Debian does not have.
 
-`src/packaging` contains the icons and the Linux menu entry.
+`src/packaging` contains the icons, the Linux menu entry and install scripts, and the test that starts the installed app.
 
 ## Making a release
 
@@ -77,8 +79,10 @@ Java of Ubuntu, for example, it needs packages that Debian does not have.
    git push origin v1.0.0
    ```
 
-5. GitHub builds the installers and creates a **draft** release. Check the files, replace the text with the changelog, and
+5. GitHub builds the installers and creates a **draft** release. It must have five files: two `.deb`, one
+   `.exe` and two `.dmg`. Check them, replace the text with the changelog, and
    publish it.
+6. Publish the documentation: **Actions > Documentation > Run workflow**.
 
 If a release is broken, do not replace its files. Fix the error and release the next version.
 

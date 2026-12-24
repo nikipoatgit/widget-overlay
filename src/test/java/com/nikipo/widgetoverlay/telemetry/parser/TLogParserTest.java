@@ -50,4 +50,15 @@ class TLogParserTest {
         Path file = Files.writeString(directory.resolve("bad.tlog"), "this is not a telemetry log at all");
         assertThrows(ParserException.class, () -> new TLogParser().parse(file));
     }
+
+    @Test
+    void doesNotNameTheModesOfOtherAutopilots(@TempDir Path directory) throws Exception {
+        // One MAVLink 1 heartbeat of an armed PX4 copter, written by hand.
+        byte[] heartbeat = {0, 0, 0, 0, 0, 0, 0, 0, -2, 9, 0, 1, 1, 0,
+                0, 0, 4, 3, 2, 12, -128, 4, 3, -14, -19};
+        Telemetry t = new TLogParser().parse(Files.write(directory.resolve("px4.tlog"), heartbeat));
+
+        assertTrue(t.armed.latest());
+        assertTrue(t.flightMode.isEmpty());
+    }
 }

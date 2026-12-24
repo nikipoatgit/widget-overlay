@@ -8,6 +8,7 @@ import com.nikipo.widgetoverlay.overlay.model.WidgetInstance;
 import com.nikipo.widgetoverlay.overlay.widget.WidgetStyle;
 import com.nikipo.widgetoverlay.overlay.widget.WidgetType;
 import com.nikipo.widgetoverlay.telemetry.Telemetry;
+import javafx.event.ActionEvent;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.BorderPane;
@@ -37,7 +38,7 @@ public final class OverlayToolsPanel extends BorderPane {
 
         WidgetsPanel widgets = new WidgetsPanel(telemetry, registry, onAddWidget);
         LayersPanel layers = new LayersPanel(document, state, commands, registry, onDeleteWidget);
-        SyncPanel sync = new SyncPanel(telemetry, document, player);
+        SyncPanel sync = new SyncPanel(telemetry, document, commands, player);
         content.getChildren().addAll(widgets, layers, sync);
         layers.setVisible(false);
         layers.setManaged(false);
@@ -57,6 +58,8 @@ public final class OverlayToolsPanel extends BorderPane {
         ToggleButton button = new ToggleButton(title);
         button.setToggleGroup(group);
         button.setMaxWidth(Double.MAX_VALUE);
+        // A click on the open tab would switch it off.
+        button.addEventHandler(ActionEvent.ACTION, event -> button.setSelected(true));
         return button;
     }
 

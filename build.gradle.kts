@@ -28,7 +28,8 @@ application {
 }
 
 javafx {
-    version = "21.0.8"
+    // Not every version exists for Linux on ARM.
+    version = "21.0.11"
     modules = listOf("javafx.controls", "javafx.fxml")
 }
 
@@ -165,6 +166,7 @@ tasks.register<Exec>("installer") {
         "--add-modules", javaModules.joinToString(","),
     )
     if (type != "app-image") {
+        val arm = nativePlatform.endsWith("arm64")
         args("--license-file", file("LICENSE"))
         when {
             // With the same id, a newer version replaces the installed one. Never change it.
@@ -173,8 +175,18 @@ tasks.register<Exec>("installer") {
             mac -> args("--mac-package-identifier", "com.nikipo.widgetoverlay")
             // jpackage does not notice the libraries that JavaFX and FFmpeg load later, so they are listed here.
             else -> args("--linux-shortcut", "--linux-app-category", "video", "--linux-menu-group", "AudioVideo;Video",
-                "--linux-package-deps", "libgtk-3-0, libgl1, libxxf86vm1, libxtst6, libpulse0, libdrm2, libxcb-shm0",
+                "--linux-package-deps", "libgtk-3-0, libgl1, libxxf86vm1, libxtst6, libpulse0, libdrm2, libxcb-shm0"
+                    // FFmpeg for ARM does not bring these.
+                    + if (arm) ", libva2, libva-drm2" else "",
                 "--resource-dir", assets.resolve("linux"))
+        }
+        // jpackage names the files differently on each system. Inside, the .deb still says amd64, as Debian requires.
+        val system = if (mac) (if (arm) "mac-apple-silicon" else "mac-intel") else if (arm) "arm64" else "x64"
+        val name = "Widget-Overlay-$version-$system"
+        doLast {
+            val made = target.listFiles()!!.single()
+            val named = target.resolve("$name.${made.extension}")
+            if (!made.renameTo(named)) throw GradleException("Cannot rename $made to $named")
         }
     }
 }

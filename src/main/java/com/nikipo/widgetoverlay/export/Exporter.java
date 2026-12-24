@@ -7,6 +7,7 @@ import com.nikipo.widgetoverlay.media.RotatedBox;
 import com.nikipo.widgetoverlay.media.VideoEngine;
 import com.nikipo.widgetoverlay.media.VideoInfo;
 import com.nikipo.widgetoverlay.project.Project;
+import com.nikipo.widgetoverlay.util.FileUtility;
 
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
@@ -82,12 +83,54 @@ public final class Exporter {
             throw new IOException("Choose another name. The export must not replace the original video.");
         }
         Path unfinished = file.resolveSibling(file.getFileName() + ".part");
+        boolean complete = false;
         try {
+            createEmpty(unfinished);
             write(unfinished, progress, cancelled);
-            Files.move(unfinished, file, StandardCopyOption.REPLACE_EXISTING);
+            // Finishing the file can take long, and the user may cancel meanwhile.
+            if (cancelled.getAsBoolean()) {
+                throw new CancellationException();
+            }
+            complete = true;
         } finally {
-            VideoEncoder.deleteQuietly(unfinished);
+            if (!complete) {
+                VideoEncoder.deleteQuietly(unfinished);
+            }
         }
+        rename(unfinished, file);
+    }
+
+    /** Finds out before anything else whether the folder can be used. */
+    private static void createEmpty(Path file) throws IOException {
+        try {
+            Files.newOutputStream(file).close();
+        } catch (IOException e) {
+            throw new IOException("Cannot write to this folder. Choose another one.", e);
+        }
+    }
+
+    /** Windows cannot replace a file that is open in a player. The new video then gets another name. */
+    private static void rename(Path complete, Path file) throws IOException {
+        try {
+            Files.move(complete, file, StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException e) {
+            Path free = freeName(file);
+            Files.move(complete, free);
+            throw new IOException(file.getFileName() + " could not be replaced. It may be open in another program. "
+                    + "The new video was saved as " + free.getFileName() + ".", e);
+        }
+    }
+
+    /** The first unused name of the form "name (2).mp4". */
+    private static Path freeName(Path file) {
+        String name = FileUtility.getFileNameWithoutExtension(file);
+        String extension = file.getFileName().toString().substring(name.length());
+        int number = 2;
+        Path free;
+        do {
+            free = file.resolveSibling(name + " (" + number++ + ")" + extension);
+        } while (Files.exists(free));
+        return free;
     }
 
     private void write(Path file, Progress progress, BooleanSupplier cancelled) throws IOException {

@@ -18,10 +18,12 @@ public final class AttitudeReading implements Reading {
     private static final Adjustment ROLL = Adjustment.named("rollMultiplier", "rollOffset", "Roll");
     private static final Adjustment PITCH = Adjustment.named("pitchMultiplier", "pitchOffset", "Pitch");
 
-    /** The corrected attitude, or null when there is none. */
+    /** The corrected attitude with roll from -180 to 180, or null when there is none. */
     public static Attitude attitude(StyleInput input) {
         return input.value() instanceof Attitude raw && Double.isFinite(raw.roll()) && Double.isFinite(raw.pitch())
-                ? new Attitude(ROLL.apply(input, raw.roll()), PITCH.apply(input, raw.pitch())) : null;
+                ? new Attitude(Math.IEEEremainder(ROLL.apply(input, raw.roll()), 360),
+                        PITCH.apply(input, raw.pitch()))
+                : null;
     }
 
     public static List<StyleProperty<?>> adjustments() {

@@ -22,7 +22,9 @@ public final class NumberSpinner extends Spinner<Double> {
             @Override
             public Double fromString(String text) {
                 try {
-                    return Double.valueOf(text.trim());
+                    double number = Double.parseDouble(text.trim());
+                    // Listeners would otherwise see the typed number before it is limited.
+                    return Double.isNaN(number) ? getValue() : Double.valueOf(Math.clamp(number, min, max));
                 } catch (NumberFormatException e) {
                     return getValue();
                 }

@@ -13,7 +13,6 @@ import com.nikipo.widgetoverlay.project.Project;
 import com.nikipo.widgetoverlay.project.ProjectManager;
 import com.nikipo.widgetoverlay.ui.Navigable;
 import com.nikipo.widgetoverlay.ui.UIOrchestrator;
-import com.nikipo.widgetoverlay.ui.control.Dialogs;
 import com.nikipo.widgetoverlay.ui.control.NumberSpinner;
 import com.nikipo.widgetoverlay.ui.control.TimelineSlider;
 import com.nikipo.widgetoverlay.ui.control.FileDialogs;
@@ -26,7 +25,6 @@ import javafx.stage.FileChooser;
 import javafx.stage.Window;
 import javafx.util.StringConverter;
 
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -205,18 +203,9 @@ public class ExportController implements Navigable {
         Path file = FileDialogs.chooseSaveFile(window, "Export Video",
                 new FileChooser.ExtensionFilter("Exported Video", "*" + extension),
                 project.getName() + " overlay" + extension);
-        if (file == null) {
-            return;
+        if (file != null) {
+            new ExportDialog(window, new Exporter(project, video), file).show();
         }
-        if (!file.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(extension)) {
-            file = file.resolveSibling(file.getFileName() + extension);
-            // The system only asked about the name without the extension.
-            if (Files.exists(file)) {
-                Dialogs.showError("File already exists", "Choose another name than " + file.getFileName() + ".");
-                return;
-            }
-        }
-        new ExportDialog(window, new Exporter(project, video), file).show();
     }
 
     private static String number(double value) {

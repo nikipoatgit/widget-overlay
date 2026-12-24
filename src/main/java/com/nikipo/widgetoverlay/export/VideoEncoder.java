@@ -190,7 +190,8 @@ final class VideoEncoder implements AutoCloseable {
             case "libx264" -> Map.of("preset", "medium", "profile", "high");
             case "libx265" -> Map.of("preset", "fast");
             case "libsvtav1" -> Map.of("preset", "8");
-            case "libvpx-vp9" -> Map.of("deadline", "good", "cpu-used", "4", "row-mt", "1");
+            // Without "threads" it uses only one.
+            case "libvpx-vp9" -> Map.of("deadline", "good", "cpu-used", "4", "row-mt", "1", "threads", "0");
             case "h264_nvenc" -> Map.of("preset", "p5", "rc", "vbr", "profile", "high");
             case "hevc_nvenc", "av1_nvenc" -> Map.of("preset", "p5", "rc", "vbr");
             default -> Map.of();

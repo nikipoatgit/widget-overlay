@@ -11,6 +11,15 @@ public class ContinuousTimeSeries<T extends Number> extends TimeSeries<T, Double
 
     @Override
     public Double sample(long timeUs) {
+        double value = interpolate(timeUs);
+        return switch (interpolation) {
+            case ANGLE -> value % 360 < 0 ? value % 360 + 360 : value % 360;
+            case SIGNED_ANGLE -> Math.IEEEremainder(value, 360);
+            case NONE, LINEAR -> value;
+        };
+    }
+
+    private double interpolate(long timeUs) {
         int index = indexAt(timeUs);
         TimedValue<T> before = get(index);
         double start = before.value().doubleValue();
@@ -21,24 +30,12 @@ public class ContinuousTimeSeries<T extends Number> extends TimeSeries<T, Double
 
         TimedValue<T> after = get(index + 1);
         double difference = after.value().doubleValue() - start;
+        if (interpolation != Interpolation.LINEAR) {
+            // Interpolate across the shortest arc; otherwise a heading near north
+            // can incorrectly rotate almost a full circle through east or west.
+            difference = Math.IEEEremainder(difference, 360);
+        }
         double ratio = (double) (timeUs - before.timeUs()) / (after.timeUs() - before.timeUs());
-        return interpolation == Interpolation.ANGLE
-                ? interpolateAngle(start, difference, ratio)
-                : start + ratio * difference;
-    }
-
-    private static double interpolateAngle(double start, double difference, double ratio) {
-        // Interpolate across the shortest arc; otherwise a heading near north
-        // can incorrectly rotate almost a full circle through east or west.
-        if (difference > 180) {
-            difference -= 360;
-        } else if (difference < -180) {
-            difference += 360;
-        }
-        double angle = start + ratio * difference;
-        if (angle < 0) {
-            return angle + 360;
-        }
-        return angle >= 360 ? angle - 360 : angle;
+        return start + ratio * difference;
     }
 }

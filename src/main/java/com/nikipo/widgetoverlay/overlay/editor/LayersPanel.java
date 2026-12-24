@@ -7,7 +7,8 @@ import com.nikipo.widgetoverlay.overlay.model.OverlayDocument;
 import com.nikipo.widgetoverlay.overlay.model.WidgetInstance;
 import com.nikipo.widgetoverlay.ui.control.Symbol;
 import com.nikipo.widgetoverlay.ui.control.SymbolButton;
-import javafx.beans.Observable;
+import javafx.beans.InvalidationListener;
+import javafx.beans.WeakInvalidationListener;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
@@ -32,6 +33,8 @@ public final class LayersPanel extends ScrollPane {
     private final WidgetRegistry registry;
     private final Consumer<WidgetInstance> onDelete;
     private final VBox rows = new VBox();
+    /** The document outlives the editor and holds this only weakly, so that a closed panel is not kept. */
+    private final InvalidationListener widgetsListener = observable -> refresh();
 
     public LayersPanel(OverlayDocument document, EditorState state, CommandStack commands, WidgetRegistry registry,
                        Consumer<WidgetInstance> onDelete) {
@@ -43,7 +46,7 @@ public final class LayersPanel extends ScrollPane {
         setFitToWidth(true);
         setHbarPolicy(ScrollBarPolicy.NEVER);
         setContent(rows);
-        document.getWidgets().addListener((Observable observable) -> refresh());
+        document.getWidgets().addListener(new WeakInvalidationListener(widgetsListener));
         refresh();
     }
 

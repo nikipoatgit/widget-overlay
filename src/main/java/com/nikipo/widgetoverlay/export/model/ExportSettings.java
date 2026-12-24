@@ -48,6 +48,8 @@ public final class ExportSettings {
     }
 
     private static final double UHD_PIXELS = 3840 * 2160;
+    /** The AV1 encoder for the processor accepts no more. */
+    private static final double MAX_AV1_BITRATE = 100_000_000;
 
     private Resolution resolution = Resolution.SOURCE;
     private double frameRate;
@@ -94,6 +96,9 @@ public final class ExportSettings {
         double rate = frameRate > 0 ? frameRate : sourceFrameRate;
         double bitrate = quality == Quality.CUSTOM ? customMbps * 1_000_000
                 : usualBitrate(width, height, rate) * quality.factor * codec.bitrateFactor();
+        if (codec == VideoCodec.AV1) {
+            bitrate = Math.min(bitrate, MAX_AV1_BITRATE);
+        }
         return new OutputFormat(width, height, rate, Math.round(bitrate));
     }
 
