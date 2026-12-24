@@ -21,6 +21,7 @@ Set by the project owner; follow them in all new work.
 
 The documentation is written for people and is the only description of the code, so nothing is repeated here. **Read the page of a module before changing it, and update it together with the code.**
 
+- `docs/install.md` and `docs/use.md`: for the people who use the app
 - `docs/modules/`: `project`, `telemetry`, `media`, `overlay`, `export` and `ui`, with the traps of each module
 - `docs/how-to.md`: adding a widget, style, setting, log format or page
 - `docs/testing.md`: what to test for which change, and the list for a release
@@ -47,4 +48,4 @@ The basics:
 
 There are no UI tests. `BinParserTest` and `ProjectStoreTest` read the real log `src/test/resources/logs/arduplane.bin`, so keep that file.
 
-README.md is empty on purpose; the owner will decide what goes in.
+README.md is short on purpose: what the app is, how to install and use it, and where the documentation is.

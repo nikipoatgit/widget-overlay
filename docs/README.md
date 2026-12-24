@@ -1,6 +1,7 @@
-# Documentation
+# Documentation for developers
 
-For everyone who works on this app. Read the first two pages before your first change.
+For everyone who works on this app. To use it, read [Install the app](install.md) and
+[Make your first video](use.md). Read the first two pages before your first change.
 
 | Page | Answers |
 |---|---|
@@ -24,5 +25,5 @@ One page for each module:
 | [Export](modules/export.md) | `export` | Writing the finished video |
 | [User interface](modules/ui.md) | `ui` | Window, pages, controls and theme |
 
-[design/](design/) holds the original plan from before the app was written. It is history: many names in it do
+[design/](https://github.com/nikipoatgit/widget-overlay/tree/main/docs/design) holds the original plan from before the app was written. It is history: many names in it do
 not exist.

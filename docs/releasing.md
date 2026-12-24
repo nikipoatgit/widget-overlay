@@ -82,6 +82,7 @@ Java of Ubuntu, for example, it needs packages that Debian does not have.
 5. GitHub builds the installers and creates a **draft** release. It must have five files: two `.deb`, one
    `.exe` and two `.dmg`. Check them, replace the text with the changelog, and
    publish it.
+6. Publish the documentation: **Actions > Documentation > Run workflow**.
 
 If a release is broken, do not replace its files. Fix the error and release the next version.
 
