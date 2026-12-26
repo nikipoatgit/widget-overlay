@@ -3,11 +3,16 @@
 Puts the data of an ArduPilot flight log on your flight video: speed, height, horizon, map, battery and more. Runs on
 Windows, macOS and Linux.
 
+<p align="center">
+  <a href="test_sample/sampleTest1%20overlay.mp4"><img src="test_sample/overlay-preview.webp" width="480" alt="Flight video with widgets for speed, height, heading, battery and map"></a><br>
+  <a href="test_sample/sampleTest1%20overlay.mp4">Sample video in full quality</a>
+</p>
+
 ## Install
 
 Download the file for your computer from the [Releases page](https://github.com/nikipoatgit/widget-overlay/releases) and
 open it. On Debian and Ubuntu, run `sudo apt install ./Widget-Overlay-*.deb`. Windows and macOS warn about the app,
-because it is not signed; [this is how to allow it](docs/install.md#if-the-system-warns-you).
+because it is not signed; [this is how to allow it](https://nikipoatgit.github.io/widget-overlay/docs/install.html#if-the-system-warns-you).
 
 ## Use
 
@@ -16,12 +21,16 @@ because it is not signed; [this is how to allow it](docs/install.md#if-the-syste
 3. Match the two in the **Sync** tab, and place your widgets.
 4. Export the video.
 
-The [guide](docs/use.md) explains each step.
+The [guide](https://nikipoatgit.github.io/widget-overlay/docs/use.html) explains each step.
+
+<p align="center">
+  <a href="test_sample/overlay-editor.png"><img src="test_sample/overlay-editor.png" height="200" alt="Placing widgets on the video"></a>
+  <a href="test_sample/export-settings.png"><img src="test_sample/export-settings.png" height="200" alt="Export settings"></a>
+</p>
 
 ## Documentation
 
-**[Read the documentation](https://nikipoatgit.github.io/widget-overlay/)**: how to use the app and how the code works. The
-same pages are in [`docs/`](docs/README.md).
+**[Read the documentation](https://nikipoatgit.github.io/widget-overlay/)**: how to use the app and how the code works.
 
 To run the app from its code, you need Java 21:
 
@@ -29,4 +38,4 @@ To run the app from its code, you need Java 21:
 ./gradlew run
 ```
 
-[Contributing](CONTRIBUTING.md) explains how to hand in a change. Licensed under the [GPLv3](LICENSE).
+[Contributing](https://nikipoatgit.github.io/widget-overlay/CONTRIBUTING.html) explains how to hand in a change. Licensed under the [GPLv3](LICENSE).
