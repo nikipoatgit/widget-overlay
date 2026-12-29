@@ -31,6 +31,7 @@ classDiagram
     Reading <|.. AttitudeReading
     Reading <|.. StatusReading
     Reading <|.. PositionReading
+    Reading <|.. PictureReading
     WidgetStyle --> StyleProperty : offers
     StyleProperty --> Section : grouped in the inspector
     WidgetRenderer ..> WidgetStyle : paints to an image
@@ -42,12 +43,16 @@ classDiagram
 - A `Subject` says what is to be shown: the kind of value, its reading, icon and usual limits.
 - `resources/gallery.json` lists the styles for each kind of value, in the order of the gallery. The first one of a
   category is used for new widgets, and `first` names another one for single widgets. Every category needs at least one
-  style for every kind.
+  style for every kind, except for `MESSAGE`, `STICKS`, `CHANNELS`, `SURFACES` and `WAYPOINT`. These have Glass, Minimal
+  and HUD, and the gallery offers only the categories that a widget has.
 - A `Reading` turns the raw value into what is shown. Every number has a multiplier and an offset (`Adjustment`), so
   users can correct it. The offset is in the unit that is shown, such as feet. Corrected directions stay from 0 to 360,
   and roll from -180 to 180.
 - `WidgetInstance.properties` holds only what the user changed. Styles that use the same key share the value when the
   user switches between them. Use another key where that makes no sense.
+- `PictureReading` is for values without a text, such as the map, the sticks and the channels.
+- An empty text means that there is nothing to show now, such as between two messages. `BaseStyle` then draws nothing. The
+  editor shows `--` instead, so that the widget can be moved.
 - `NaN` and `null` mean "no value". Show `--`, and never something that looks real, such as a needle at zero.
 
 ## Widget files
@@ -78,8 +83,9 @@ A widget file describes one style as JSON. `StyleFile` reads it and refuses ever
 - `BaseStyle` draws background, border and shadow. A file only describes its content and its `panel`. **Never put a
   plate of your own behind the content.**
 - Read settings with `StyleInput.get`, never their default. The defaults of scales follow the unit system.
-- `applies` in a file hides settings that change nothing at the moment. It may depend on other settings, but not on the
-  telemetry value, or controls would come and go during playback.
+- `applies` in a file hides settings that change nothing at the moment. It may depend on other settings and on whether
+  the log has the data (`HAS_WAYPOINTS`, `HAS_WANTED`), but never on a value that changes during playback, or controls
+  would come and go.
 - Every colour has an opacity slider, so respect the alpha of colours. Blend with `Drawing.mix`, and draw lines made of
   overlapping parts with `Drawing.joined`.
 - `Lettering` switches to Noto Sans for text that its font cannot show, such as Cyrillic. None of the

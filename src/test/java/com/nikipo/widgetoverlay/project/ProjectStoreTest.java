@@ -84,6 +84,22 @@ class ProjectStoreTest {
     }
 
     @Test
+    void savesTheNewerWidgets() throws IOException {
+        Project project = new Project(null);
+        WidgetInstance widget = new WidgetInstance("w1", TelemetryCapability.RC_CHANNELS);
+        widget.setStyle("hudChannels");
+        widget.setProperty("label", "RECEIVER");
+        project.getOverlay().getWidgets().add(widget);
+        Path file = directory.resolve("project.json");
+        ProjectStore.save(project, file);
+
+        WidgetInstance opened = ProjectStore.load(file).getOverlay().getWidgets().getFirst();
+        assertEquals(TelemetryCapability.RC_CHANNELS, opened.getCapability());
+        assertEquals("hudChannels", opened.getStyle());
+        assertEquals("RECEIVER", opened.getProperties().get("label"));
+    }
+
+    @Test
     void supportsProjectsWithoutVideo() throws IOException {
         Path file = directory.resolve("project.json");
         ProjectStore.save(new Project(null), file);

@@ -73,7 +73,9 @@ public final class OverlayEditorView extends BorderPane implements AutoCloseable
         VBox.setVgrow(stage, Priority.ALWAYS);
         video.getStyleClass().add("overlay-video-column");
         tools = new OverlayToolsPanel(telemetry, document, state, registry, commands, player,
-                (type, style) -> canvas.add(type, style, synchronizer.currentValue(type)), this::delete);
+                (type, style) -> canvas.add(type, style, synchronizer.currentValue(type),
+                        telemetry.isEstimated(type.capability())),
+                this::delete);
         SplitPane left = new SplitPane(video, tools);
         left.setOrientation(Orientation.VERTICAL);
         left.setDividerPositions(0.72);

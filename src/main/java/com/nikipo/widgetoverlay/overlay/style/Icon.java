@@ -26,7 +26,21 @@ public enum Icon {
             lines(14, 16, 18, 20, 21, 17, 17, 13), new Arc2D.Double(3, 13, 8, 8, 180, 90, Arc2D.OPEN)),
     WIND(hook(3, 9, 14, -1), hook(3, 13, 19, -1), hook(3, 17, 12, 1)),
     SIGNAL(new Arc2D.Double(2, 6, 20, 20, 45, 90, Arc2D.OPEN), new Arc2D.Double(6, 10, 12, 12, 45, 90, Arc2D.OPEN),
-            new Ellipse2D.Double(11.5, 17, 1, 1));
+            new Ellipse2D.Double(11.5, 17, 1, 1)),
+    THROTTLE(new RoundRectangle2D.Double(8.5, 2.5, 7, 19, 7, 7), lines(4, 9, 20, 9)),
+    G_FORCE(lines(12, 3, 12, 15), lines(7, 10, 12, 15, 17, 10), lines(4, 20, 20, 20)),
+    VIBRATION(lines(2, 12, 5.5, 12, 8, 5, 12, 19, 16, 5, 18.5, 12, 22, 12)),
+    CHIP(new RoundRectangle2D.Double(6, 6, 12, 12, 3, 3), lines(10, 6, 10, 2.5), lines(14, 6, 14, 2.5),
+            lines(10, 18, 10, 21.5), lines(14, 18, 14, 21.5), lines(6, 10, 2.5, 10), lines(6, 14, 2.5, 14),
+            lines(18, 10, 21.5, 10), lines(18, 14, 21.5, 14)),
+    TEMPERATURE(new Arc2D.Double(8, 13.5, 8, 8, 120, 300, Arc2D.OPEN), lines(10, 14, 10, 4.5),
+            new Arc2D.Double(10, 2.5, 4, 4, 0, 180, Arc2D.OPEN), lines(14, 4.5, 14, 14)),
+    MESSAGE(lines(3, 4, 21, 4, 21, 16, 12, 16, 7, 21, 7, 16, 3, 16, 3, 4)),
+    STICKS(new RoundRectangle2D.Double(2, 7, 9, 10, 3, 3), new RoundRectangle2D.Double(13, 7, 9, 10, 3, 3),
+            new Ellipse2D.Double(6, 9.5, 1, 1), new Ellipse2D.Double(18, 12, 1, 1)),
+    CHANNELS(lines(4, 20, 4, 10), lines(9.3, 20, 9.3, 4), lines(14.6, 20, 14.6, 13), lines(20, 20, 20, 7)),
+    SURFACES(lines(2, 7, 22, 7, 22, 13, 2, 13, 2, 7), lines(12, 13, 13, 18, 20, 18, 19, 13)),
+    WAYPOINT(lines(6, 21, 6, 3), lines(6, 4, 19, 4, 15.5, 8.5, 19, 13, 6, 13));
 
     private static final double GRID = 24;
 

@@ -19,6 +19,7 @@ Press **Next**.
 ## 2. Choose the log
 
 Widgets whose data is missing in the log are grey and cannot be added.
+A label with "EST." means that the value was calculated and not measured, such as the airspeed without a sensor.
 
 Every program writes `.csv` files differently, so the app asks which column holds which value and in which unit. It fills
 in its best guess. Compare the examples on the right, in metric units, with what you know about the flight, correct what

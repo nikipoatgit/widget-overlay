@@ -4,8 +4,10 @@ import com.nikipo.widgetoverlay.overlay.model.UnitSystem;
 import com.nikipo.widgetoverlay.overlay.widget.Attitude;
 import com.nikipo.widgetoverlay.overlay.widget.Position;
 import com.nikipo.widgetoverlay.overlay.widget.Section;
+import com.nikipo.widgetoverlay.overlay.widget.Sticks;
 import com.nikipo.widgetoverlay.overlay.widget.StyleInput;
 import com.nikipo.widgetoverlay.overlay.widget.StyleProperty.NumberProperty;
+import com.nikipo.widgetoverlay.overlay.widget.Target;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
@@ -70,6 +72,28 @@ class ReadingTest {
         assertEquals("-10°  /  7°", new AttitudeReading().text(input));
         assertEquals("170°  /  0°", new AttitudeReading().text(
                 input(new Attitude(-170, 0), Map.of("rollOffset", -20.0))), "roll stays from -180 to 180");
+    }
+
+    @Test
+    void correctsTheWantedAttitudeLikeTheRealOne() {
+        StyleInput input = input(new Attitude(10, 5, 175, -4), Map.of("rollOffset", 10.0, "pitchMultiplier", 2.0));
+        assertEquals(new Attitude(20, 10, -175, -8), AttitudeReading.attitude(input));
+        assertFalse(AttitudeReading.attitude(input(new Attitude(10, 5), Map.of("rollOffset", 10.0))).hasWanted());
+    }
+
+    @Test
+    void showsTheDistanceOfATarget() {
+        NumberReading reading = new NumberReading("WAYPOINT", "m", 0);
+        assertEquals("250", reading.text(input(new Target(250, -30), Map.of())));
+        assertEquals("820", reading.text(new StyleInput(new Target(250, -30), Map.of(), UnitSystem.IMPERIAL)));
+        assertEquals("--", reading.text(input(null, Map.of())));
+    }
+
+    @Test
+    void picturesHaveNoText() {
+        PictureReading reading = new PictureReading("STICKS", Sticks.class);
+        assertEquals("", reading.text(input(new Sticks(0, 0, 0, 0), Map.of())));
+        assertEquals("--", reading.text(input(null, Map.of())));
     }
 
     @Test

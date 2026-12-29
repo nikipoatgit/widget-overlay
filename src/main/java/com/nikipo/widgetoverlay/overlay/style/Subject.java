@@ -27,7 +27,16 @@ public record Subject(Kind kind, Reading reading, Icon icon, boolean right, doub
         STATE(false),
         ATTITUDE(false),
         POSITION(false),
-        MAP(false);
+        MAP(false),
+        /** Whole sentences that are shown for a while, and often nothing. */
+        MESSAGE(false),
+        STICKS(false),
+        /** Channels of the receiver or of the outputs. */
+        CHANNELS(false),
+        /** Control surfaces. */
+        SURFACES(false),
+        /** Distance and direction of a target. */
+        WAYPOINT(false);
 
         private final boolean scale;
 

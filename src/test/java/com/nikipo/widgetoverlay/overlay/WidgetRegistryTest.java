@@ -7,6 +7,11 @@ import java.util.HashSet;
 import java.nio.file.Path;
 import java.nio.file.Files;
 import java.io.IOException;
+import com.nikipo.widgetoverlay.overlay.widget.Channels;
+import com.nikipo.widgetoverlay.overlay.widget.Channels.Channel;
+import com.nikipo.widgetoverlay.overlay.widget.Sticks;
+import com.nikipo.widgetoverlay.overlay.widget.Surfaces;
+import com.nikipo.widgetoverlay.overlay.widget.Target;
 import com.nikipo.widgetoverlay.overlay.widget.StyleCategory;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -60,6 +65,47 @@ class WidgetRegistryTest {
         assertEquals("RTK FIXED", registry.get(TelemetryCapability.GPS).sample(telemetry, 0));
         // One degree of longitude at the equator is about 111.2 km.
         assertEquals(111_195, (double) registry.get(TelemetryCapability.HOME).sample(telemetry, 0), 1);
+    }
+
+    @Test
+    void readsTheControls() {
+        Telemetry t = new Telemetry();
+        t.addChannel(TelemetryCapability.RC_CHANNELS, 3, 0, 1200);
+        t.addChannel(TelemetryCapability.RC_CHANNELS, 7, 0, 0);
+        t.addChannel(TelemetryCapability.RC_CHANNELS, 7, 10, 1800);
+        t.rcChannels.name(3, "Throttle");
+        t.addExtra(TelemetryCapability.RC_STICKS, t.stickRoll, 0, 0.5f);
+        t.addExtra(TelemetryCapability.CONTROL_SURFACES, t.flap, 0, 1f);
+
+        assertEquals(new Channels(List.of(new Channel(3, "Throttle", 1200), new Channel(7, "CH 7", Double.NaN))),
+                registry.get(TelemetryCapability.RC_CHANNELS).sample(t, 0));
+        assertNull(registry.get(TelemetryCapability.SERVO_OUTPUTS).sample(t, 0));
+        assertEquals(new Sticks(0.5, Double.NaN, Double.NaN, Double.NaN),
+                registry.get(TelemetryCapability.RC_STICKS).sample(t, 0));
+        assertEquals(new Surfaces(Double.NaN, Double.NaN, Double.NaN, 1),
+                registry.get(TelemetryCapability.CONTROL_SURFACES).sample(t, 0));
+    }
+
+    @Test
+    void measuresTheDirectionOfTheTargetFromTheNose() {
+        Telemetry t = new Telemetry();
+        t.add(TelemetryCapability.HEADING, t.heading, 0, 350f);
+        for (int i = 0; i < 2; i++) {
+            t.addExtra(TelemetryCapability.WAYPOINT, t.targetDistance, i * 10, i == 0 ? 80f : Float.NaN);
+            t.addExtra(TelemetryCapability.WAYPOINT, t.targetBearing, i * 10, i == 0 ? 20f : Float.NaN);
+        }
+        assertEquals(new Target(80, 30), registry.get(TelemetryCapability.WAYPOINT).sample(t, 0));
+        assertNull(registry.get(TelemetryCapability.WAYPOINT).sample(t, 10));
+    }
+
+    @Test
+    void theHorizonKnowsTheWantedAttitude() {
+        Telemetry t = new Telemetry();
+        t.add(TelemetryCapability.ROLL_PITCH, t.roll, 0, 1f);
+        t.add(TelemetryCapability.ROLL_PITCH, t.pitch, 0, 2f);
+        t.wantedRoll.add(0, 3f);
+        t.wantedPitch.add(0, 4f);
+        assertEquals(new Attitude(1, 2, 3, 4), registry.get(TelemetryCapability.ROLL_PITCH).sample(t, 0));
     }
 
     @Test

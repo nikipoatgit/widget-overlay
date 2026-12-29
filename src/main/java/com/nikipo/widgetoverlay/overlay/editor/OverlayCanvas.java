@@ -104,10 +104,19 @@ public final class OverlayCanvas extends Pane {
         return view;
     }
 
-    /** Adds a widget at its usual place and selects it. */
-    public void add(WidgetType type, WidgetStyle style, Object value) {
+    /**
+     * Adds a widget at its usual place and selects it.
+     *
+     * @param estimated whether the label should say that nothing measured the value
+     */
+    public void add(WidgetType type, WidgetStyle style, Object value, boolean estimated) {
         WidgetInstance widget = new WidgetInstance(UUID.randomUUID().toString(), type.capability());
         widget.setStyle(style.id());
+        if (estimated) {
+            type.styles().stream().flatMap(one -> one.properties().stream())
+                    .filter(property -> property.key().equals("label")).findFirst()
+                    .ifPresent(label -> widget.setProperty("label", label.defaultValue() + " EST."));
+        }
         values.put(widget.getId(), value);
         WidgetPlacer.place(widget, type, document.getWidgets(),
                 other -> WidgetRenderer.size(style(other), input(other), getWidth(), getHeight()),
@@ -122,7 +131,9 @@ public final class OverlayCanvas extends Pane {
 
     /** What a widget shows now. */
     StyleInput input(WidgetInstance widget) {
-        return new StyleInput(values.get(widget.getId()), widget.getProperties(), document.getUnitSystem());
+        Object value = values.get(widget.getId());
+        // Between two messages the video shows nothing, but here the user must be able to move the widget.
+        return new StyleInput("".equals(value) ? null : value, widget.getProperties(), document.getUnitSystem());
     }
 
     private void render(WidgetInstance widget, WidgetView view) {

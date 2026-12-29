@@ -22,5 +22,14 @@ Checked on 2026-12-25. Remove entries as they are fixed.
 - The guesses for CSV columns were made from the usual names of other programs, not from their real files.
 - The default range of the voltage widget (9.9 to 12.6 V) fits a 3S battery. The number of cells is not detected.
 - The times of **Takeoff**, **Landing**, **Starts moving** and **Throttle up** in **Sync** can be wrong by a second or more,
-  because they come from a quick change of height, speed and throttle. `.csv` logs have no **Throttle up**.
+  because they come from a quick change of height, speed and throttle. `.csv` logs need a matched throttle column for
+  **Throttle up**.
+- G-force comes from the slow `IMU` records, about two in a second, so short peaks are missing.
+- Waypoints of a mission were tested only with invented logs, because no real log at hand has a mission.
+- The `.tlog` messages for sticks, outputs, target, battery used, vibration, G-force, messages of the autopilot, angle of
+  attack and sideslip were tested only with packets that follow the MAVLink definition, not with a real file.
+- That the yaw stick to the right gives the higher pulse is assumed, as for ArduPilot without `RC4_REVERSED`.
+- Control surfaces show the commands of the autopilot. What the servos really do is not in the log.
+- Battery power is wrong if the autopilot measures the voltage wrongly. The multiplier in the settings corrects it.
+- Widgets of estimated values that a project already had are not marked with "EST.", and **Reset style** removes the mark.
 - `BinParser` assumes that RSSI is a fraction from 0 to 1. The sample log has no RSSI, so this is unverified.

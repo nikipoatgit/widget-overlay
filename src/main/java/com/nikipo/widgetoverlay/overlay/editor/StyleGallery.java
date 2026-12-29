@@ -51,12 +51,13 @@ final class StyleGallery extends Button {
     private void open() {
         FlowPane filter = new FlowPane(4, 4);
         ToggleGroup group = new ToggleGroup();
-        for (StyleCategory category : StyleCategory.values()) {
+        List<StyleCategory> categories = type.styles().stream().map(WidgetStyle::category).distinct().sorted().toList();
+        for (StyleCategory category : categories) {
             filter.getChildren().add(categoryButton(category.toString(), List.of(category), group,
                     category == current.category()));
         }
         filter.getChildren().add(categoryButton("All (" + type.styles().size() + ")",
-                List.of(StyleCategory.values()), group, false));
+                categories, group, false));
 
         ScrollPane list = new ScrollPane(previews);
         list.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);

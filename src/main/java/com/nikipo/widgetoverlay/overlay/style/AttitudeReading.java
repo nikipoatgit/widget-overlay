@@ -22,7 +22,9 @@ public final class AttitudeReading implements Reading {
     public static Attitude attitude(StyleInput input) {
         return input.value() instanceof Attitude raw && Double.isFinite(raw.roll()) && Double.isFinite(raw.pitch())
                 ? new Attitude(Math.IEEEremainder(ROLL.apply(input, raw.roll()), 360),
-                        PITCH.apply(input, raw.pitch()))
+                        PITCH.apply(input, raw.pitch()),
+                        Math.IEEEremainder(ROLL.apply(input, raw.wantedRoll()), 360),
+                        PITCH.apply(input, raw.wantedPitch()))
                 : null;
     }
 

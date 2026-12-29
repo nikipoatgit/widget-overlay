@@ -6,6 +6,7 @@ import com.nikipo.widgetoverlay.telemetry.TelemetryCapability;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.function.BiFunction;
 
 /**
@@ -18,6 +19,8 @@ import java.util.function.BiFunction;
  */
 public record WidgetType(TelemetryCapability capability, double x, double y,
                          BiFunction<Telemetry, Long, Object> sampler, List<WidgetStyle> styles) {
+
+    private static final Set<String> ABBREVIATIONS = Set.of("gps", "rssi", "rc");
 
     public Object sample(Telemetry telemetry, long timeUs) {
         return sampler.apply(telemetry, timeUs);
@@ -41,15 +44,13 @@ public record WidgetType(TelemetryCapability capability, double x, double y,
     }
 
     public String name() {
-        if (capability == TelemetryCapability.GPS || capability == TelemetryCapability.RSSI) {
-            return capability.name();
-        }
         StringBuilder result = new StringBuilder();
         for (String word : capability.name().toLowerCase(Locale.ROOT).split("_", -1)) {
             if (!result.isEmpty()) {
                 result.append(' ');
             }
-            result.append(Character.toUpperCase(word.charAt(0))).append(word.substring(1));
+            result.append(ABBREVIATIONS.contains(word) ? word.toUpperCase(Locale.ROOT)
+                    : Character.toUpperCase(word.charAt(0)) + word.substring(1));
         }
         return result.toString();
     }

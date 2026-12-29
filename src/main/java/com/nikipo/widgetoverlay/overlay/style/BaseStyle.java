@@ -134,6 +134,9 @@ public abstract class BaseStyle implements WidgetStyle {
 
     @Override
     public final void paint(Graphics2D g, StyleInput input) {
+        if ("".equals(input.value())) {
+            return; // there is nothing to show now, such as between two messages
+        }
         Size size = size(input);
         Shape shape = panelShape(input, size.width(), size.height());
         if (panel.shown(input)) {

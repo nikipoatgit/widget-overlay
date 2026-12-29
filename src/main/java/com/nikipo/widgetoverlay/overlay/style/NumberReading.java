@@ -5,12 +5,13 @@ import com.nikipo.widgetoverlay.overlay.widget.StyleInput;
 import com.nikipo.widgetoverlay.overlay.widget.StyleProperty;
 import com.nikipo.widgetoverlay.overlay.widget.StyleProperty.NumberProperty;
 import com.nikipo.widgetoverlay.overlay.widget.StyleProperty.TextProperty;
+import com.nikipo.widgetoverlay.overlay.widget.Target;
 
 import java.util.List;
 import java.util.Locale;
 
 /**
- * A single number with unit and decimals.
+ * A single number with unit and decimals. Of a target it is the distance.
  *
  * @param direction whether the number is a compass direction, which stays from 0 to 360 when it is corrected
  */
@@ -35,7 +36,8 @@ public record NumberReading(TextProperty label, TextProperty unit, NumberPropert
 
     /** The number as displayed, after the user's correction and unit system, or NaN when there is none. */
     public double value(StyleInput input) {
-        if (!(input.value() instanceof Number number)) {
+        Object shown = input.value() instanceof Target target ? target.distance() : input.value();
+        if (!(shown instanceof Number number)) {
             return Double.NaN;
         }
         // The offset is added last, so it is in the unit that the user sees.

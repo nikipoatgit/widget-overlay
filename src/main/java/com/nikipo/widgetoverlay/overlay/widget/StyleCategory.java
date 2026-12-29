@@ -1,6 +1,6 @@
 package com.nikipo.widgetoverlay.overlay.widget;
 
-/** Families of styles that look good together. Every widget has at least one style in each. */
+/** Families of styles that look good together. Most widgets have at least one style in each. */
 public enum StyleCategory {
     /** Smoked see-through panels with a bright rim. */
     GLASS("Glass"),

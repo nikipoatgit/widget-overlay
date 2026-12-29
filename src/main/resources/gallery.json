@@ -75,7 +75,23 @@
       "launchMap", "launchRange", "launchTrack", "broadcastRoute", "broadcastFollow", "racingCircuit",
       "racingRadar", "racingSpeedMap", "cockpitNav", "radar", "cockpitChart", "classicMap", "classicFollow",
       "hudMap", "hudRadar"
-    ]
+    ],
+    "MESSAGE": ["glassMessage", "minimalMessage", "hudMessage"],
+    "STICKS": ["glassSticks", "minimalSticks", "hudSticks"],
+    "CHANNELS": ["glassChannels", "minimalChannels", "hudChannels"],
+    "SURFACES": ["glassSurfaces", "minimalSurfaces", "hudSurfaces"],
+    "WAYPOINT": ["glassWaypoint", "minimalWaypoint", "hudWaypoint"]
   },
-  "first": {"BATTERY_CURRENT": "hudBracket", "WIND_SPEED": "hudBracket"}
+  "first": {
+    "BATTERY_CURRENT": "hudBracket",
+    "WIND_SPEED": "hudBracket",
+    "THROTTLE": "hudBracket",
+    "BATTERY_USED": "hudBracket",
+    "BATTERY_POWER": "hudBracket",
+    "G_FORCE": "hudBracket",
+    "VIBRATION": "hudBracket",
+    "GPS_ACCURACY": "hudBracket",
+    "AUTOPILOT_LOAD": "hudBracket",
+    "AUTOPILOT_TEMPERATURE": "hudBracket"
+  }
 }

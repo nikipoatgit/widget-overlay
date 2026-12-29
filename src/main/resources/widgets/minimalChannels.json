@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "id": "minimalChannels",
+  "version": 1,
+  "name": "Channel bars",
+  "category": "MINIMAL",
+  "kinds": ["CHANNELS"],
+  "panel": {"shown": false, "color": "#0f172a99", "round": false, "corners": 14, "padding": 16},
+  "flip": false,
+  "settings": [
+    {"group": "reading"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffe6", "section": "COLORS"}
+  ],
+  "applies": [],
+  "content": {"part": "column", "gap": 12,
+    "parts": [
+      {"part": "text", "show": "LABEL", "font": "Caption", "size": 20, "color": "$labelColor"}
+    ]}
+}

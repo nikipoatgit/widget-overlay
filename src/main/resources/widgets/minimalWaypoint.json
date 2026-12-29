@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "id": "minimalWaypoint",
+  "version": 1,
+  "name": "Arrow",
+  "category": "MINIMAL",
+  "kinds": ["WAYPOINT"],
+  "panel": {"shown": false, "color": "#0f172a99", "round": false, "corners": 14, "padding": 16},
+  "flip": false,
+  "settings": [
+    {"group": "reading"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffe6", "section": "COLORS"}
+  ],
+  "applies": [],
+  "content": {"part": "column", "gap": 12,
+    "parts": [
+      {"part": "text", "show": "LABEL", "font": "Caption", "size": 20, "color": "$labelColor"},
+      {"part": "text", "show": "VALUE", "font": "Inter", "size": 34, "color": "$textColor", "unit": {"size": 0.52, "gap": 7}}
+    ]}
+}

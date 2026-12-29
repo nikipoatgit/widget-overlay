@@ -80,6 +80,9 @@ final class Parts {
             part("map", MapPart::new),
             // Distances around the aircraft on a map that follows it.
             part("rangeRings", RangeRingsPart::new),
+            part("stick", StickPart::new),
+            part("channelBars", ChannelBarsPart::new),
+            part("wantedAttitude", WantedAttitudePart::new),
             part("grid", GridPart::new), // Repeats another part in rows and columns
             part("tape", TapePart::new));
 

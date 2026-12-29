@@ -12,6 +12,16 @@ import static org.junit.jupiter.api.Assertions.*;
 class WidgetTypeTest {
 
     @Test
+    void writesAbbreviationsInCapitals() {
+        WidgetRegistry registry = new WidgetRegistry();
+        assertEquals("GPS", registry.get(TelemetryCapability.GPS).name());
+        assertEquals("GPS Accuracy", registry.get(TelemetryCapability.GPS_ACCURACY).name());
+        assertEquals("RSSI", registry.get(TelemetryCapability.RSSI).name());
+        assertEquals("RC Sticks", registry.get(TelemetryCapability.RC_STICKS).name());
+        assertEquals("Height Above Ground", registry.get(TelemetryCapability.HEIGHT_ABOVE_GROUND).name());
+    }
+
+    @Test
     void unknownStylesFallBackToTheStandardOne() {
         WidgetType type = new WidgetRegistry().get(TelemetryCapability.GROUND_SPEED);
         assertEquals("tape", type.style("tape").id());

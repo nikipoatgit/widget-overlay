@@ -1,0 +1,22 @@
+{
+  "format": 1,
+  "id": "glassWaypoint",
+  "version": 1,
+  "name": "Arrow",
+  "category": "GLASS",
+  "kinds": ["WAYPOINT"],
+  "panel": {"shown": true, "color": "#10151e99", "round": false, "corners": 24, "padding": 18},
+  "flip": false,
+  "settings": [
+    {"group": "reading"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffd9", "section": "COLORS"},
+    {"group": "glass"}
+  ],
+  "applies": [],
+  "content": {"part": "column", "gap": 12,
+    "parts": [
+      {"part": "text", "show": "LABEL", "font": "Caption", "size": 20, "color": "$labelColor"},
+      {"part": "text", "show": "VALUE", "font": "Inter", "size": 34, "color": "$textColor", "unit": {"size": 0.52, "gap": 7}}
+    ]}
+}

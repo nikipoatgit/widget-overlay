@@ -15,7 +15,7 @@ It gets a style in every category without extra work. Tests: `WidgetRegistryTest
 1. Add it to `TelemetryCapability`.
 2. Add a time series to `Telemetry` with the right interpolation: `LINEAR` for quantities, `ANGLE` for directions,
    `NONE` for counts.
-3. Fill it in each parser whose format has it, with `Telemetry.add`. For CSV files, add it to `CsvField` with its usual
+3. Fill it in each parser whose format has it, with `Telemetry.addExtra`, which keeps the start of the log. For CSV files, add it to `CsvField` with its usual
    column names, and to `CsvParser.add`.
 4. Add a widget as described above. `WidgetRegistryTest` fails until every capability has one.
 5. Raise the version of the project file, because older apps do not know the new name. See

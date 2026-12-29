@@ -13,7 +13,7 @@ import java.util.function.ToDoubleFunction;
  * For a map, the scale is the whole route and the value is the distance flown.
  *
  * <p>With "towards" (MAXIMUM or MINIMUM) the scale begins at zero and ends there, for widgets that show climbing and
- * sinking apart. With "by" (ROLL or PITCH) it shows an angle from the middle, over "range" degrees in all.
+ * sinking apart. With "by" (such as ROLL or AILERON, see {@link Angle}) it shows an angle from the middle, over "range" degrees in all.
  *
  * <p>Otherwise it is a {@link StraightScale}, which may go around zero.
  *
