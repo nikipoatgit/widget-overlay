@@ -9,11 +9,165 @@
   "flip": false,
   "settings": [
     {"group": "reading"},
-    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffe6", "section": "COLORS"}
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": false, "section": "CONTENT"},
+    {"key": "sticks.mode", "type": "choice", "label": "Transmitter mode", "default": "Mode 2",
+      "options": ["Mode 1", "Mode 2", "Mode 3", "Mode 4"], "section": "CONTENT"},
+    {"key": "minimalSticks.names", "type": "flag", "label": "Show names", "default": false, "section": "CONTENT"},
+    {"key": "minimalSticks.size", "type": "number", "label": "Stick size", "default": 150, "min": 100, "max": 600,
+      "step": 10, "section": "LAYOUT"},
+    {"key": "minimalSticks.gap", "type": "number", "label": "Space between the sticks", "default": 56, "min": 0,
+      "max": 1600, "step": 4, "section": "LAYOUT"},
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#f2d3a2ff", "section": "COLORS"},
+    {"key": "minimalSticks.lines", "type": "color", "label": "Lines", "default": "#ffffffb3", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffe6", "section": "COLORS"},
+    {"key": "minimalSticks.font", "type": "choice", "label": "Font", "default": "Inter", "section": "TEXT"},
+    {"key": "minimalSticks.labelSize", "type": "number", "label": "Label size", "default": 14, "min": 8,
+      "max": 60, "step": 1, "section": "TEXT"},
+    {"key": "minimalSticks.dotSize", "type": "number", "label": "Dot size", "default": 18, "min": 4, "max": 60,
+      "step": 2, "section": "DETAILS"},
+    {"key": "minimalSticks.lineWidth", "type": "number", "label": "Line width", "default": 2, "min": 1, "max": 12,
+      "step": 1, "section": "DETAILS"},
+    {"key": "minimalSticks.frame", "type": "flag", "label": "Show frame", "default": false, "section": "DETAILS"},
+    {"key": "minimalSticks.trail", "type": "flag", "label": "Line to the middle", "default": false,
+      "section": "DETAILS"}
   ],
-  "applies": [],
-  "content": {"part": "column", "gap": 12,
+  "applies": [
+    {"when": "$showLabel", "settings": ["label"]},
+    {"when": {"any": ["$showLabel", "$minimalSticks.names"]},
+      "settings": ["labelColor", "minimalSticks.labelSize", "minimalSticks.font"]}
+  ],
+  "content": {"part": "column", "align": "Center", "gap": 18,
     "parts": [
-      {"part": "text", "show": "LABEL", "font": "Caption", "size": 20, "color": "$labelColor"}
+      {"part": "text", "show": "LABEL", "when": "$showLabel", "font": "$minimalSticks.font",
+        "size": "$minimalSticks.labelSize", "spacing": 0.05, "color": "$labelColor"},
+      {"part": "row", "gap": "$minimalSticks.gap",
+        "parts": [
+          {"part": "column", "align": "Center", "gap": "$minimalSticks.gap",
+            "parts": [
+              {"part": "group", "width": "$minimalSticks.size", "height": "$minimalSticks.size",
+                "parts": [
+                  {"part": "rectangle", "when": "$minimalSticks.frame", "width": "$minimalSticks.size",
+                    "height": "$minimalSticks.size", "line": "$minimalSticks.lineWidth",
+                    "color": "$minimalSticks.lines"},
+                  {"part": "group", "x": {"setting": "$minimalSticks.size", "times": 0.5},
+                    "y": {"setting": "$minimalSticks.size", "times": 0.5},
+                    "parts": [
+                      {"part": "polyline", "when": {"value": "KNOWN"},
+                        "lines": [
+                          {"points": [
+                              {"setting": "$minimalSticks.size", "times": -0.5,
+                                "plus": {"setting": "$minimalSticks.lineWidth", "times": 0.5}},
+                              0,
+                              {"setting": "$minimalSticks.size", "times": 0.5,
+                                "plus": {"setting": "$minimalSticks.lineWidth", "times": -0.5}},
+                              0
+                            ]},
+                          {"points": [
+                              0,
+                              {"setting": "$minimalSticks.size", "times": -0.5,
+                                "plus": {"setting": "$minimalSticks.lineWidth", "times": 0.5}},
+                              0,
+                              {"setting": "$minimalSticks.size", "times": 0.5,
+                                "plus": {"setting": "$minimalSticks.lineWidth", "times": -0.5}}
+                            ]}
+                        ],
+                        "width": "$minimalSticks.lineWidth", "color": "$minimalSticks.lines"},
+                      {"part": "text", "show": "VALUE", "when": {"value": "MISSING"}, "align": "Center",
+                        "middle": true, "font": "$minimalSticks.font",
+                        "size": {"setting": "$minimalSticks.size", "times": 0.2}, "color": "$labelColor"},
+                      {"part": "stick", "side": "Left", "mode": "$sticks.mode",
+                        "reach": {"setting": "$minimalSticks.size", "times": 0.5,
+                          "plus": {"setting": "$minimalSticks.dotSize", "times": -0.5}},
+                        "line": {"when": "$minimalSticks.trail", "width": "$minimalSticks.lineWidth", "color": "$accent"},
+                        "content": {"part": "group",
+                          "parts": [
+                            {"part": "ellipse", "align": "Center", "middle": true,
+                              "width": "$minimalSticks.dotSize", "height": "$minimalSticks.dotSize",
+                              "color": "$accent"}
+                          ]}}
+                    ]}
+                ],
+                "gap": 12},
+              {"part": "text", "show": "FIXED", "text": "PITCH · YAW",
+                "when": {"all": ["$minimalSticks.names", {"$sticks.mode": "Mode 1"}]},
+                "font": "$minimalSticks.font", "size": "$minimalSticks.labelSize", "spacing": 0.05,
+                "room": "$minimalSticks.size", "color": "$labelColor"},
+              {"part": "text", "show": "FIXED", "text": "THROTTLE · YAW",
+                "when": {"all": ["$minimalSticks.names", {"$sticks.mode": "Mode 2"}]},
+                "font": "$minimalSticks.font", "size": "$minimalSticks.labelSize", "spacing": 0.05,
+                "room": "$minimalSticks.size", "color": "$labelColor"},
+              {"part": "text", "show": "FIXED", "text": "PITCH · ROLL",
+                "when": {"all": ["$minimalSticks.names", {"$sticks.mode": "Mode 3"}]},
+                "font": "$minimalSticks.font", "size": "$minimalSticks.labelSize", "spacing": 0.05,
+                "room": "$minimalSticks.size", "color": "$labelColor"},
+              {"part": "text", "show": "FIXED", "text": "THROTTLE · ROLL",
+                "when": {"all": ["$minimalSticks.names", {"$sticks.mode": "Mode 4"}]},
+                "font": "$minimalSticks.font", "size": "$minimalSticks.labelSize", "spacing": 0.05,
+                "room": "$minimalSticks.size", "color": "$labelColor"}
+            ]},
+          {"part": "column", "align": "Center", "gap": "$minimalSticks.gap",
+            "parts": [
+              {"part": "group", "width": "$minimalSticks.size", "height": "$minimalSticks.size",
+                "parts": [
+                  {"part": "rectangle", "when": "$minimalSticks.frame", "width": "$minimalSticks.size",
+                    "height": "$minimalSticks.size", "line": "$minimalSticks.lineWidth",
+                    "color": "$minimalSticks.lines"},
+                  {"part": "group", "x": {"setting": "$minimalSticks.size", "times": 0.5},
+                    "y": {"setting": "$minimalSticks.size", "times": 0.5},
+                    "parts": [
+                      {"part": "polyline", "when": {"value": "KNOWN"},
+                        "lines": [
+                          {"points": [
+                              {"setting": "$minimalSticks.size", "times": -0.5,
+                                "plus": {"setting": "$minimalSticks.lineWidth", "times": 0.5}},
+                              0,
+                              {"setting": "$minimalSticks.size", "times": 0.5,
+                                "plus": {"setting": "$minimalSticks.lineWidth", "times": -0.5}},
+                              0
+                            ]},
+                          {"points": [
+                              0,
+                              {"setting": "$minimalSticks.size", "times": -0.5,
+                                "plus": {"setting": "$minimalSticks.lineWidth", "times": 0.5}},
+                              0,
+                              {"setting": "$minimalSticks.size", "times": 0.5,
+                                "plus": {"setting": "$minimalSticks.lineWidth", "times": -0.5}}
+                            ]}
+                        ],
+                        "width": "$minimalSticks.lineWidth", "color": "$minimalSticks.lines"},
+                      {"part": "text", "show": "VALUE", "when": {"value": "MISSING"}, "align": "Center",
+                        "middle": true, "font": "$minimalSticks.font",
+                        "size": {"setting": "$minimalSticks.size", "times": 0.2}, "color": "$labelColor"},
+                      {"part": "stick", "side": "Right", "mode": "$sticks.mode",
+                        "reach": {"setting": "$minimalSticks.size", "times": 0.5,
+                          "plus": {"setting": "$minimalSticks.dotSize", "times": -0.5}},
+                        "line": {"when": "$minimalSticks.trail", "width": "$minimalSticks.lineWidth", "color": "$accent"},
+                        "content": {"part": "group",
+                          "parts": [
+                            {"part": "ellipse", "align": "Center", "middle": true,
+                              "width": "$minimalSticks.dotSize", "height": "$minimalSticks.dotSize",
+                              "color": "$accent"}
+                          ]}}
+                    ]}
+                ],
+                "gap": 12},
+              {"part": "text", "show": "FIXED", "text": "THROTTLE · ROLL",
+                "when": {"all": ["$minimalSticks.names", {"$sticks.mode": "Mode 1"}]},
+                "font": "$minimalSticks.font", "size": "$minimalSticks.labelSize", "spacing": 0.05,
+                "room": "$minimalSticks.size", "color": "$labelColor"},
+              {"part": "text", "show": "FIXED", "text": "PITCH · ROLL",
+                "when": {"all": ["$minimalSticks.names", {"$sticks.mode": "Mode 2"}]},
+                "font": "$minimalSticks.font", "size": "$minimalSticks.labelSize", "spacing": 0.05,
+                "room": "$minimalSticks.size", "color": "$labelColor"},
+              {"part": "text", "show": "FIXED", "text": "THROTTLE · YAW",
+                "when": {"all": ["$minimalSticks.names", {"$sticks.mode": "Mode 3"}]},
+                "font": "$minimalSticks.font", "size": "$minimalSticks.labelSize", "spacing": 0.05,
+                "room": "$minimalSticks.size", "color": "$labelColor"},
+              {"part": "text", "show": "FIXED", "text": "PITCH · YAW",
+                "when": {"all": ["$minimalSticks.names", {"$sticks.mode": "Mode 4"}]},
+                "font": "$minimalSticks.font", "size": "$minimalSticks.labelSize", "spacing": 0.05,
+                "room": "$minimalSticks.size", "color": "$labelColor"}
+            ]}
+        ]}
     ]}
 }
