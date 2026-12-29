@@ -17,6 +17,7 @@
     {"key": "racingRadar.up", "type": "choice", "label": "Top of the map", "default": "Heading",
       "options": ["North", "Heading"], "section": "CONTENT"},
     {"key": "racingRadar.wholePath", "type": "flag", "label": "Show path ahead", "default": false, "section": "CONTENT"},
+    {"key": "map.waypoints", "type": "flag", "label": "Waypoints", "default": false, "section": "CONTENT"},
     {"key": "accent", "type": "color", "label": "Accent", "default": "#ff7a1fff", "section": "COLORS"},
     {"key": "map.dot", "type": "color", "label": "Aircraft and text", "default": "#ffffffff", "section": "COLORS"},
     {"key": "map.slow", "type": "color", "label": "Slow", "default": "#38bdf8ff", "section": "COLORS"},
@@ -43,13 +44,14 @@
     {"when": {"$racingRadar.coloring": "Accent"}, "settings": ["accent"]},
     {"when": {"$racingRadar.view": "Follow"}, "settings": ["map.radius"]},
     {"when": {"any": ["$racingRadar.wholePath", "$racingRadar.rings"]}, "settings": ["track"]},
-    {"when": {"any": ["$racingRadar.north", "$racingRadar.rings"]}, "settings": ["racingRadar.font"]}
+    {"when": {"any": ["$racingRadar.north", "$racingRadar.rings"]}, "settings": ["racingRadar.font"]},
+    {"when": {"value": "HAS_WAYPOINTS"}, "settings": ["map.waypoints"]}
   ],
   "content": {
     "part": "map",
     "width": "$racingRadar.width", "height": "$racingRadar.height",
     "follow": {"$racingRadar.view": "Follow"}, "radius": "$map.radius", "headingUp": {"$racingRadar.up": "Heading"},
-    "ahead": "$racingRadar.wholePath", "start": "$map.start", "bySpeed": {"$racingRadar.coloring": "Speed"},
+    "ahead": "$racingRadar.wholePath", "start": "$map.start", "waypoints": "$map.waypoints", "bySpeed": {"$racingRadar.coloring": "Speed"},
     "path": "$accent", "slow": "$map.slow", "fast": "$map.fast", "track": "$track", "lineWidth": "$map.line",
     "arrow": {"$racingRadar.marker": "Arrow"}, "aircraftSize": "$map.dotSize", "color": "$map.dot",
     "north": "$racingRadar.north", "scaleBar": "$racingRadar.scaleBar", "rings": "$racingRadar.rings", "font": "$racingRadar.font"

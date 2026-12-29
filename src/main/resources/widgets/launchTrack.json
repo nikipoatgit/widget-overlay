@@ -17,6 +17,7 @@
     {"key": "launchTrack.up", "type": "choice", "label": "Top of the map", "default": "North",
       "options": ["North", "Heading"], "section": "CONTENT"},
     {"key": "launchTrack.wholePath", "type": "flag", "label": "Show path ahead", "default": true, "section": "CONTENT"},
+    {"key": "map.waypoints", "type": "flag", "label": "Waypoints", "default": false, "section": "CONTENT"},
     {"key": "accent", "type": "color", "label": "Accent", "default": "#ffffffff", "section": "COLORS"},
     {"key": "map.dot", "type": "color", "label": "Aircraft and text", "default": "#ffffffff", "section": "COLORS"},
     {"key": "map.slow", "type": "color", "label": "Slow", "default": "#38bdf8ff", "section": "COLORS"},
@@ -43,13 +44,14 @@
     {"when": {"$launchTrack.coloring": "Accent"}, "settings": ["accent"]},
     {"when": {"$launchTrack.view": "Follow"}, "settings": ["map.radius"]},
     {"when": {"any": ["$launchTrack.wholePath", "$launchTrack.rings"]}, "settings": ["track"]},
-    {"when": {"any": ["$launchTrack.north", "$launchTrack.rings"]}, "settings": ["launchTrack.font"]}
+    {"when": {"any": ["$launchTrack.north", "$launchTrack.rings"]}, "settings": ["launchTrack.font"]},
+    {"when": {"value": "HAS_WAYPOINTS"}, "settings": ["map.waypoints"]}
   ],
   "content": {
     "part": "map",
     "width": "$launchTrack.width", "height": "$launchTrack.height",
     "follow": {"$launchTrack.view": "Follow"}, "radius": "$map.radius", "headingUp": {"$launchTrack.up": "Heading"},
-    "ahead": "$launchTrack.wholePath", "start": "$map.start", "bySpeed": {"$launchTrack.coloring": "Speed"},
+    "ahead": "$launchTrack.wholePath", "start": "$map.start", "waypoints": "$map.waypoints", "bySpeed": {"$launchTrack.coloring": "Speed"},
     "path": "$accent", "slow": "$map.slow", "fast": "$map.fast", "track": "$track", "lineWidth": "$map.line",
     "arrow": {"$launchTrack.marker": "Arrow"}, "aircraftSize": "$map.dotSize", "color": "$map.dot",
     "north": "$launchTrack.north", "scaleBar": "$launchTrack.scaleBar", "rings": "$launchTrack.rings", "font": "$launchTrack.font"

@@ -17,6 +17,7 @@
     {"key": "classicFollow.up", "type": "choice", "label": "Top of the map", "default": "Heading",
       "options": ["North", "Heading"], "section": "CONTENT"},
     {"key": "classicFollow.wholePath", "type": "flag", "label": "Show path ahead", "default": false, "section": "CONTENT"},
+    {"key": "map.waypoints", "type": "flag", "label": "Waypoints", "default": false, "section": "CONTENT"},
     {"key": "accent", "type": "color", "label": "Accent", "default": "#ff8a4cff", "section": "COLORS"},
     {"key": "map.dot", "type": "color", "label": "Aircraft and text", "default": "#f5f2ebff", "section": "COLORS"},
     {"key": "map.slow", "type": "color", "label": "Slow", "default": "#38bdf8ff", "section": "COLORS"},
@@ -48,7 +49,8 @@
     {"when": {"any": ["$classicFollow.wholePath", "$classicFollow.rings"]}, "settings": ["track"]},
     {"when": {"any": ["$classicFollow.north", "$classicFollow.rings", {"all": ["$classic.rim", {"not": "$classicFollow.rings"}]}]}, "settings": ["classicFollow.font"]},
     {"when": "$classic.rim", "settings": ["classic.rimColor"]},
-    {"when": {"all": ["$classic.rim", {"not": "$classicFollow.rings"}]}, "settings": ["classic.north"]}
+    {"when": {"all": ["$classic.rim", {"not": "$classicFollow.rings"}]}, "settings": ["classic.north"]},
+    {"when": {"value": "HAS_WAYPOINTS"}, "settings": ["map.waypoints"]}
   ],
   "content": {
     "part": "group",
@@ -66,7 +68,7 @@
         ]},
       {"part": "map", "width": "$classicFollow.width", "height": "$classicFollow.height",
         "follow": {"$classicFollow.view": "Follow"}, "radius": "$map.radius", "headingUp": {"$classicFollow.up": "Heading"},
-        "ahead": "$classicFollow.wholePath", "start": "$map.start", "bySpeed": {"$classicFollow.coloring": "Speed"},
+        "ahead": "$classicFollow.wholePath", "start": "$map.start", "waypoints": "$map.waypoints", "bySpeed": {"$classicFollow.coloring": "Speed"},
         "path": "$accent", "slow": "$map.slow", "fast": "$map.fast", "track": "$track", "lineWidth": "$map.line",
         "arrow": {"$classicFollow.marker": "Arrow"}, "aircraftSize": "$map.dotSize", "color": "$map.dot",
         "north": "$classicFollow.north", "scaleBar": "$classicFollow.scaleBar", "rings": "$classicFollow.rings", "font": "$classicFollow.font"}

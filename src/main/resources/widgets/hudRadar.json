@@ -17,6 +17,7 @@
     {"key": "hudRadar.up", "type": "choice", "label": "Top of the map", "default": "Heading",
       "options": ["North", "Heading"], "section": "CONTENT"},
     {"key": "hudRadar.wholePath", "type": "flag", "label": "Show path ahead", "default": false, "section": "CONTENT"},
+    {"key": "map.waypoints", "type": "flag", "label": "Waypoints", "default": false, "section": "CONTENT"},
     {"key": "accent", "type": "color", "label": "Accent", "default": "#62f5a4ff", "section": "COLORS"},
     {"key": "map.dot", "type": "color", "label": "Aircraft and text", "default": "#ffffffff", "section": "COLORS"},
     {"key": "map.slow", "type": "color", "label": "Slow", "default": "#38bdf8ff", "section": "COLORS"},
@@ -46,7 +47,8 @@
     {"when": {"$hudRadar.coloring": "Accent"}, "settings": ["accent"]},
     {"when": {"$hudRadar.view": "Follow"}, "settings": ["map.radius"]},
     {"when": {"any": ["$hudRadar.wholePath", "$hudRadar.rings"]}, "settings": ["track"]},
-    {"when": {"any": ["$hudRadar.north", "$hudRadar.rings"]}, "settings": ["hudRadar.font"]}
+    {"when": {"any": ["$hudRadar.north", "$hudRadar.rings"]}, "settings": ["hudRadar.font"]},
+    {"when": {"value": "HAS_WAYPOINTS"}, "settings": ["map.waypoints"]}
   ],
   "content": {
     "part": "group",
@@ -62,7 +64,7 @@
         ]},
       {"part": "map", "width": "$hudRadar.width", "height": "$hudRadar.height",
         "follow": {"$hudRadar.view": "Follow"}, "radius": "$map.radius", "headingUp": {"$hudRadar.up": "Heading"},
-        "ahead": "$hudRadar.wholePath", "start": "$map.start", "bySpeed": {"$hudRadar.coloring": "Speed"},
+        "ahead": "$hudRadar.wholePath", "start": "$map.start", "waypoints": "$map.waypoints", "bySpeed": {"$hudRadar.coloring": "Speed"},
         "path": "$accent", "slow": "$map.slow", "fast": "$map.fast", "track": "$track", "lineWidth": "$map.line",
         "arrow": {"$hudRadar.marker": "Arrow"}, "aircraftSize": "$map.dotSize", "color": "$map.dot",
         "north": "$hudRadar.north", "scaleBar": "$hudRadar.scaleBar", "rings": "$hudRadar.rings", "font": "$hudRadar.font"}

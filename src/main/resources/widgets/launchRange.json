@@ -17,6 +17,7 @@
     {"key": "launchRange.up", "type": "choice", "label": "Top of the map", "default": "Heading",
       "options": ["North", "Heading"], "section": "CONTENT"},
     {"key": "launchRange.wholePath", "type": "flag", "label": "Show path ahead", "default": false, "section": "CONTENT"},
+    {"key": "map.waypoints", "type": "flag", "label": "Waypoints", "default": false, "section": "CONTENT"},
     {"key": "accent", "type": "color", "label": "Accent", "default": "#ffffffff", "section": "COLORS"},
     {"key": "map.dot", "type": "color", "label": "Aircraft and text", "default": "#ffffffff", "section": "COLORS"},
     {"key": "map.slow", "type": "color", "label": "Slow", "default": "#38bdf8ff", "section": "COLORS"},
@@ -43,13 +44,14 @@
     {"when": {"$launchRange.coloring": "Accent"}, "settings": ["accent"]},
     {"when": {"$launchRange.view": "Follow"}, "settings": ["map.radius"]},
     {"when": {"any": ["$launchRange.wholePath", "$launchRange.rings"]}, "settings": ["track"]},
-    {"when": {"any": ["$launchRange.north", "$launchRange.rings"]}, "settings": ["launchRange.font"]}
+    {"when": {"any": ["$launchRange.north", "$launchRange.rings"]}, "settings": ["launchRange.font"]},
+    {"when": {"value": "HAS_WAYPOINTS"}, "settings": ["map.waypoints"]}
   ],
   "content": {
     "part": "map",
     "width": "$launchRange.width", "height": "$launchRange.height",
     "follow": {"$launchRange.view": "Follow"}, "radius": "$map.radius", "headingUp": {"$launchRange.up": "Heading"},
-    "ahead": "$launchRange.wholePath", "start": "$map.start", "bySpeed": {"$launchRange.coloring": "Speed"},
+    "ahead": "$launchRange.wholePath", "start": "$map.start", "waypoints": "$map.waypoints", "bySpeed": {"$launchRange.coloring": "Speed"},
     "path": "$accent", "slow": "$map.slow", "fast": "$map.fast", "track": "$track", "lineWidth": "$map.line",
     "arrow": {"$launchRange.marker": "Arrow"}, "aircraftSize": "$map.dotSize", "color": "$map.dot",
     "north": "$launchRange.north", "scaleBar": "$launchRange.scaleBar", "rings": "$launchRange.rings", "font": "$launchRange.font"

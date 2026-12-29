@@ -17,6 +17,7 @@
     {"key": "glassFollowMap.up", "type": "choice", "label": "Top of the map", "default": "Heading",
       "options": ["North", "Heading"], "section": "CONTENT"},
     {"key": "glassFollowMap.wholePath", "type": "flag", "label": "Show path ahead", "default": false, "section": "CONTENT"},
+    {"key": "map.waypoints", "type": "flag", "label": "Waypoints", "default": false, "section": "CONTENT"},
     {"key": "accent", "type": "color", "label": "Accent", "default": "#8ad4ffff", "section": "COLORS"},
     {"key": "map.dot", "type": "color", "label": "Aircraft and text", "default": "#ffffffff", "section": "COLORS"},
     {"key": "map.slow", "type": "color", "label": "Slow", "default": "#38bdf8ff", "section": "COLORS"},
@@ -44,13 +45,14 @@
     {"when": {"$glassFollowMap.coloring": "Accent"}, "settings": ["accent"]},
     {"when": {"$glassFollowMap.view": "Follow"}, "settings": ["map.radius"]},
     {"when": {"any": ["$glassFollowMap.wholePath", "$glassFollowMap.rings"]}, "settings": ["track"]},
-    {"when": {"any": ["$glassFollowMap.north", "$glassFollowMap.rings"]}, "settings": ["glassFollowMap.font"]}
+    {"when": {"any": ["$glassFollowMap.north", "$glassFollowMap.rings"]}, "settings": ["glassFollowMap.font"]},
+    {"when": {"value": "HAS_WAYPOINTS"}, "settings": ["map.waypoints"]}
   ],
   "content": {
     "part": "map",
     "width": "$glassFollowMap.width", "height": "$glassFollowMap.height",
     "follow": {"$glassFollowMap.view": "Follow"}, "radius": "$map.radius", "headingUp": {"$glassFollowMap.up": "Heading"},
-    "ahead": "$glassFollowMap.wholePath", "start": "$map.start", "bySpeed": {"$glassFollowMap.coloring": "Speed"},
+    "ahead": "$glassFollowMap.wholePath", "start": "$map.start", "waypoints": "$map.waypoints", "bySpeed": {"$glassFollowMap.coloring": "Speed"},
     "path": "$accent", "slow": "$map.slow", "fast": "$map.fast", "track": "$track", "lineWidth": "$map.line",
     "arrow": {"$glassFollowMap.marker": "Arrow"}, "aircraftSize": "$map.dotSize", "color": "$map.dot",
     "north": "$glassFollowMap.north", "scaleBar": "$glassFollowMap.scaleBar", "rings": "$glassFollowMap.rings", "font": "$glassFollowMap.font"

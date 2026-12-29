@@ -26,6 +26,7 @@
     {"key": "broadcastFollow.up", "type": "choice", "label": "Top of the map", "default": "Heading",
       "options": ["North", "Heading"], "section": "CONTENT"},
     {"key": "broadcastFollow.wholePath", "type": "flag", "label": "Show path ahead", "default": false, "section": "CONTENT"},
+    {"key": "map.waypoints", "type": "flag", "label": "Waypoints", "default": false, "section": "CONTENT"},
     {"key": "accent", "type": "color", "label": "Accent", "default": "#7ba7ffff", "section": "COLORS"},
     {"key": "map.dot", "type": "color", "label": "Aircraft and text", "default": "#ffffffff", "section": "COLORS"},
     {"key": "map.slow", "type": "color", "label": "Slow", "default": "#38bdf8ff", "section": "COLORS"},
@@ -53,7 +54,8 @@
     {"when": {"$broadcastFollow.view": "Follow"}, "settings": ["map.radius"]},
     {"when": {"any": ["$broadcastFollow.wholePath", "$broadcastFollow.rings"]}, "settings": ["track"]},
     {"when": {"any": ["$broadcastFollow.north", "$broadcastFollow.rings"]}, "settings": ["broadcastFollow.font"]},
-    {"when": "$broadcastMap.showHeader", "settings": ["label", "broadcastMap.headerHeight", "broadcastMap.header", "labelColor", "broadcastMap.labelFont", "broadcastMap.labelSize"]}
+    {"when": "$broadcastMap.showHeader", "settings": ["label", "broadcastMap.headerHeight", "broadcastMap.header", "labelColor", "broadcastMap.labelFont", "broadcastMap.labelSize"]},
+    {"when": {"value": "HAS_WAYPOINTS"}, "settings": ["map.waypoints"]}
   ],
   "content": {
     "part": "column",
@@ -68,7 +70,7 @@
         ]},
       {"part": "map", "width": "$broadcastFollow.width", "height": "$broadcastFollow.height",
         "follow": {"$broadcastFollow.view": "Follow"}, "radius": "$map.radius", "headingUp": {"$broadcastFollow.up": "Heading"},
-        "ahead": "$broadcastFollow.wholePath", "start": "$map.start", "bySpeed": {"$broadcastFollow.coloring": "Speed"},
+        "ahead": "$broadcastFollow.wholePath", "start": "$map.start", "waypoints": "$map.waypoints", "bySpeed": {"$broadcastFollow.coloring": "Speed"},
         "path": "$accent", "slow": "$map.slow", "fast": "$map.fast", "track": "$track", "lineWidth": "$map.line",
         "arrow": {"$broadcastFollow.marker": "Arrow"}, "aircraftSize": "$map.dotSize", "color": "$map.dot",
         "north": "$broadcastFollow.north", "scaleBar": "$broadcastFollow.scaleBar", "rings": "$broadcastFollow.rings", "font": "$broadcastFollow.font"}

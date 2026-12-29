@@ -12,6 +12,7 @@
       "step": 20, "section": "LAYOUT"},
     {"key": "cockpitNav.height", "type": "number", "label": "Height", "default": 340, "min": 100, "max": 1050,
       "step": 20, "section": "LAYOUT"},
+    {"key": "map.waypoints", "type": "flag", "label": "Waypoints", "default": false, "section": "CONTENT"},
     {"key": "accent", "type": "color", "label": "Accent", "default": "#6fd6ecff", "section": "COLORS"},
     {"key": "map.dot", "type": "color", "label": "Aircraft and text", "default": "#ffffffff", "section": "COLORS"},
     {"key": "map.slow", "type": "color", "label": "Slow", "default": "#38bdf8ff", "section": "COLORS"},
@@ -39,7 +40,8 @@
   "applies": [
     {"when": {"$cockpitNav.coloring": "Speed"}, "settings": ["map.slow", "map.fast"]},
     {"when": {"$cockpitNav.coloring": "Accent"}, "settings": ["accent"]},
-    {"when": "$cockpitNav.compass", "settings": ["cockpitNav.font", "cockpitNav.pointer"]}
+    {"when": "$cockpitNav.compass", "settings": ["cockpitNav.font", "cockpitNav.pointer"]},
+    {"when": {"value": "HAS_WAYPOINTS"}, "settings": ["map.waypoints"]}
   ],
   "content": {
     "part": "group", "width": "$cockpitNav.width", "height": "$cockpitNav.height",
@@ -90,7 +92,7 @@
           ]},
         "size": 14, "angle": 180, "color": "$cockpitNav.pointer"},
       {"part": "map", "width": "$cockpitNav.width", "height": "$cockpitNav.height", "follow": true,
-        "radius": "$map.radius", "headingUp": true, "ahead": false, "start": "$map.start",
+        "radius": "$map.radius", "headingUp": true, "ahead": false, "start": "$map.start", "waypoints": "$map.waypoints",
         "bySpeed": {"$cockpitNav.coloring": "Speed"}, "path": "$accent", "slow": "$map.slow", "fast": "$map.fast",
         "track": "#ffffff66", "lineWidth": "$map.line", "arrow": {"$cockpitNav.marker": "Arrow"},
         "aircraftSize": "$map.dotSize", "color": "$map.dot", "north": false, "scaleBar": false, "rings": false,

@@ -17,6 +17,7 @@
     {"key": "classicMap.up", "type": "choice", "label": "Top of the map", "default": "North",
       "options": ["North", "Heading"], "section": "CONTENT"},
     {"key": "classicMap.wholePath", "type": "flag", "label": "Show path ahead", "default": true, "section": "CONTENT"},
+    {"key": "map.waypoints", "type": "flag", "label": "Waypoints", "default": false, "section": "CONTENT"},
     {"key": "accent", "type": "color", "label": "Accent", "default": "#ff8a4cff", "section": "COLORS"},
     {"key": "map.dot", "type": "color", "label": "Aircraft and text", "default": "#f5f2ebff", "section": "COLORS"},
     {"key": "map.slow", "type": "color", "label": "Slow", "default": "#38bdf8ff", "section": "COLORS"},
@@ -48,7 +49,8 @@
     {"when": {"any": ["$classicMap.wholePath", "$classicMap.rings"]}, "settings": ["track"]},
     {"when": {"any": ["$classicMap.north", "$classicMap.rings", {"all": ["$classic.rim", {"not": "$classicMap.rings"}]}]}, "settings": ["classicMap.font"]},
     {"when": "$classic.rim", "settings": ["classic.rimColor"]},
-    {"when": {"all": ["$classic.rim", {"not": "$classicMap.rings"}]}, "settings": ["classic.north"]}
+    {"when": {"all": ["$classic.rim", {"not": "$classicMap.rings"}]}, "settings": ["classic.north"]},
+    {"when": {"value": "HAS_WAYPOINTS"}, "settings": ["map.waypoints"]}
   ],
   "content": {
     "part": "group",
@@ -66,7 +68,7 @@
         ]},
       {"part": "map", "width": "$classicMap.width", "height": "$classicMap.height",
         "follow": {"$classicMap.view": "Follow"}, "radius": "$map.radius", "headingUp": {"$classicMap.up": "Heading"},
-        "ahead": "$classicMap.wholePath", "start": "$map.start", "bySpeed": {"$classicMap.coloring": "Speed"},
+        "ahead": "$classicMap.wholePath", "start": "$map.start", "waypoints": "$map.waypoints", "bySpeed": {"$classicMap.coloring": "Speed"},
         "path": "$accent", "slow": "$map.slow", "fast": "$map.fast", "track": "$track", "lineWidth": "$map.line",
         "arrow": {"$classicMap.marker": "Arrow"}, "aircraftSize": "$map.dotSize", "color": "$map.dot",
         "north": "$classicMap.north", "scaleBar": "$classicMap.scaleBar", "rings": "$classicMap.rings", "font": "$classicMap.font"}

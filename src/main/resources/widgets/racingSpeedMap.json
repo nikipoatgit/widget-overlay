@@ -18,6 +18,7 @@
     {"key": "racingSpeedMap.up", "type": "choice", "label": "Top of the map", "default": "North",
       "options": ["North", "Heading"], "section": "CONTENT"},
     {"key": "racingSpeedMap.wholePath", "type": "flag", "label": "Show path ahead", "default": true, "section": "CONTENT"},
+    {"key": "map.waypoints", "type": "flag", "label": "Waypoints", "default": false, "section": "CONTENT"},
     {"key": "accent", "type": "color", "label": "Accent", "default": "#ff7a1fff", "section": "COLORS"},
     {"key": "map.dot", "type": "color", "label": "Aircraft and text", "default": "#ffffffff", "section": "COLORS"},
     {"key": "map.slow", "type": "color", "label": "Slow", "default": "#38bdf8ff", "section": "COLORS"},
@@ -47,13 +48,14 @@
     {"when": {"$racingSpeedMap.view": "Follow"}, "settings": ["map.radius"]},
     {"when": {"any": ["$racingSpeedMap.wholePath", "$racingSpeedMap.rings"]}, "settings": ["track"]},
     {"when": {"any": ["$racingSpeedMap.north", "$racingSpeedMap.rings"]}, "settings": ["racingSpeedMap.font"]},
-    {"when": "panelShown", "settings": ["racing.slant"]}
+    {"when": "panelShown", "settings": ["racing.slant"]},
+    {"when": {"value": "HAS_WAYPOINTS"}, "settings": ["map.waypoints"]}
   ],
   "content": {
     "part": "map",
     "width": "$racingSpeedMap.width", "height": "$racingSpeedMap.height",
     "follow": {"$racingSpeedMap.view": "Follow"}, "radius": "$map.radius", "headingUp": {"$racingSpeedMap.up": "Heading"},
-    "ahead": "$racingSpeedMap.wholePath", "start": "$map.start", "bySpeed": {"$racingSpeedMap.coloring": "Speed"},
+    "ahead": "$racingSpeedMap.wholePath", "start": "$map.start", "waypoints": "$map.waypoints", "bySpeed": {"$racingSpeedMap.coloring": "Speed"},
     "path": "$accent", "slow": "$map.slow", "fast": "$map.fast", "track": "$track", "lineWidth": "$map.line",
     "arrow": {"$racingSpeedMap.marker": "Arrow"}, "aircraftSize": "$map.dotSize", "color": "$map.dot",
     "north": "$racingSpeedMap.north", "scaleBar": "$racingSpeedMap.scaleBar", "rings": "$racingSpeedMap.rings", "font": "$racingSpeedMap.font", "slant": "$racing.slant"

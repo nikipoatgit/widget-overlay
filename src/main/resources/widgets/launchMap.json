@@ -17,6 +17,7 @@
     {"key": "launchMap.up", "type": "choice", "label": "Top of the map", "default": "North",
       "options": ["North", "Heading"], "section": "CONTENT"},
     {"key": "launchMap.wholePath", "type": "flag", "label": "Show path ahead", "default": true, "section": "CONTENT"},
+    {"key": "map.waypoints", "type": "flag", "label": "Waypoints", "default": false, "section": "CONTENT"},
     {"key": "accent", "type": "color", "label": "Accent", "default": "#ffffffff", "section": "COLORS"},
     {"key": "map.dot", "type": "color", "label": "Aircraft and text", "default": "#ffffffff", "section": "COLORS"},
     {"key": "map.slow", "type": "color", "label": "Slow", "default": "#38bdf8ff", "section": "COLORS"},
@@ -43,13 +44,14 @@
     {"when": {"$launchMap.coloring": "Accent"}, "settings": ["accent"]},
     {"when": {"$launchMap.view": "Follow"}, "settings": ["map.radius"]},
     {"when": {"any": ["$launchMap.wholePath", "$launchMap.rings"]}, "settings": ["track"]},
-    {"when": {"any": ["$launchMap.north", "$launchMap.rings"]}, "settings": ["launchMap.font"]}
+    {"when": {"any": ["$launchMap.north", "$launchMap.rings"]}, "settings": ["launchMap.font"]},
+    {"when": {"value": "HAS_WAYPOINTS"}, "settings": ["map.waypoints"]}
   ],
   "content": {
     "part": "map",
     "width": "$launchMap.width", "height": "$launchMap.height",
     "follow": {"$launchMap.view": "Follow"}, "radius": "$map.radius", "headingUp": {"$launchMap.up": "Heading"},
-    "ahead": "$launchMap.wholePath", "start": "$map.start", "bySpeed": {"$launchMap.coloring": "Speed"},
+    "ahead": "$launchMap.wholePath", "start": "$map.start", "waypoints": "$map.waypoints", "bySpeed": {"$launchMap.coloring": "Speed"},
     "path": "$accent", "slow": "$map.slow", "fast": "$map.fast", "track": "$track", "lineWidth": "$map.line",
     "arrow": {"$launchMap.marker": "Arrow"}, "aircraftSize": "$map.dotSize", "color": "$map.dot",
     "north": "$launchMap.north", "scaleBar": "$launchMap.scaleBar", "rings": "$launchMap.rings", "font": "$launchMap.font"

@@ -17,6 +17,7 @@
     {"key": "speedMap.up", "type": "choice", "label": "Top of the map", "default": "North",
       "options": ["North", "Heading"], "section": "CONTENT"},
     {"key": "speedMap.wholePath", "type": "flag", "label": "Show path ahead", "default": true, "section": "CONTENT"},
+    {"key": "map.waypoints", "type": "flag", "label": "Waypoints", "default": false, "section": "CONTENT"},
     {"key": "accent", "type": "color", "label": "Accent", "default": "#38bdf8ff", "section": "COLORS"},
     {"key": "map.dot", "type": "color", "label": "Aircraft and text", "default": "#ffffffff", "section": "COLORS"},
     {"key": "map.slow", "type": "color", "label": "Slow", "default": "#38bdf8ff", "section": "COLORS"},
@@ -43,13 +44,14 @@
     {"when": {"$speedMap.coloring": "Accent"}, "settings": ["accent"]},
     {"when": {"$speedMap.view": "Follow"}, "settings": ["map.radius"]},
     {"when": {"any": ["$speedMap.wholePath", "$speedMap.rings"]}, "settings": ["track"]},
-    {"when": {"any": ["$speedMap.north", "$speedMap.rings"]}, "settings": ["speedMap.font"]}
+    {"when": {"any": ["$speedMap.north", "$speedMap.rings"]}, "settings": ["speedMap.font"]},
+    {"when": {"value": "HAS_WAYPOINTS"}, "settings": ["map.waypoints"]}
   ],
   "content": {
     "part": "map",
     "width": "$speedMap.width", "height": "$speedMap.height",
     "follow": {"$speedMap.view": "Follow"}, "radius": "$map.radius", "headingUp": {"$speedMap.up": "Heading"},
-    "ahead": "$speedMap.wholePath", "start": "$map.start", "bySpeed": {"$speedMap.coloring": "Speed"},
+    "ahead": "$speedMap.wholePath", "start": "$map.start", "waypoints": "$map.waypoints", "bySpeed": {"$speedMap.coloring": "Speed"},
     "path": "$accent", "slow": "$map.slow", "fast": "$map.fast", "track": "$track", "lineWidth": "$map.line",
     "arrow": {"$speedMap.marker": "Arrow"}, "aircraftSize": "$map.dotSize", "color": "$map.dot",
     "north": "$speedMap.north", "scaleBar": "$speedMap.scaleBar", "rings": "$speedMap.rings", "font": "$speedMap.font"
