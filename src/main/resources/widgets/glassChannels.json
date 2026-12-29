@@ -9,12 +9,49 @@
   "flip": false,
   "settings": [
     {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "channels.most", "type": "number", "label": "Number of channels", "default": 8, "min": 1, "max": 16,
+      "step": 2, "section": "CONTENT"},
+    {"key": "channels.names", "type": "flag", "label": "Channel names", "default": true, "section": "CONTENT"},
+    {"key": "glassChannels.values", "type": "flag", "label": "Values (µs)", "default": false, "section": "CONTENT"},
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#8ad4ffff", "section": "COLORS"},
+    {"key": "track", "type": "color", "label": "Unfilled part", "default": "#ffffff24", "section": "COLORS"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
     {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffd9", "section": "COLORS"},
+    {"key": "glassChannels.font", "type": "choice", "label": "Font", "default": "Inter", "section": "TEXT"},
+    {"key": "glassChannels.textSize", "type": "number", "label": "Channel text size", "default": 17, "min": 10,
+      "max": 60, "step": 1, "section": "TEXT"},
+    {"key": "glassChannels.labelSize", "type": "number", "label": "Label size", "default": 20, "min": 10, "max": 80,
+      "step": 1, "section": "TEXT"},
+    {"key": "glassChannels.direction", "type": "choice", "label": "Bars", "default": "Lying",
+      "options": ["Lying", "Upright"], "section": "LAYOUT"},
+    {"key": "glassChannels.length", "type": "number", "label": "Length", "default": 300, "min": 80, "max": 1200,
+      "step": 10, "section": "LAYOUT"},
+    {"key": "glassChannels.gap", "type": "number", "label": "Space between bars", "default": 6, "min": 0, "max": 60,
+      "step": 1, "section": "LAYOUT"},
+    {"key": "channels.from", "type": "number", "label": "Empty at (µs)", "default": 1000, "min": 500, "max": 2500,
+      "step": 50, "section": "SCALE"},
+    {"key": "channels.to", "type": "number", "label": "Full at (µs)", "default": 2000, "min": 500, "max": 2500,
+      "step": 50, "section": "SCALE"},
+    {"key": "glassChannels.middle", "type": "flag", "label": "Mark in the middle", "default": false,
+      "section": "SCALE"},
+    {"key": "glassChannels.barCorners", "type": "number", "label": "Round corners", "default": 8, "min": 0, "max": 30,
+      "step": 1, "section": "DETAILS"},
     {"group": "glass"}
   ],
-  "applies": [],
-  "content": {"part": "column", "gap": 12,
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "glassChannels.labelSize", "labelColor"]}
+  ],
+  "content": {"part": "column", "gap": 14,
     "parts": [
-      {"part": "text", "show": "LABEL", "font": "Caption", "size": 20, "color": "$labelColor"}
+      {"part": "text", "show": "LABEL", "when": "$showLabel", "font": "Caption", "size": "$glassChannels.labelSize",
+        "color": "$labelColor"},
+      {"part": "channelBars", "width": "$glassChannels.length", "height": "$glassChannels.length",
+        "upright": {"$glassChannels.direction": "Upright"}, "most": "$channels.most", "from": "$channels.from",
+        "to": "$channels.to", "names": "$channels.names", "values": "$glassChannels.values",
+        "gap": "$glassChannels.gap", "corners": "$glassChannels.barCorners", "font": "$glassChannels.font",
+        "textSize": "$glassChannels.textSize", "color": {"color": "$accent", "opacity": 0.45}, "track": "$track",
+        "textColor": "$textColor", "middle": {"color": "$textColor", "opacity": 0.4},
+        "marks": "$glassChannels.middle"}
     ]}
 }
