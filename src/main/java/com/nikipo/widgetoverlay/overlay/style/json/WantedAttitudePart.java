@@ -9,7 +9,7 @@ import com.nikipo.widgetoverlay.overlay.widget.StyleInput;
 
 import java.awt.Color;
 import java.awt.Graphics2D;
-import java.awt.geom.Line2D;
+import java.awt.geom.Path2D;
 import java.awt.geom.Point2D;
 import java.util.function.Function;
 import java.util.function.ToDoubleFunction;
@@ -18,6 +18,9 @@ import java.util.function.ToDoubleFunction;
  * Where the aircraft symbol should be: the wanted attitude seen from the present one, around the place of the part,
  * which must be the middle of the horizon. The mark lies on the symbol when the wanted attitude is reached, and
  * above it when the nose should go up. Nothing without a value or a wanted attitude.
+ *
+ * <p>The mark is a thin line with an open diamond in the middle. This tells it from the horizon and the pitch lines,
+ * and the middle of the symbol shows inside the diamond when the wanted attitude is reached.
  *
  * <ul>
  * <li>"height" and "range": the same as those of the horizon, its height and the degrees of pitch over it</li>
@@ -57,9 +60,26 @@ final class WantedAttitudePart implements Part {
         Point2D place = AttitudeDrawing.horizon(attitude, unitsPerDegree).transform(
                 new Point2D.Double(0, -attitude.wantedPitch() * unitsPerDegree), null);
         double shrink = Math.min(1, reach.applyAsDouble(input) / Math.max(1, place.distance(0, 0)));
-        double half = width.applyAsDouble(input) / 2;
         g.translate(place.getX() * shrink, place.getY() * shrink);
         g.rotate(Math.toRadians(attitude.wantedRoll() - attitude.roll()));
-        Drawing.line(g, new Line2D.Double(-half, 0, half, 0), color.apply(input), lineWidth.applyAsDouble(input));
+        double thickness = lineWidth.applyAsDouble(input);
+        Drawing.line(g, mark(width.applyAsDouble(input) / 2, 3.5 * thickness + 4), color.apply(input), thickness);
+    }
+
+    /** One shape, so that nothing shows twice in a see-through colour. */
+    private static Path2D mark(double half, double diamond) {
+        Path2D mark = new Path2D.Double();
+        mark.moveTo(-diamond, 0);
+        mark.lineTo(0, -diamond);
+        mark.lineTo(diamond, 0);
+        mark.lineTo(0, diamond);
+        mark.closePath();
+        for (int side : new int[]{-1, 1}) {
+            if (half > diamond) {
+                mark.moveTo(side * diamond, 0);
+                mark.lineTo(side * half, 0);
+            }
+        }
+        return mark;
     }
 }

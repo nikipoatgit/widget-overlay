@@ -43,9 +43,13 @@
       "key": "racing.slant", "type": "number", "label": "Slant (°)", "default": 11, "min": 0, "max": 25, "step": 1,
       "section": "LAYOUT"
     },
+    {
+      "key": "wantedAttitude", "type": "flag", "label": "Wanted attitude", "default": false, "section": "DETAILS"
+    },
     {"group": "attitude"}
   ],
   "applies": [
+    {"when": {"value": "HAS_WANTED"}, "settings": ["wantedAttitude"]},
     {
       "when": "$rollScale",
       "settings": [
@@ -109,6 +113,18 @@
           {
             "part": "pitchLines", "height": 272, "range": "$pitchRange", "length": 34, "reach": 98, "numberSize": 18,
             "color": "$textColor"
+          },
+          {
+            "part": "group", "when": "$wantedAttitude",
+            "parts": [
+              {
+                "part": "horizon", "width": 272, "height": 272, "round": true, "range": "$pitchRange",
+                "inside": {
+                  "part": "wantedAttitude", "height": 272, "range": "$pitchRange", "width": 130, "reach": 112,
+                  "lineWidth": "$lineWidth", "color": "$accent"
+                }
+              }
+            ]
           },
           {"part": "polygon", "points": [-74, -5, -134, -2, -134, 2, -81, 5], "color": "$aircraftColor"},
           {"part": "polygon", "points": [74, -5, 134, -2, 134, 2, 81, 5], "color": "$aircraftColor"},

@@ -18,9 +18,13 @@
     {"key": "classicHorizon.window", "type": "color", "label": "Number windows", "default": "#15171bdb",
       "section": "COLORS"},
     {"key": "classic.font", "type": "choice", "label": "Font", "default": "Condensed", "section": "TEXT"},
+    {
+      "key": "wantedAttitude", "type": "flag", "label": "Wanted attitude", "default": false, "section": "DETAILS"
+    },
     {"group": "attitude"}
   ],
   "applies": [
+    {"when": {"value": "HAS_WANTED"}, "settings": ["wantedAttitude"]},
     {"when": "$classicHorizon.numbers", "settings": ["classicHorizon.window", "classic.font"]}
   ],
   "content": {"part": "group", "width": 460, "height": 470,
@@ -35,6 +39,18 @@
             "color": "$lineColor"},
           {"part": "rollScale", "when": "$rollScale", "radius": 220, "end": 60, "color": "$lineColor",
             "pointer": "$aircraftColor"},
+          {
+            "part": "group", "when": "$wantedAttitude",
+            "parts": [
+              {
+                "part": "horizon", "width": 356, "height": 356, "round": true, "range": "$pitchRange",
+                "inside": {
+                  "part": "wantedAttitude", "height": 356, "range": "$pitchRange", "width": 130, "reach": 150,
+                  "lineWidth": "$lineWidth", "color": "$aircraftColor"
+                }
+              }
+            ]
+          },
           {"part": "aircraft", "width": 184, "lineWidth": {"setting": "$lineWidth", "times": 2},
             "color": {"color": "$aircraftColor", "withoutValue": 0.4}},
           {"part": "rectangle", "when": "$classicHorizon.numbers", "x": -146, "y": 198, "width": 142, "height": 44,
