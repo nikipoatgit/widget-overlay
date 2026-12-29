@@ -1,0 +1,126 @@
+{
+  "format": 1,
+  "id": "broadcastLowerThird",
+  "version": 1,
+  "name": "Lower third",
+  "category": "BROADCAST",
+  "kinds": ["RANGE", "BATTERY", "SIGNAL"],
+  "panel": {"shown": true, "color": "#0e131be0", "round": false, "corners": 0, "padding": 0},
+  "settings": [
+    {"group": "reading"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#1f5bffff", "section": "COLORS"},
+    {"key": "broadcastLowerThird.font", "type": "choice", "label": "Font", "default": "Saira", "section": "TEXT"},
+    {
+      "key": "broadcastLowerThird.valueSize", "type": "number", "label": "Value size", "default": 60, "min": 16,
+      "max": 200, "step": 2, "section": "TEXT"
+    },
+    {
+      "key": "broadcastLowerThird.labelSize", "type": "number", "label": "Label size", "default": 30, "min": 14,
+      "max": 80, "step": 1, "section": "TEXT"
+    },
+    {
+      "key": "broadcastLowerThird.width", "type": "number", "label": "Width", "default": 400, "min": 200, "max": 1800,
+      "step": 20, "section": "LAYOUT"
+    },
+    {
+      "key": "broadcastLowerThird.side", "type": "choice", "label": "Bar side",
+      "default": [{"for": {"right": true}, "is": "Right"}, {"is": "Left"}], "options": ["Left", "Right"],
+      "section": "DETAILS"
+    },
+    {
+      "key": "broadcastLowerThird.bar", "type": "number", "label": "Side bar width", "default": 12, "min": 0,
+      "max": 80, "step": 2, "section": "DETAILS"
+    },
+    {
+      "key": "broadcastLowerThird.showLine", "type": "flag", "label": "Progress line", "default": true,
+      "section": "DETAILS"
+    },
+    {
+      "key": "broadcastLowerThird.line", "type": "number", "label": "Progress line width", "default": 8, "min": 2,
+      "max": 30, "step": 1, "section": "DETAILS"
+    },
+    {
+      "key": "broadcastLowerThird.showEnds", "type": "flag", "label": "Numbers at the ends", "default": true,
+      "section": "SCALE"
+    },
+    {"key": "track", "type": "color", "label": "Unfilled part", "default": "#ffffff40", "section": "COLORS"},
+    {"group": "limits"},
+    {
+      "for": {"kinds": ["BATTERY", "SIGNAL"]}, "group": "levelColors", "good": "#34d399ff", "warning": "#fbbf24ff",
+      "bad": "#f87171ff"
+    },
+    {
+      "for": {"kinds": ["RANGE"]}, "key": "broadcast.fill", "type": "color", "label": "Filled part",
+      "default": "#7ba7ffff", "section": "COLORS"
+    }
+  ],
+  "applies": [
+    {"when": {"$broadcastLowerThird.bar": {"above": 0}}, "settings": ["accent", "broadcastLowerThird.side"]},
+    {
+      "when": "$broadcastLowerThird.showLine",
+      "settings": ["broadcastLowerThird.line", "broadcastLowerThird.showEnds", "track", "min", "max"]
+    },
+    {
+      "for": {"kinds": ["BATTERY", "SIGNAL"]}, "when": "$broadcastLowerThird.showLine",
+      "settings": ["goodColor", "warningColor", "badColor", "warningAt", "badAt"]
+    },
+    {"for": {"kinds": ["RANGE"]}, "when": "$broadcastLowerThird.showLine", "settings": ["broadcast.fill"]}
+  ],
+  "content": {
+    "part": "row", "minWidth": "$broadcastLowerThird.width", "reversed": {"$broadcastLowerThird.side": "Right"},
+    "parts": [
+      {"part": "rectangle", "width": "$broadcastLowerThird.bar", "color": "$accent", "insidePanel": true},
+      {
+        "part": "column", "grow": true, "fill": true, "paddingX": 20,
+        "parts": [
+          {
+            "part": "row", "fill": true, "paddingY": 20,
+            "parts": [
+              {
+                "part": "layers", "grow": true, "gap": 20, "fill": true, "minWidth": 130, "parts": [],
+                "background": {
+                  "part": "layers", "fill": true, "vertical": "Bottom",
+                  "parts": [
+                    {
+                      "part": "text", "show": "LABEL", "fit": true, "font": "$broadcastLowerThird.font",
+                      "size": "$broadcastLowerThird.labelSize", "spacing": 0.03, "color": "$labelColor"
+                    }
+                  ]
+                }
+              },
+              {
+                "part": "text", "show": "VALUE", "align": "Right", "font": "$broadcastLowerThird.font",
+                "size": "$broadcastLowerThird.valueSize", "color": "$textColor", "reserve": "LARGEST",
+                "unit": {
+                  "size": 0.52, "gap": {"setting": "$broadcastLowerThird.valueSize", "times": 0.12},
+                  "joinDegrees": true
+                }
+              }
+            ]
+          },
+          {
+            "part": "row", "when": "$broadcastLowerThird.showLine", "height": 12, "vertical": "Middle",
+            "parts": [
+              {
+                "part": "text", "show": "MINIMUM", "gap": 12, "when": "$broadcastLowerThird.showEnds",
+                "font": "$broadcastLowerThird.font", "size": 21, "color": "$labelColor"
+              },
+              {
+                "part": "bar", "grow": true, "gap": 12, "height": "$broadcastLowerThird.line",
+                "color": [{"for": {"kinds": ["BATTERY", "SIGNAL"]}, "is": {"of": "LEVEL"}}, {"is": "$broadcast.fill"}],
+                "track": "$track"
+              },
+              {
+                "part": "text", "show": "MAXIMUM", "when": "$broadcastLowerThird.showEnds",
+                "font": "$broadcastLowerThird.font", "size": 21, "color": "$labelColor"
+              }
+            ]
+          },
+          {"part": "space", "when": "$broadcastLowerThird.showLine", "height": 24}
+        ]
+      }
+    ]
+  }
+}

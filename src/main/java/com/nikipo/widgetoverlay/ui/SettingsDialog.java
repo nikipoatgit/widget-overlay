@@ -24,7 +24,9 @@ public final class SettingsDialog extends Dialog<Void> {
         title.getStyleClass().add("panel-header");
         VBox content = new VBox(20, title,
                 createSwitch("Autosave", "Saves your changes automatically once the project has a file.",
-                        Settings.getInstance().autosaveProperty()));
+                        Settings.getInstance().autosaveProperty()),
+                createSwitch("Look for updates", "Asks GitHub for a newer version each time the app starts.",
+                        Settings.getInstance().lookForUpdatesProperty()));
         content.setPrefWidth(400);
         getDialogPane().setContent(content);
         getDialogPane().getButtonTypes().add(ButtonType.CLOSE);

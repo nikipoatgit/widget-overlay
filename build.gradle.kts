@@ -97,6 +97,8 @@ tasks.withType<JavaCompile>().configureEach {
 
 tasks.test {
     useJUnitPlatform()
+    // The published widgets are tested too.
+    inputs.dir("widgets")
 }
 
 spotless {
@@ -113,6 +115,8 @@ spotless {
 /** What the app needs from Java and JavaFX. Everything else is left out of the installer. */
 val javaModules = listOf(
     "java.desktop", "java.logging", "java.naming", "java.prefs", "java.sql", "java.xml", "jdk.unsupported",
+    // Encryption that GitHub requires. Without it, looking for updates fails in the installed app only.
+    "jdk.crypto.ec",
     "javafx.controls", "javafx.fxml",
 )
 

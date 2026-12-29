@@ -1,0 +1,92 @@
+{
+  "format": 1,
+  "id": "cardAircraft",
+  "version": 1,
+  "name": "Aircraft card",
+  "category": "CARDS",
+  "kinds": ["ATTITUDE"],
+  "panel": {"shown": true, "color": "#e8f0f3eb", "round": false, "corners": 20, "padding": 20},
+  "flip": false,
+  "settings": [
+    {"key": "cardAircraft.numbers", "type": "flag", "label": "Show numbers", "default": true, "section": "CONTENT"},
+    {"key": "decimals", "type": "number", "label": "Decimals", "default": 0, "min": 0, "max": 8, "step": 1,
+      "section": "CONTENT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#15212cff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#465663ff", "section": "COLORS"},
+    {"key": "cardAircraft.font", "type": "choice", "label": "Font", "default": "Outfit", "section": "TEXT"},
+    {"key": "cardAircraft.valueSize", "type": "number", "label": "Value size", "default": 50, "min": 16, "max": 100,
+      "step": 2, "section": "TEXT"},
+    {"key": "cardAircraft.labelSize", "type": "number", "label": "Label size", "default": 19, "min": 10, "max": 60,
+      "step": 1, "section": "TEXT"},
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#0d7f97ff", "section": "COLORS"},
+    {"key": "track", "type": "color", "label": "Unfilled part", "default": "#15212c38", "section": "COLORS"},
+    {"key": "cardAircraft.aircraftSize", "type": "number", "label": "Aircraft size", "default": 140, "min": 60,
+      "max": 400, "step": 10, "section": "LAYOUT"},
+    {"key": "cardAircraft.gap", "type": "number", "label": "Space between", "default": 36, "min": 0, "max": 200,
+      "step": 4, "section": "LAYOUT"},
+    {"key": "cardAircraft.levelLine", "type": "flag", "label": "Level line", "default": true, "section": "DETAILS"},
+    {"group": "attitudeAdjustments"}
+  ],
+  "applies": [
+    {"when": "$cardAircraft.numbers",
+      "settings": ["decimals", "textColor", "labelColor", "cardAircraft.font", "cardAircraft.valueSize", "cardAircraft.labelSize"]},
+    {"when": "$cardAircraft.levelLine", "settings": ["track"]}
+  ],
+  "content": {"part": "row", "gap": "$cardAircraft.gap",
+    "parts": [
+      {"part": "column", "width": "$cardAircraft.aircraftSize",
+        "parts": [
+          {"part": "layers", "when": "$cardAircraft.numbers", "gap": 16,
+            "parts": [
+              {"part": "column", "gap": 11,
+                "parts": [
+                  {"part": "text", "show": "FIXED", "text": "ROLL", "font": "$cardAircraft.font",
+                    "size": "$cardAircraft.labelSize", "spacing": 0.03, "color": "$labelColor"},
+                  {"part": "text", "show": "ANGLE", "angle": "ROLL", "decimals": "$decimals", "keepHeight": true,
+                    "font": "$cardAircraft.font", "size": "$cardAircraft.valueSize",
+                    "room": "$cardAircraft.aircraftSize", "color": "$textColor"}
+                ]}
+            ]},
+          {"part": "group", "width": "$cardAircraft.aircraftSize",
+            "height": {"setting": "$cardAircraft.aircraftSize", "times": 0.68},
+            "parts": [
+              {"part": "line", "when": "$cardAircraft.levelLine", "x": 2,
+                "y": {"setting": "$cardAircraft.aircraftSize", "times": 0.34},
+                "toX": {"setting": "$cardAircraft.aircraftSize", "times": 1, "plus": -4}, "width": 3,
+                "color": "$track"},
+              {"part": "turned", "x": {"setting": "$cardAircraft.aircraftSize", "times": 0.5},
+                "y": {"setting": "$cardAircraft.aircraftSize", "times": 0.34}, "by": "ROLL", "times": 1,
+                "content": {"part": "path", "scale": {"setting": "$cardAircraft.aircraftSize", "times": 0.01},
+                  "paths": ["M -46 -3 L 0 -4 L 46 -3 L 46 -0.5 L 0 5 L -46 -0.5 Z", "M -8 0 L -8 0 C -8 4.418278 -4.418278 8 0 8 L 0 8 C 4.418278 8 8 4.418278 8 0 L 8 0 C 8 -4.418278 4.418278 -8 0 -8 L 0 -8 C -4.418278 -8 -8 -4.418278 -8 0 Z", "M -1.7 -22.5 L -1.7 -5.5 C -1.7 -4.671573 -1.028427 -4 -0.2 -4 L 0.2 -4 C 1.028427 -4 1.7 -4.671573 1.7 -5.5 L 1.7 -22.5 C 1.7 -23.328427 1.028427 -24 0.2 -24 L -0.2 -24 C -1.028427 -24 -1.7 -23.328427 -1.7 -22.5 Z", "M -15 -22.5 L -15 -22.1 C -15 -21.271573 -14.328427 -20.6 -13.5 -20.6 L 13.5 -20.6 C 14.328427 -20.6 15 -21.271573 15 -22.1 L 15 -22.5 C 15 -23.328427 14.328427 -24 13.5 -24 L -13.5 -24 C -14.328427 -24 -15 -23.328427 -15 -22.5 Z"],
+                  "color": {"color": "$accent", "withoutValue": 0.3}}}
+            ]}
+        ]},
+      {"part": "column", "width": "$cardAircraft.aircraftSize",
+        "parts": [
+          {"part": "layers", "when": "$cardAircraft.numbers", "gap": 16,
+            "parts": [
+              {"part": "column", "gap": 11,
+                "parts": [
+                  {"part": "text", "show": "FIXED", "text": "PITCH", "font": "$cardAircraft.font",
+                    "size": "$cardAircraft.labelSize", "spacing": 0.03, "color": "$labelColor"},
+                  {"part": "text", "show": "ANGLE", "angle": "PITCH", "decimals": "$decimals", "keepHeight": true,
+                    "font": "$cardAircraft.font", "size": "$cardAircraft.valueSize",
+                    "room": "$cardAircraft.aircraftSize", "color": "$textColor"}
+                ]}
+            ]},
+          {"part": "group", "width": "$cardAircraft.aircraftSize",
+            "height": {"setting": "$cardAircraft.aircraftSize", "times": 0.68},
+            "parts": [
+              {"part": "line", "when": "$cardAircraft.levelLine", "x": 2,
+                "y": {"setting": "$cardAircraft.aircraftSize", "times": 0.34},
+                "toX": {"setting": "$cardAircraft.aircraftSize", "times": 1, "plus": -4}, "width": 3,
+                "color": "$track"},
+              {"part": "turned", "x": {"setting": "$cardAircraft.aircraftSize", "times": 0.5},
+                "y": {"setting": "$cardAircraft.aircraftSize", "times": 0.34}, "by": "PITCH", "times": -1,
+                "content": {"part": "path", "scale": {"setting": "$cardAircraft.aircraftSize", "times": 0.01},
+                  "paths": ["M 46 1 C 40 -6 28 -9 14 -9 C -6 -9 -22 -5 -34 -3 L -41 -19 L -47 -19 L -45 1 C -28 5 -8 8 14 8 C 30 8 40 6 46 1 Z"],
+                  "color": {"color": "$accent", "withoutValue": 0.3}}}
+            ]}
+        ]}
+    ]}
+}

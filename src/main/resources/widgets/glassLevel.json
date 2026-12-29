@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "id": "glassLevel",
+  "version": 1,
+  "name": "Level strokes",
+  "category": "GLASS",
+  "kinds": ["RANGE"],
+  "panel": {"shown": true, "color": "#10151e99", "round": false, "corners": 26, "padding": 22},
+  "settings": [
+    {"group": "reading"},
+    {"group": "limits"},
+    {"key": "glassLevel.width", "type": "number", "label": "Width", "default": 320, "min": 200, "max": 1200,
+      "step": 20, "section": "LAYOUT"},
+    {"key": "glassLevel.barHeight", "type": "number", "label": "Bar height", "default": 30, "min": 6, "max": 120,
+      "step": 2, "section": "LAYOUT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffd9", "section": "COLORS"},
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#8ad4ffff", "section": "COLORS"},
+    {"key": "track", "type": "color", "label": "Unfilled part", "default": "#ffffff47", "section": "COLORS"},
+    {"key": "glassLevel.valueSize", "type": "number", "label": "Value size", "default": 42, "min": 16, "max": 120,
+      "step": 2, "section": "TEXT"},
+    {"key": "glassLevel.strokes", "type": "number", "label": "Number of strokes", "default": 36, "min": 5, "max": 100,
+      "step": 1, "section": "DETAILS"},
+    {"key": "glassLevel.thickness", "type": "number", "label": "Stroke width (%)", "default": 50, "min": 20,
+      "max": 100, "step": 5, "section": "DETAILS"},
+    {"key": "glassLevel.fade", "type": "flag", "label": "Fade towards the start", "default": true,
+      "section": "DETAILS"},
+    {"key": "glassLevel.numbers", "type": "flag", "label": "Scale numbers", "default": true, "section": "SCALE"},
+    {"key": "glassLevel.font", "type": "choice", "label": "Font", "default": "Inter", "section": "TEXT"},
+    {"group": "glass"}
+  ],
+  "applies": [],
+  "content": {"part": "column", "width": "$glassLevel.width",
+    "parts": [
+      {"part": "row", "height": {"capitalsOf": "$glassLevel.valueSize", "font": "$glassLevel.font"}, "fill": true,
+        "vertical": "Bottom", "reversed": true,
+        "parts": [
+          {"part": "text", "show": "VALUE", "gap": 18, "room": {"setting": "$glassLevel.width", "times": 0.6},
+            "font": "$glassLevel.font", "size": "$glassLevel.valueSize", "color": "$textColor",
+            "unit": {"size": 0.52, "gapShare": 0.14, "joinDegrees": true}},
+          {"part": "text", "show": "LABEL", "grow": true, "fit": true, "align": "Right", "font": "Caption", "size": 20,
+            "color": "$labelColor"}
+        ]},
+      {"part": "space", "height": 18},
+      {"part": "segments", "height": "$glassLevel.barHeight", "count": "$glassLevel.strokes",
+        "cellShare": {"setting": "$glassLevel.thickness", "times": 0.01}, "corners": 1000, "last": "MIXED",
+        "fade": {"when": "$glassLevel.fade", "from": 0.45}, "color": "$accent", "track": "$track"},
+      {"part": "layers", "when": "$glassLevel.numbers", "width": "$glassLevel.width", "height": 24,
+        "vertical": "Bottom",
+        "parts": [
+          {"part": "text", "show": "MINIMUM", "font": "Caption", "size": 17, "color": "$labelColor"},
+          {"part": "text", "show": "MAXIMUM", "align": "Right", "font": "Caption", "size": 17, "color": "$labelColor"}
+        ]}
+    ]}
+}

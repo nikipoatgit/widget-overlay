@@ -1,0 +1,88 @@
+{
+  "format": 1,
+  "id": "broadcastTower",
+  "version": 1,
+  "name": "Timing tower",
+  "category": "BROADCAST",
+  "kinds": ["RANGE"],
+  "panel": {"shown": true, "color": "#0e131be0", "round": false, "corners": 0, "padding": 0},
+  "flip": false,
+  "settings": [
+    {"group": "reading"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#0e131bff", "section": "COLORS"},
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#1f5bffff", "section": "COLORS"},
+    {"key": "broadcastTower.font", "type": "choice", "label": "Font", "default": "Saira", "section": "TEXT"},
+    {
+      "key": "broadcastTower.valueSize", "type": "number", "label": "Value size", "default": 50, "min": 16,
+      "max": 200, "step": 2, "section": "TEXT"
+    },
+    {
+      "key": "broadcastTower.labelSize", "type": "number", "label": "Label size", "default": 25, "min": 14, "max": 80,
+      "step": 1, "section": "TEXT"
+    },
+    {
+      "key": "broadcastTower.width", "type": "number", "label": "Least width", "default": 190, "min": 100, "max": 600,
+      "step": 10, "section": "LAYOUT"
+    },
+    {
+      "key": "broadcastTower.rowHeight", "type": "number", "label": "Row height", "default": 40, "min": 24,
+      "max": 100, "step": 2, "section": "LAYOUT"
+    },
+    {"key": "broadcastTower.header", "type": "color", "label": "Header", "default": "#f6f8fbff", "section": "COLORS"},
+    {
+      "key": "broadcastTower.numbers", "type": "color", "label": "Row numbers", "default": "#d3dae5ff",
+      "section": "COLORS"
+    },
+    {
+      "key": "broadcastTower.lines", "type": "color", "label": "Lines between rows", "default": "#ffffff40",
+      "section": "COLORS"
+    },
+    {
+      "key": "broadcastTower.numberSize", "type": "number", "label": "Row number size", "default": 28, "min": 14,
+      "max": 80, "step": 1, "section": "TEXT"
+    },
+    {
+      "key": "broadcastTower.step", "type": "number", "label": "Number every",
+      "default": {"subject": "step", "times": 0.5}, "min": 0.1, "max": 10000, "step": 1, "followsUnit": true,
+      "section": "SCALE"
+    },
+    {
+      "key": "broadcastTower.rows", "type": "number", "label": "Rows above and below", "default": 3, "min": 1,
+      "max": 8, "step": 1, "section": "SCALE"
+    }
+  ],
+  "applies": [],
+  "content": {
+    "part": "column", "minWidth": "$broadcastTower.width",
+    "parts": [
+      {
+        "part": "layers", "fill": true, "minHeight": 40, "paddingX": 18, "paddingY": 8, "align": "Center",
+        "vertical": "Middle",
+        "background": {"part": "rectangle", "color": "$broadcastTower.header", "insidePanel": true},
+        "parts": [
+          {
+            "part": "text", "show": "LABEL", "keepHeight": true, "font": "$broadcastTower.font",
+            "size": "$broadcastTower.labelSize", "spacing": 0.03, "color": "$labelColor"
+          }
+        ]
+      },
+      {
+        "part": "numberRows", "rows": "$broadcastTower.rows", "rowHeight": "$broadcastTower.rowHeight",
+        "step": "$broadcastTower.step", "font": "$broadcastTower.font", "size": "$broadcastTower.numberSize",
+        "color": "$broadcastTower.numbers", "lines": {"color": "$broadcastTower.lines", "width": 2, "inset": 18},
+        "content": {
+          "part": "layers", "fill": true, "paddingX": 18, "paddingY": 16, "align": "Center",
+          "background": {"part": "rectangle", "color": "$accent", "insidePanel": true},
+          "parts": [
+            {
+              "part": "text", "show": "VALUE", "align": "Center", "font": "$broadcastTower.font",
+              "size": "$broadcastTower.valueSize", "color": "$textColor", "reserve": "LARGEST",
+              "unit": {"size": 0.52, "gap": {"setting": "$broadcastTower.valueSize", "times": 0.12}, "joinDegrees": true}
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

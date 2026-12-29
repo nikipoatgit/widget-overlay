@@ -1,5 +1,6 @@
 package com.nikipo.widgetoverlay.ui;
 
+import com.nikipo.widgetoverlay.overlay.widget.WidgetStore;
 import com.nikipo.widgetoverlay.project.Project;
 import com.nikipo.widgetoverlay.project.ProjectManager;
 import com.nikipo.widgetoverlay.ui.control.Dialogs;
@@ -27,6 +28,11 @@ public class UIOrchestrator {
 
     public UIOrchestrator(MainLayoutController layout) {
         this.layout = layout;
+    }
+
+    /** Called by a page, because this package does not know the widgets. */
+    public void setWidgetStore(WidgetStore store) {
+        layout.setWidgetStore(store);
     }
 
     /**

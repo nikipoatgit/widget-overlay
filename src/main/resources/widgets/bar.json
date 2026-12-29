@@ -1,0 +1,68 @@
+{
+  "format": 1,
+  "id": "bar",
+  "version": 1,
+  "name": "Hairline",
+  "category": "MINIMAL",
+  "kinds": ["RANGE", "CLIMB", "BATTERY", "SIGNAL"],
+  "panel": {"shown": false, "color": "#0f172a99", "round": false, "corners": 14, "padding": 16},
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffe6", "section": "COLORS"},
+    {"key": "bar.font", "type": "choice", "label": "Font", "default": "Inter", "section": "TEXT"},
+    {"key": "bar.valueSize", "type": "number", "label": "Value size", "default": 52,
+      "min": 20, "max": 200, "step": 2, "section": "TEXT"},
+    {"key": "bar.labelSize", "type": "number", "label": "Label size", "default": 18,
+      "min": 10, "max": 80, "step": 1, "section": "TEXT"},
+    {"for": {"unit": true}, "key": "bar.unitPlace", "type": "choice", "label": "Unit position",
+      "default": "On the line", "options": ["Raised", "On the line"], "section": "TEXT"},
+    {"group": "limits"},
+    {"for": {"kinds": ["BATTERY", "SIGNAL"]}, "group": "levelColors",
+      "good": "#ffffffff", "warning": "#ffd84dff", "bad": "#ff6b6bff"},
+    {"for": {"kinds": ["RANGE", "CLIMB"]}, "key": "accent", "type": "color", "label": "Accent",
+      "default": "#f2d3a2ff", "section": "COLORS"},
+    {"key": "bar.length", "type": "number", "label": "Length", "default": 360,
+      "min": 100, "max": 1600, "step": 20, "section": "LAYOUT"},
+    {"key": "bar.align", "type": "choice", "label": "Align",
+      "default": [{"for": {"right": true}, "is": "Right"}, {"is": "Left"}],
+      "options": ["Left", "Right"], "section": "LAYOUT"},
+    {"key": "track", "type": "color", "label": "Unfilled part", "default": "#ffffff80", "section": "COLORS"},
+    {"key": "bar.thickness", "type": "number", "label": "Bar height", "default": 6,
+      "min": 2, "max": 60, "step": 1, "section": "DETAILS"},
+    {"key": "bar.trackThickness", "type": "number", "label": "Unfilled height", "default": 2,
+      "min": 1, "max": 60, "step": 1, "section": "DETAILS"},
+    {"key": "bar.marker", "type": "flag", "label": "Marker", "default": true, "section": "DETAILS"},
+    {"key": "bar.markerHeight", "type": "number", "label": "Marker height", "default": 20,
+      "min": 4, "max": 80, "step": 2, "section": "DETAILS"},
+    {"key": "bar.markerColor", "type": "color", "label": "Marker", "default": "#ffffffff", "section": "COLORS"}
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "labelColor", "bar.labelSize"]},
+    {"for": {"unit": true}, "when": "unitShown", "settings": ["bar.unitPlace"]},
+    {"when": "$bar.marker", "settings": ["bar.markerHeight", "bar.markerColor"]}
+  ],
+  "content": {
+    "part": "column",
+    "width": "$bar.length",
+    "parts": [
+      {"part": "row", "gap": 12, "vertical": "Bottom", "reversed": {"$bar.align": "Right"}, "parts": [
+        {"part": "text", "show": "VALUE", "gap": 16, "font": "$bar.font", "size": "$bar.valueSize",
+          "color": "$textColor", "sideSpace": {"setting": "$bar.valueSize", "times": 0.045},
+          "unit": {"size": 0.42, "gap": {"setting": "$bar.valueSize", "times": 0.09}, "joinDegrees": true,
+            "raised": [{"for": {"unit": true}, "is": {"$bar.unitPlace": "Raised"}}, {"is": false}]}},
+        {"part": "text", "show": "LABEL", "when": "$showLabel", "grow": true, "slim": true, "fit": true, "leastScale": 0.1,
+          "align": "Right", "font": "$bar.font", "size": "$bar.labelSize", "spacing": 0.05, "color": "$labelColor"}
+      ]},
+      {"part": "layers", "fill": true, "vertical": "Middle", "parts": [
+        {"part": "rectangle", "height": "$bar.trackThickness", "color": "$track"},
+        {"part": "bar", "height": "$bar.thickness",
+          "fromZero": [{"for": {"kinds": ["CLIMB"]}, "is": true}, {"is": false}],
+          "color": [{"for": {"kinds": ["BATTERY", "SIGNAL"]}, "is": {"of": "LEVEL"}}, {"is": "$accent"}]},
+        {"part": "atValue", "when": "$bar.marker", "inside": true,
+          "content": {"part": "rectangle", "width": 4, "height": "$bar.markerHeight", "color": "$bar.markerColor"}}
+      ]}
+    ]
+  }
+}

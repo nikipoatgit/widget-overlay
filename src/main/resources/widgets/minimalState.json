@@ -1,0 +1,71 @@
+{
+  "format": 1,
+  "id": "minimalState",
+  "version": 1,
+  "name": "State",
+  "category": "MINIMAL",
+  "kinds": ["STATE"],
+  "panel": {"shown": false, "color": "#0f172a99", "round": false, "corners": 14, "padding": 16},
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffe6", "section": "COLORS"},
+    {"key": "minimalState.font", "type": "choice", "label": "Font", "default": "Inter", "section": "TEXT"},
+    {"key": "minimalState.valueSize", "type": "number", "label": "Value size", "default": 60, "min": 20, "max": 200,
+      "step": 2, "section": "TEXT"},
+    {"key": "minimalState.labelSize", "type": "number", "label": "Label size", "default": 18, "min": 10, "max": 80,
+      "step": 1, "section": "TEXT"},
+    {"group": "stateColors", "neutral": "#ffffffff", "automatic": "#ffffffff", "good": "#5eead4ff",
+      "warning": "#ffd84dff", "bad": "#ff6b6bff"},
+    {"key": "minimalState.mark", "type": "choice", "label": "Show state as", "default": "Dot",
+      "options": ["Dot", "Underline", "Coloured word"], "section": "CONTENT"},
+    {"key": "minimalState.align", "type": "choice", "label": "Align",
+      "default": [{"for": {"right": true}, "is": "Right"}, {"is": "Left"}], "options": ["Left", "Right"],
+      "section": "LAYOUT"},
+    {"key": "minimalState.markSize", "type": "number", "label": "Dot size", "default": 16, "min": 6, "max": 60,
+      "step": 1, "section": "DETAILS"},
+    {"key": "minimalState.lineWidth", "type": "number", "label": "Line thickness", "default": 5, "min": 1, "max": 20,
+      "step": 1, "section": "DETAILS"}
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "labelColor", "minimalState.labelSize"]},
+    {"when": {"$minimalState.mark": "Dot"}, "settings": ["minimalState.markSize"]},
+    {"when": {"$minimalState.mark": "Underline"}, "settings": ["minimalState.lineWidth"]},
+    {"when": {"not": {"$minimalState.mark": "Coloured word"}}, "settings": ["textColor"]}
+  ],
+  "content": {"part": "column", "align": "$minimalState.align", "gap": 14,
+    "parts": [
+      {"part": "row", "when": {"all": ["$showLabel", "labelFilled"]}, "front": true, "vertical": "Middle", "gap": 13,
+        "parts": [
+          {"part": "layers", "when": {"$minimalState.mark": "Dot"}, "gap": 10, "slim": true,
+            "parts": [
+              {"part": "ellipse", "when": {"level": "NEUTRAL"}, "width": "$minimalState.markSize",
+                "height": "$minimalState.markSize", "line": {"setting": "$minimalState.markSize", "times": 0.2},
+                "color": {"of": "STATE"}},
+              {"part": "ellipse", "when": {"not": {"level": "NEUTRAL"}}, "width": "$minimalState.markSize",
+                "height": "$minimalState.markSize", "color": {"of": "STATE"}}
+            ]},
+          {"part": "text", "show": "LABEL", "when": "$showLabel", "font": "$minimalState.font",
+            "size": "$minimalState.labelSize", "spacing": 0.05, "color": "$labelColor"}
+        ]},
+      {"part": "row", "vertical": "Middle",
+        "parts": [
+          {"part": "layers",
+            "when": {"all": [{"$minimalState.mark": "Dot"}, {"not": {"all": ["$showLabel", "labelFilled"]}}]},
+            "gap": 20, "slim": true,
+            "parts": [
+              {"part": "ellipse", "when": {"level": "NEUTRAL"}, "width": "$minimalState.markSize",
+                "height": "$minimalState.markSize", "line": {"setting": "$minimalState.markSize", "times": 0.2},
+                "color": {"of": "STATE"}},
+              {"part": "ellipse", "when": {"not": {"level": "NEUTRAL"}}, "width": "$minimalState.markSize",
+                "height": "$minimalState.markSize", "color": {"of": "STATE"}}
+            ]},
+          {"part": "text", "show": "VALUE", "font": "$minimalState.font", "size": "$minimalState.valueSize",
+            "color": {"when": {"$minimalState.mark": "Coloured word"}, "of": "STATE", "otherwise": "$textColor"},
+            "sideSpace": {"setting": "$minimalState.valueSize", "times": 0.045}}
+        ]},
+      {"part": "rectangle", "when": {"$minimalState.mark": "Underline"}, "height": "$minimalState.lineWidth",
+        "color": {"of": "STATE"}}
+    ]}
+}

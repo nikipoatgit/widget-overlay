@@ -1,0 +1,62 @@
+{
+  "format": 1,
+  "id": "cockpitAnnunciator",
+  "version": 1,
+  "name": "Annunciator",
+  "category": "COCKPIT",
+  "kinds": ["STATE"],
+  "panel": {"shown": true, "color": "#0b121bb3", "round": false, "corners": 8, "padding": 8},
+  "flip": false,
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "cockpitAnnunciator.light", "type": "choice", "label": "Light up", "default": "Warnings",
+      "options": ["Warnings", "Always", "Never"], "section": "DETAILS"},
+    {"key": "cockpitAnnunciator.width", "type": "number", "label": "Smallest width", "default": 150, "min": 60,
+      "max": 600, "step": 10, "section": "LAYOUT"},
+    {"group": "stateColors", "neutral": "#f4f7faff", "automatic": "#7fdcefff", "good": "#7ad69aff",
+      "warning": "#f2b544ff", "bad": "#f28072ff"},
+    {"key": "cockpitAnnunciator.litText", "type": "color", "label": "Text when lit", "default": "#0b121bff",
+      "section": "COLORS"},
+    {"key": "cockpitAnnunciator.field", "type": "color", "label": "Field", "default": "#ffffff1f",
+      "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffd0", "section": "COLORS"},
+    {"key": "cockpitAnnunciator.font", "type": "choice", "label": "Font", "default": "B612", "section": "TEXT"},
+    {"key": "cockpitAnnunciator.textSize", "type": "number", "label": "Text size", "default": 32, "min": 18,
+      "max": 80, "step": 2, "section": "TEXT"}
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "labelColor"]},
+    {"when": {"not": {"$cockpitAnnunciator.light": "Never"}}, "settings": ["cockpitAnnunciator.litText"]},
+    {"when": {"not": {"$cockpitAnnunciator.light": "Always"}}, "settings": ["cockpitAnnunciator.field"]}
+  ],
+  "content": {
+    "part": "column", "minWidth": "$cockpitAnnunciator.width", "align": "Center",
+    "parts": [
+      {"part": "layers", "when": "$showLabel", "gap": 8, "height": 18, "paddingX": 4, "vertical": "Middle",
+        "parts": [{"part": "text", "show": "LABEL", "font": "Caption", "size": 18, "color": "$labelColor"}]},
+      {"part": "layers", "fill": true, "paddingY": 13, "align": "Center",
+        "background": {"part": "rectangle", "corners": 4,
+          "color": {"when": {"any": [
+                {"all": [{"$cockpitAnnunciator.light": "Always"}, {"value": "KNOWN"}]},
+                {"all": [
+                    {"$cockpitAnnunciator.light": "Warnings"},
+                    {"any": [{"level": "WARNING"}, {"level": "BAD"}]}
+                  ]}
+              ]},
+            "of": "STATE", "otherwise": "$cockpitAnnunciator.field"}},
+        "parts": [
+          {"part": "text", "show": "VALUE", "sideSpace": -16, "font": "$cockpitAnnunciator.font",
+            "size": "$cockpitAnnunciator.textSize",
+            "color": {"when": {"any": [
+                  {"all": [{"$cockpitAnnunciator.light": "Always"}, {"value": "KNOWN"}]},
+                  {"all": [
+                      {"$cockpitAnnunciator.light": "Warnings"},
+                      {"any": [{"level": "WARNING"}, {"level": "BAD"}]}
+                    ]}
+                ]},
+              "color": "$cockpitAnnunciator.litText", "otherwise": {"of": "STATE"}}}
+        ]}
+    ]
+  }
+}

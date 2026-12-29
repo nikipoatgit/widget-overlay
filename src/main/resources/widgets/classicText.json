@@ -1,0 +1,51 @@
+{
+  "format": 1,
+  "id": "classicText",
+  "version": 1,
+  "name": "Window",
+  "category": "CLASSIC",
+  "kinds": ["NUMBER", "RANGE", "CLIMB", "BATTERY", "SIGNAL", "HEADING", "WIND_DIRECTION", "STATE", "ATTITUDE", "POSITION"],
+  "panel": {"shown": true, "color": "#15171bdb", "round": false, "corners": 12, "padding": 14},
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#f5f2ebff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#f5f2ebcc", "section": "COLORS"},
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#ff8a4cff", "section": "COLORS"},
+    {"key": "classicText.font", "type": "choice", "label": "Font", "default": "Condensed", "section": "TEXT"},
+    {"key": "classicText.valueSize", "type": "number", "label": "Value size", "default": 52, "min": 16, "max": 200,
+      "step": 2, "section": "TEXT"},
+    {"key": "classicText.labelSize", "type": "number", "label": "Label size", "default": 20, "min": 10, "max": 100,
+      "step": 2, "section": "TEXT"},
+    {"key": "align", "type": "choice", "label": "Align",
+      "default": [{"for": {"right": true}, "is": "Right"}, {"is": "Left"}], "options": ["Left", "Right"],
+      "section": "TEXT"},
+    {"key": "labelPosition", "type": "choice", "label": "Label position", "default": "Above",
+      "options": ["Above", "Below"], "section": "TEXT"},
+    {"key": "classicText.mark", "type": "choice", "label": "Mark", "default": "None",
+      "options": ["None", "Line", "Icon"], "section": "DETAILS"}
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "labelColor", "classicText.labelSize", "labelPosition"]},
+    {"when": {"not": {"$classicText.mark": "None"}}, "settings": ["accent"]},
+    {"when": {"any": ["$showLabel", {"$classicText.mark": "Line"}]}, "settings": ["align"]}
+  ],
+  "content": {
+    "part": "row",
+    "gap": 14,
+    "vertical": "Middle",
+    "reversed": {"all": [{"$classicText.mark": "Line"}, {"$align": "Right"}]},
+    "parts": [
+      {"part": "rectangle", "when": {"$classicText.mark": "Line"}, "width": 4, "corners": 2, "color": "$accent"},
+      {"part": "icon", "when": {"$classicText.mark": "Icon"},
+        "size": {"setting": "$classicText.valueSize", "times": 0.93}, "color": "$accent"},
+      {"part": "column", "gap": 12, "align": "$align", "reversed": {"$labelPosition": "Below"},
+        "parts": [
+          {"part": "text", "show": "LABEL", "when": "$showLabel", "font": "Caption", "size": "$classicText.labelSize",
+            "color": "$labelColor"},
+          {"part": "text", "show": "VALUE", "font": "$classicText.font", "size": "$classicText.valueSize",
+            "color": "$textColor", "unit": {"size": 0.52, "gap": 7, "joinDegrees": true}}
+        ]}
+    ]
+  }
+}

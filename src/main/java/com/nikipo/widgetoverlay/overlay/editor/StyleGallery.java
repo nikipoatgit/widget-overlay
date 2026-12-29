@@ -4,8 +4,8 @@ import com.nikipo.widgetoverlay.overlay.widget.StyleCategory;
 import com.nikipo.widgetoverlay.overlay.widget.StyleInput;
 import com.nikipo.widgetoverlay.overlay.widget.WidgetStyle;
 import com.nikipo.widgetoverlay.overlay.widget.WidgetType;
+import com.nikipo.widgetoverlay.ui.control.PopupPanel;
 import com.nikipo.widgetoverlay.ui.control.Symbol;
-import javafx.geometry.Bounds;
 import javafx.scene.control.Button;
 import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
@@ -15,7 +15,6 @@ import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.TilePane;
 import javafx.scene.layout.VBox;
-import javafx.stage.Popup;
 
 import java.util.List;
 import java.util.function.Consumer;
@@ -34,7 +33,7 @@ final class StyleGallery extends Button {
     private final WidgetStyle current;
     private final Supplier<StyleInput> input;
     private final Consumer<WidgetStyle> onChoose;
-    private final Popup popup = new Popup();
+    private final PopupPanel popup = new PopupPanel();
     private final VBox previews = new VBox(8);
 
     /** @param input gives the widget's value and settings, so that previews look like the result */
@@ -46,7 +45,6 @@ final class StyleGallery extends Button {
         this.current = current;
         this.input = input;
         this.onChoose = onChoose;
-        popup.setAutoHide(true);
         setOnAction(event -> open());
     }
 
@@ -66,14 +64,7 @@ final class StyleGallery extends Button {
         list.setPrefHeight(LIST_HEIGHT);
         VBox content = new VBox(10, filter, list);
         content.setPrefWidth(WIDTH);
-        content.getStylesheets().setAll(getScene().getStylesheets());
-        content.getStyleClass().addAll("root", "style-gallery");
-        popup.getContent().setAll(content);
-
-        Bounds button = localToScreen(getBoundsInLocal());
-        popup.show(this, button.getMinX(), button.getMaxY() + 4);
-        // Lines up with the right edge of the button, which is near the edge of the window.
-        popup.setX(button.getMaxX() - popup.getWidth());
+        popup.showBelow(this, content);
     }
 
     private ToggleButton categoryButton(String text, List<StyleCategory> categories, ToggleGroup group,

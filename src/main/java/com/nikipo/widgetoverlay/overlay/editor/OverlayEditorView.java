@@ -5,6 +5,7 @@ import com.nikipo.widgetoverlay.media.Player;
 import com.nikipo.widgetoverlay.media.VideoEngine;
 import com.nikipo.widgetoverlay.media.VideoInfo;
 import com.nikipo.widgetoverlay.media.VideoPlayer;
+import com.nikipo.widgetoverlay.overlay.WidgetLibrary;
 import com.nikipo.widgetoverlay.overlay.WidgetRegistry;
 import com.nikipo.widgetoverlay.overlay.editor.command.ChangePropertyCommand;
 import com.nikipo.widgetoverlay.overlay.editor.command.CommandStack;
@@ -12,12 +13,14 @@ import com.nikipo.widgetoverlay.overlay.editor.command.DeleteWidgetCommand;
 import com.nikipo.widgetoverlay.overlay.model.OverlayDocument;
 import com.nikipo.widgetoverlay.overlay.model.UnitSystem;
 import com.nikipo.widgetoverlay.overlay.model.WidgetInstance;
+import com.nikipo.widgetoverlay.overlay.widget.WidgetStore;
 import com.nikipo.widgetoverlay.overlay.widget.WidgetStyle;
 import com.nikipo.widgetoverlay.project.Project;
 import com.nikipo.widgetoverlay.settings.Settings;
 import com.nikipo.widgetoverlay.telemetry.Telemetry;
 import com.nikipo.widgetoverlay.ui.control.Dialogs;
 import com.nikipo.widgetoverlay.ui.control.VideoStage;
+import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Orientation;
 import javafx.scene.Node;
@@ -33,15 +36,19 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
+import java.util.List;
+
 /** The overlay page: video with widgets, playback controls, and editing panels. */
 public final class OverlayEditorView extends BorderPane implements AutoCloseable {
     private final EditorState state = new EditorState(Settings.getInstance());
     private final CommandStack commands = new CommandStack();
     private final WidgetRegistry registry = new WidgetRegistry();
+    private final Runnable widgetsListener;
     private final OverlayDocument document;
     private final VideoInfo videoInfo;
     private final OverlayCanvas canvas;
     private final InspectorPanel inspector;
+    private final OverlayToolsPanel tools;
     private final ComboBox<UnitSystem> units = new ComboBox<>();
     private final Player player;
     private final TelemetrySynchronizer synchronizer;
@@ -65,10 +72,9 @@ public final class OverlayEditorView extends BorderPane implements AutoCloseable
                 new PlaybackBar(player, videoInfo, engine != null));
         VBox.setVgrow(stage, Priority.ALWAYS);
         video.getStyleClass().add("overlay-video-column");
-        SplitPane left = new SplitPane(video,
-                new OverlayToolsPanel(telemetry, document, state, registry, commands, player,
-                        (type, style) -> canvas.add(type, style, synchronizer.currentValue(type)),
-                        this::delete));
+        tools = new OverlayToolsPanel(telemetry, document, state, registry, commands, player,
+                (type, style) -> canvas.add(type, style, synchronizer.currentValue(type)), this::delete);
+        SplitPane left = new SplitPane(video, tools);
         left.setOrientation(Orientation.VERTICAL);
         left.setDividerPositions(0.72);
 
@@ -80,10 +86,30 @@ public final class OverlayEditorView extends BorderPane implements AutoCloseable
         addEventFilter(KeyEvent.KEY_PRESSED, this::handleUndo);
         addEventHandler(KeyEvent.KEY_PRESSED, this::handleShortcut);
         synchronizer.start();
+        widgetsListener = () -> Platform.runLater(this::showNewWidgets);
+        WidgetLibrary.getInstance().addListener(widgetsListener);
+    }
+
+    /** Where downloaded widgets are kept. */
+    public static WidgetStore widgetStore() {
+        return WidgetLibrary.getInstance();
+    }
+
+    /** The ids of the styles in a project that are not installed. */
+    public static List<String> missingStyles(Project project) {
+        return new WidgetRegistry().missingStyles(project.getOverlay());
+    }
+
+    private void showNewWidgets() {
+        registry.refresh();
+        tools.refreshWidgets();
+        canvas.refresh();
+        inspector.refresh();
     }
 
     @Override
     public void close() {
+        WidgetLibrary.getInstance().removeListener(widgetsListener);
         synchronizer.stop();
         player.dispose();
     }

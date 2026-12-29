@@ -1,0 +1,98 @@
+{
+  "format": 1,
+  "id": "broadcastTile",
+  "version": 1,
+  "name": "Score tile",
+  "category": "BROADCAST",
+  "kinds": ["NUMBER", "RANGE", "CLIMB", "BATTERY", "SIGNAL", "HEADING"],
+  "panel": {"shown": true, "color": "#f6f8fbf0", "round": false, "corners": 0, "padding": 0},
+  "flip": false,
+  "settings": [
+    {"group": "reading"},
+    {"key": "broadcastTile.text", "type": "color", "label": "Text", "default": "#0e131bff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#1f5bffff", "section": "COLORS"},
+    {"key": "broadcastTile.font", "type": "choice", "label": "Font", "default": "Saira", "section": "TEXT"},
+    {
+      "key": "broadcastTile.valueSize", "type": "number", "label": "Value size", "default": 66, "min": 16, "max": 200,
+      "step": 2, "section": "TEXT"
+    },
+    {
+      "key": "broadcastTile.labelSize", "type": "number", "label": "Label size", "default": 25, "min": 14, "max": 80,
+      "step": 1, "section": "TEXT"
+    },
+    {
+      "key": "broadcastTile.width", "type": "number", "label": "Least width", "default": 190, "min": 80, "max": 800,
+      "step": 10, "section": "LAYOUT"
+    },
+    {
+      "key": "broadcastTile.header", "type": "number", "label": "Header height", "default": 38, "min": 20, "max": 120,
+      "step": 2, "section": "LAYOUT"
+    },
+    {"for": {"kinds": ["RANGE", "CLIMB", "BATTERY", "SIGNAL"]}, "group": "limits"},
+    {
+      "for": {"kinds": ["BATTERY", "SIGNAL"]}, "group": "levelColors", "good": "#34d399ff", "warning": "#fbbf24ff",
+      "bad": "#f87171ff"
+    },
+    {
+      "for": {"kinds": ["RANGE", "CLIMB"]}, "key": "broadcast.fill", "type": "color", "label": "Filled part",
+      "default": "#7ba7ffff", "section": "COLORS"
+    },
+    {
+      "for": {"kinds": ["RANGE", "CLIMB", "BATTERY", "SIGNAL"]}, "key": "broadcastTile.track", "type": "color",
+      "label": "Unfilled part", "default": "#0e131b38", "section": "COLORS"
+    },
+    {
+      "for": {"kinds": ["RANGE", "CLIMB", "BATTERY", "SIGNAL"]}, "key": "broadcastTile.showLevel", "type": "flag",
+      "label": "Level line", "default": true, "section": "DETAILS"
+    },
+    {
+      "for": {"kinds": ["RANGE", "CLIMB", "BATTERY", "SIGNAL"]}, "key": "broadcastTile.levelHeight", "type": "number",
+      "label": "Level line width", "default": 9, "min": 2, "max": 40, "step": 1, "section": "DETAILS"
+    }
+  ],
+  "applies": [
+    {
+      "for": {"kinds": ["RANGE", "CLIMB", "BATTERY", "SIGNAL"]}, "when": "$broadcastTile.showLevel",
+      "settings": ["min", "max", "broadcastTile.track", "broadcastTile.levelHeight"]
+    },
+    {
+      "for": {"kinds": ["BATTERY", "SIGNAL"]}, "when": "$broadcastTile.showLevel",
+      "settings": ["goodColor", "warningColor", "badColor", "warningAt", "badAt"]
+    },
+    {"for": {"kinds": ["RANGE", "CLIMB"]}, "when": "$broadcastTile.showLevel", "settings": ["broadcast.fill"]}
+  ],
+  "content": {
+    "part": "column", "minWidth": "$broadcastTile.width",
+    "parts": [
+      {
+        "part": "layers", "fill": true, "minHeight": "$broadcastTile.header", "paddingX": 18, "paddingY": 8,
+        "align": "Center", "vertical": "Middle",
+        "background": {"part": "rectangle", "color": "$accent", "insidePanel": true},
+        "parts": [
+          {
+            "part": "text", "show": "LABEL", "keepHeight": true, "font": "$broadcastTile.font",
+            "size": "$broadcastTile.labelSize", "spacing": 0.03, "color": "$labelColor"
+          }
+        ]
+      },
+      {
+        "part": "layers", "fill": true, "paddingX": 18, "paddingY": 18, "align": "Center",
+        "parts": [
+          {
+            "part": "text", "show": "VALUE", "align": "Center", "font": "$broadcastTile.font",
+            "size": "$broadcastTile.valueSize", "color": "$broadcastTile.text", "reserve": "LARGEST",
+            "unit": {"size": 0.52, "gap": {"setting": "$broadcastTile.valueSize", "times": 0.12}, "joinDegrees": true}
+          }
+        ]
+      },
+      {
+        "for": {"kinds": ["RANGE", "CLIMB", "BATTERY", "SIGNAL"]}, "part": "bar", "when": "$broadcastTile.showLevel",
+        "height": "$broadcastTile.levelHeight", "insidePanel": true,
+        "fromZero": [{"for": {"kinds": ["CLIMB"]}, "is": true}, {"is": false}],
+        "color": [{"for": {"kinds": ["BATTERY", "SIGNAL"]}, "is": {"of": "LEVEL"}}, {"is": "$broadcast.fill"}],
+        "track": "$broadcastTile.track"
+      }
+    ]
+  }
+}

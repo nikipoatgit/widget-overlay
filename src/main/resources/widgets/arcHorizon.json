@@ -1,0 +1,115 @@
+{
+  "format": 1,
+  "id": "arcHorizon",
+  "version": 1,
+  "name": "Arc horizon",
+  "category": "ARC",
+  "kinds": ["ATTITUDE"],
+  "panel": {"shown": false, "color": "#0f172a99", "round": false, "corners": 14, "padding": 16},
+  "flip": false,
+  "settings": [
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#22d3eeff", "section": "COLORS"},
+    {"key": "track", "type": "color", "label": "Unfilled part", "default": "#ffffff61", "section": "COLORS"},
+    {
+      "key": "arcHorizon.lines", "type": "color", "label": "Horizon and pitch lines", "default": "#ffffffff",
+      "section": "COLORS"
+    },
+    {"key": "arcHorizon.aircraft", "type": "color", "label": "Aircraft", "default": "#22d3eeff", "section": "COLORS"},
+    {
+      "key": "arcHorizon.thickness", "type": "number", "label": "Arc width", "default": 10, "min": 2, "max": 30,
+      "step": 1, "section": "DETAILS"
+    },
+    {
+      "key": "arcHorizon.length", "type": "number", "label": "Arc length (°)", "default": 100, "min": 40, "max": 120,
+      "step": 10, "section": "DETAILS"
+    },
+    {
+      "key": "arc.shading", "type": "number", "label": "Darker towards the start (%)", "default": 35, "min": 0,
+      "max": 100, "step": 5, "section": "DETAILS"
+    },
+    {"group": "attitude"}
+  ],
+  "applies": [],
+  "content": {
+    "part": "group", "width": 440, "height": 380,
+    "parts": [
+      {
+        "part": "group", "x": 220, "y": 190,
+        "parts": [
+          {
+            "part": "arc", "radius": {"setting": "$arcHorizon.thickness", "times": -0.5, "plus": 216},
+            "start": {"setting": "$arcHorizon.length", "times": -0.5, "plus": -90}, "sweep": "$arcHorizon.length",
+            "width": "$arcHorizon.thickness", "round": true, "color": "$track"
+          },
+          {
+            "part": "angleMarks", "when": "$rollScale",
+            "radius": {"setting": "$arcHorizon.thickness", "times": -1, "plus": 212}, "around": -90, "every": 15,
+            "end": {"setting": "$arcHorizon.length", "times": 0.5, "atMost": 60}, "mainEvery": 2, "width": 2.5,
+            "length": 7, "mainLength": 12, "color": "$arcHorizon.lines"
+          },
+          {
+            "part": "arc", "radius": {"setting": "$arcHorizon.thickness", "times": -0.5, "plus": 216},
+            "start": {"setting": "$arcHorizon.length", "times": 0.5, "plus": -90},
+            "sweep": {"setting": "$arcHorizon.length", "times": -1}, "width": "$arcHorizon.thickness", "round": true,
+            "color": "$accent", "shading": "$arc.shading", "filled": {"by": "ROLL", "range": "$arcHorizon.length"}
+          },
+          {
+            "part": "onArc", "by": "ROLL", "range": "$arcHorizon.length",
+            "radius": {"setting": "$arcHorizon.thickness", "times": -0.5, "plus": 216},
+            "start": {"setting": "$arcHorizon.length", "times": 0.5, "plus": -90},
+            "sweep": {"setting": "$arcHorizon.length", "times": -1},
+            "content": {
+              "part": "ellipse", "width": {"setting": "$arcHorizon.thickness", "times": 1, "plus": 8},
+              "height": {"setting": "$arcHorizon.thickness", "times": 1, "plus": 8}, "color": "$arcHorizon.lines"
+            }
+          },
+          {
+            "part": "arc", "radius": {"setting": "$arcHorizon.thickness", "times": -0.5, "plus": 216},
+            "start": {"setting": "$arcHorizon.length", "times": -0.5, "plus": 90}, "sweep": "$arcHorizon.length",
+            "width": "$arcHorizon.thickness", "round": true, "color": "$track"
+          },
+          {
+            "part": "angleMarks", "when": "$rollScale",
+            "radius": {"setting": "$arcHorizon.thickness", "times": -1, "plus": 212}, "around": 90, "every": 15,
+            "end": {"setting": "$arcHorizon.length", "times": 0.5, "atMost": 60}, "mainEvery": 2, "width": 2.5,
+            "length": 7, "mainLength": 12, "color": "$arcHorizon.lines"
+          },
+          {
+            "part": "arc", "radius": {"setting": "$arcHorizon.thickness", "times": -0.5, "plus": 216},
+            "start": {"setting": "$arcHorizon.length", "times": 0.5, "plus": 90},
+            "sweep": {"setting": "$arcHorizon.length", "times": -1}, "width": "$arcHorizon.thickness", "round": true,
+            "color": "$accent", "shading": "$arc.shading", "filled": {"by": "ROLL", "range": "$arcHorizon.length"}
+          },
+          {
+            "part": "onArc", "by": "ROLL", "range": "$arcHorizon.length",
+            "radius": {"setting": "$arcHorizon.thickness", "times": -0.5, "plus": 216},
+            "start": {"setting": "$arcHorizon.length", "times": 0.5, "plus": 90},
+            "sweep": {"setting": "$arcHorizon.length", "times": -1},
+            "content": {
+              "part": "ellipse", "width": {"setting": "$arcHorizon.thickness", "times": 1, "plus": 8},
+              "height": {"setting": "$arcHorizon.thickness", "times": 1, "plus": 8}, "color": "$arcHorizon.lines"
+            }
+          },
+          {
+            "part": "horizonLine", "height": 380, "range": "$pitchRange", "hold": 170,
+            "reachX": {"setting": "$arcHorizon.thickness", "times": -1, "plus": 196},
+            "reachY": {"setting": "$arcHorizon.thickness", "times": -1, "plus": 196}, "gap": 74, "insideGap": true,
+            "lineWidth": {"setting": "$lineWidth", "times": 1.6}, "color": "$arcHorizon.lines"
+          },
+          {
+            "part": "pitchLines", "height": 380, "range": "$pitchRange", "length": 72, "gap": 40, "reach": 160,
+            "numberSize": 20, "color": "$arcHorizon.lines"
+          },
+          {
+            "part": "aircraft", "width": 112, "lineWidth": {"setting": "$lineWidth", "times": 1.6},
+            "color": "$arcHorizon.aircraft"
+          },
+          {
+            "part": "text", "show": "VALUE", "when": {"value": "MISSING"}, "y": 70, "align": "Center", "middle": true,
+            "font": "Modern", "size": 48, "color": "$arcHorizon.lines"
+          }
+        ]
+      }
+    ]
+  }
+}

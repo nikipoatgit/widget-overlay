@@ -1,0 +1,79 @@
+{
+  "format": 1,
+  "id": "hudBracket",
+  "version": 1,
+  "name": "Open bracket",
+  "category": "HUD",
+  "kinds": ["CLIMB", "BATTERY", "SIGNAL", "HEADING", "WIND_DIRECTION", "RANGE", "NUMBER", "POSITION"],
+  "panel": {"shown": false, "color": "#0f172a99", "round": false, "corners": 14, "padding": 16},
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "hudColor", "type": "color", "label": "HUD colour", "default": "#62f5a4ff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#b4f9d2ff", "section": "COLORS"},
+    {"key": "hudBracket.font", "type": "choice", "label": "Font", "default": "B612", "section": "TEXT"},
+    {
+      "key": "hudBracket.valueSize", "type": "number", "label": "Value size",
+      "default": [{"for": {"kinds": ["RANGE", "CLIMB", "BATTERY", "SIGNAL", "NUMBER"]}, "is": 46}, {"is": 36}],
+      "min": 16, "max": 160, "step": 2, "section": "TEXT"
+    },
+    {
+      "key": "hudBracket.labelSize", "type": "number", "label": "Label size", "default": 20, "min": 12, "max": 60,
+      "step": 1, "section": "TEXT"
+    },
+    {
+      "key": "hudBracket.space", "type": "number", "label": "Space around value", "default": 18, "min": 4, "max": 80,
+      "step": 2, "section": "LAYOUT"
+    },
+    {
+      "key": "lineWidth", "type": "number", "label": "Line width", "default": 3, "min": 1, "max": 12, "step": 1,
+      "section": "DETAILS"
+    },
+    {
+      "key": "hudBracket.opening", "type": "number", "label": "Opening (%)", "default": 80, "min": 0, "max": 100,
+      "step": 5, "section": "DETAILS"
+    },
+    {
+      "key": "hudBracket.tip", "type": "choice", "label": "Pointing tip",
+      "default": [
+        {"for": {"kinds": ["RANGE", "CLIMB", "BATTERY", "SIGNAL", "NUMBER"], "right": true}, "is": "Left"},
+        {"for": {"kinds": ["RANGE", "CLIMB", "BATTERY", "SIGNAL", "NUMBER"]}, "is": "Right"},
+        {"is": "None"}
+      ],
+      "options": ["None", "Left", "Right"], "section": "DETAILS"
+    }
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "hudBracket.labelSize"]},
+    {"when": {"any": ["$showLabel", "unitShown"]}, "settings": ["labelColor"]}
+  ],
+  "content": {
+    "part": "column", "paddingX": 11, "align": [{"for": {"right": true}, "is": "Right"}, {"is": "Left"}],
+    "parts": [
+      {
+        "part": "text", "show": "LABEL", "when": "$showLabel", "font": "$hudBracket.font",
+        "size": "$hudBracket.labelSize", "spacing": 0.05, "color": "$labelColor", "gap": 12
+      },
+      {
+        "part": "layers", "paddingX": "$hudBracket.space",
+        "paddingY": {"setting": "$hudBracket.space", "times": 0.85},
+        "background": {
+          "part": "openFrame", "opening": "$hudBracket.opening", "tip": "$hudBracket.tip", "line": "$lineWidth",
+          "color": "$hudColor"
+        },
+        "parts": [
+          {
+            "part": "text", "show": "VALUE", "closer": true, "font": "$hudBracket.font",
+            "size": "$hudBracket.valueSize", "color": "$hudColor",
+            "reserve": [{"for": {"kinds": ["POSITION", "STATE"]}, "is": "NOTHING"}, {"is": "USUAL"}],
+            "align": "Center",
+            "unit": {
+              "size": 0.5, "least": 20, "gapShare": 0.16, "joinDegrees": true, "color": "$labelColor",
+              "balanced": true
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

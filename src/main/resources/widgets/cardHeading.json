@@ -1,0 +1,81 @@
+{
+  "format": 1,
+  "id": "cardHeading",
+  "version": 1,
+  "name": "Heading card",
+  "category": "CARDS",
+  "kinds": ["HEADING"],
+  "panel": {"shown": true, "color": "#e8f0f3eb", "round": false, "corners": 20, "padding": 20},
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "cardHeading.width", "type": "number", "label": "Card width", "default": 336, "min": 120, "max": 900,
+      "step": 10, "section": "LAYOUT"},
+    {"key": "cardHeading.height", "type": "number", "label": "Card height", "default": 96, "min": 60, "max": 400,
+      "step": 10, "section": "LAYOUT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#15212cff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#465663ff", "section": "COLORS"},
+    {"key": "cardHeading.font", "type": "choice", "label": "Font", "default": "Outfit", "section": "TEXT"},
+    {"key": "cardHeading.valueSize", "type": "number", "label": "Largest value size", "default": 50, "min": 16,
+      "max": 200, "step": 2, "section": "TEXT"},
+    {"key": "cardHeading.labelSize", "type": "number", "label": "Label size", "default": 19, "min": 10, "max": 60,
+      "step": 1, "section": "TEXT"},
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#0d7f97ff", "section": "COLORS"},
+    {"key": "cardHeading.marks", "type": "color", "label": "Marks", "default": "#465663ff", "section": "COLORS"},
+    {"key": "cardHeading.visible", "type": "number", "label": "Visible angle (°)", "default": 150, "min": 40,
+      "max": 360, "step": 10, "section": "SCALE"},
+    {"key": "cardHeading.step", "type": "number", "label": "Mark every (°)", "default": 15, "min": 5, "max": 45,
+      "step": 5, "section": "SCALE"},
+    {"key": "cardHeading.numberSize", "type": "number", "label": "Direction size", "default": 21, "min": 10,
+      "max": 40, "step": 1, "section": "TEXT"}
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "cardHeading.labelSize"]},
+    {"when": {"any": ["$showLabel", "anyUnit"]}, "settings": ["labelColor"]}
+  ],
+  "content": {"part": "group", "width": "$cardHeading.width", "height": "$cardHeading.height",
+    "parts": [
+      {"part": "layers", "upright": true, "width": "$cardHeading.width", "height": "$cardHeading.height",
+        "parts": [
+          {"part": "group", "width": "$cardHeading.width", "height": "$cardHeading.height",
+            "parts": [
+              {"part": "compassStrip", "x": {"setting": "$cardHeading.width", "times": 0.5},
+                "y": {"setting": {"capitalsOf": "$cardHeading.numberSize", "font": "$cardHeading.font"}, "times": -1,
+                  "plus": ["$cardHeading.height", -22]},
+                "width": "$cardHeading.width", "range": "$cardHeading.visible", "withoutValue": 0.35,
+                "marks": [
+                  {"every": "$cardHeading.step", "color": "$cardHeading.marks",
+                    "fade": {"partOfAll": 0.3333333333333333},
+                    "line": {"from": -2, "to": -10, "width": 2.5, "roundEnds": true}}
+                ]},
+              {"part": "compassStrip", "x": {"setting": "$cardHeading.width", "times": 0.5},
+                "y": "$cardHeading.height", "width": "$cardHeading.width", "range": "$cardHeading.visible",
+                "marks": [
+                  {"every": 45, "color": "$textColor",
+                    "fade": {"margin": {"setting": "$cardHeading.width", "times": 0.03}, "partOfAll": 0.25},
+                    "text": {"at": {"setting": {"capitalsOf": "$cardHeading.numberSize", "font": "$cardHeading.font"},
+                        "times": 0.5},
+                      "font": "$cardHeading.font", "size": "$cardHeading.numberSize"}}
+                ]},
+              {"part": "pointer", "when": {"value": "KNOWN"}, "x": {"setting": "$cardHeading.width", "times": 0.5},
+                "y": {"setting": {"capitalsOf": "$cardHeading.numberSize", "font": "$cardHeading.font"}, "times": -1,
+                  "plus": ["$cardHeading.height", -25]},
+                "size": 13, "angle": 180, "color": "$accent"}
+            ]}
+        ]},
+      {"part": "layers", "width": "$cardHeading.width",
+        "height": {"setting": {"capitalsOf": "$cardHeading.numberSize", "font": "$cardHeading.font"}, "times": -1,
+          "plus": ["$cardHeading.height", -49], "atLeast": 20},
+        "parts": [
+          {"part": "text", "show": "LABEL", "when": "$showLabel", "keepHeight": true, "font": "$cardHeading.font",
+            "size": "$cardHeading.labelSize", "spacing": 0.03, "color": "$labelColor",
+            "room": {"setting": "$cardHeading.width", "times": 0.5, "plus": -10}},
+          {"part": "text", "show": "VALUE", "vertical": "Bottom", "font": "$cardHeading.font",
+            "size": "$cardHeading.valueSize", "spacing": -0.03, "color": "$textColor", "fit": true, "leastHeight": 12,
+            "unit": {"size": 0.48, "gap": {"setting": "$cardHeading.valueSize", "times": 0.12}, "spacing": 0,
+              "joinDegrees": true, "reserved": false, "color": "$labelColor"},
+            "align": "Right", "room": {"setting": "$cardHeading.width", "times": 0.5, "plus": -10},
+            "reserve": "CIRCLE"}
+        ]}
+    ]}
+}

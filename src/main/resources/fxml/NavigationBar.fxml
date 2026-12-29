@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import com.nikipo.widgetoverlay.ui.NotificationButton?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
@@ -33,6 +34,7 @@
     <Region HBox.hgrow="ALWAYS"/>
     <Label fx:id="savedLabel" text="Saved" styleClass="secondary-label" visible="false"/>
     <Button fx:id="saveButton" text="Save Project" onAction="#save"/>
+    <NotificationButton fx:id="notificationButton"/>
     <Button text="Settings" onAction="#openSettings"/>
 
 </HBox>

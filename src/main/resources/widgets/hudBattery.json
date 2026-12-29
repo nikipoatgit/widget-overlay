@@ -1,0 +1,64 @@
+{
+  "format": 1,
+  "id": "hudBattery",
+  "version": 1,
+  "name": "Battery outline",
+  "category": "HUD",
+  "kinds": ["BATTERY"],
+  "panel": {"shown": false, "color": "#0f172a99", "round": false, "corners": 14, "padding": 16},
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "hudColor", "type": "color", "label": "HUD colour", "default": "#62f5a4ff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#b4f9d2ff", "section": "COLORS"},
+    {"key": "hudBattery.font", "type": "choice", "label": "Font", "default": "B612", "section": "TEXT"},
+    {"key": "hudBattery.valueSize", "type": "number", "label": "Value size", "default": 46,
+      "min": 16, "max": 160, "step": 2, "section": "TEXT"},
+    {"key": "hudBattery.labelSize", "type": "number", "label": "Label size", "default": 20,
+      "min": 12, "max": 60, "step": 1, "section": "TEXT"},
+    {"group": "limits"},
+    {"group": "levelColors", "good": "#62f5a4ff", "warning": "#ffc857ff", "bad": "#ff9a76ff"},
+    {"key": "hudBattery.width", "type": "number", "label": "Meter width", "default": 130,
+      "min": 40, "max": 500, "step": 10, "section": "LAYOUT"},
+    {"key": "hudBattery.height", "type": "number", "label": "Meter height", "default": 52,
+      "min": 20, "max": 200, "step": 2, "section": "LAYOUT"},
+    {"key": "track", "type": "color", "label": "Unfilled part", "default": "#62f5a466", "section": "COLORS"},
+    {"key": "hudBattery.parts", "type": "number", "label": "Steps", "default": 10,
+      "min": 2, "max": 30, "step": 1, "section": "SCALE"},
+    {"key": "lineWidth", "type": "number", "label": "Line width", "default": 3,
+      "min": 1, "max": 12, "step": 1, "section": "DETAILS"}
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "hudBattery.labelSize"]},
+    {"when": {"any": ["$showLabel", "unitShown"]}, "settings": ["labelColor"]}
+  ],
+  "content": {
+    "part": "column",
+    "align": [{"for": {"right": true}, "is": "Right"}, {"is": "Left"}],
+    "parts": [
+      {"part": "text", "show": "LABEL", "when": "$showLabel", "gap": 12, "font": "$hudBattery.font",
+          "size": "$hudBattery.labelSize", "spacing": 0.05, "color": "$labelColor"},
+      {"part": "row", "gap": 20, "vertical": "Middle", "parts": [
+        {"part": "group", "width": "$hudBattery.width", "height": "$hudBattery.height", "parts": [
+          {"part": "rectangle", "x": {"setting": "$lineWidth", "times": -0.5}, "y": {"setting": "$lineWidth", "times": -0.5},
+            "width": {"setting": "$hudBattery.width", "plus": [-9, "$lineWidth"]},
+            "height": {"setting": "$hudBattery.height", "plus": "$lineWidth"},
+            "corners": 5, "line": "$lineWidth", "color": "$hudColor"},
+          {"part": "line", "x": "$hudBattery.width", "y": {"setting": "$hudBattery.height", "times": 0.34},
+            "toY": {"setting": "$hudBattery.height", "times": 0.32}, "width": {"setting": "$lineWidth", "plus": 2},
+            "color": "$hudColor"},
+          {"part": "layers", "width": {"setting": "$hudBattery.width", "plus": -9}, "height": "$hudBattery.height",
+            "paddingX": {"setting": "$lineWidth", "times": 0.5, "plus": 8},
+            "paddingY": {"setting": "$lineWidth", "times": 0.5, "plus": 8}, "parts": [
+            {"part": "segments", "count": "$hudBattery.parts", "cellShare": 0.6, "last": "MIXED",
+              "color": {"of": "LEVEL"}, "track": "$track"}
+          ]}
+        ]},
+        {"part": "text", "show": "VALUE", "font": "$hudBattery.font", "size": "$hudBattery.valueSize", "color": "$hudColor",
+          "reserve": "USUAL", "align": [{"for": {"right": true}, "is": "Right"}, {"is": "Left"}],
+          "unit": {"size": 0.5, "least": 20, "gap": {"setting": "$hudBattery.valueSize", "times": 0.16}, "joinDegrees": true,
+            "color": "$labelColor"}}
+      ]}
+    ]
+  }
+}

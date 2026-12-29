@@ -1,0 +1,57 @@
+{
+  "format": 1,
+  "id": "minimalSteps",
+  "version": 1,
+  "name": "Signal steps",
+  "category": "MINIMAL",
+  "kinds": ["SIGNAL"],
+  "panel": {"shown": false, "color": "#0f172a99", "round": false, "corners": 14, "padding": 16},
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffe6", "section": "COLORS"},
+    {"key": "minimalSteps.font", "type": "choice", "label": "Font", "default": "Inter", "section": "TEXT"},
+    {"key": "minimalSteps.valueSize", "type": "number", "label": "Value size", "default": 60, "min": 20, "max": 200,
+      "step": 2, "section": "TEXT"},
+    {"key": "minimalSteps.labelSize", "type": "number", "label": "Label size", "default": 18, "min": 10, "max": 80,
+      "step": 1, "section": "TEXT"},
+    {"for": {"unit": true}, "key": "minimalSteps.unitPlace", "type": "choice", "label": "Unit position",
+      "default": "On the line", "options": ["Raised", "On the line"], "section": "TEXT"},
+    {"key": "minimalSteps.symbolSize", "type": "number", "label": "Symbol size", "default": 70, "min": 20,
+      "max": 400, "step": 2, "section": "LAYOUT"},
+    {"key": "minimalSteps.symbolSide", "type": "choice", "label": "Symbol position", "default": "Left",
+      "options": ["Left", "Right"], "section": "LAYOUT"},
+    {"key": "minimalSteps.align", "type": "choice", "label": "Align",
+      "default": [{"for": {"right": true}, "is": "Right"}, {"is": "Left"}], "options": ["Left", "Right"],
+      "section": "LAYOUT"},
+    {"group": "limits"},
+    {"group": "levelColors", "good": "#ffffffff", "warning": "#ffd84dff", "bad": "#ff6b6bff"},
+    {"key": "track", "type": "color", "label": "Unfilled part", "default": "#ffffff80", "section": "COLORS"},
+    {"key": "minimalSteps.count", "type": "number", "label": "Number of lines", "default": 5, "min": 2, "max": 12,
+      "step": 1, "section": "SCALE"},
+    {"key": "minimalSteps.thickness", "type": "number", "label": "Line thickness", "default": 7, "min": 2, "max": 20,
+      "step": 1, "section": "DETAILS"}
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "labelColor", "minimalSteps.labelSize"]},
+    {"for": {"unit": true}, "when": "unitShown", "settings": ["minimalSteps.unitPlace"]},
+    {"when": {"all": ["$showLabel", "labelFilled"]}, "settings": ["minimalSteps.align"]}
+  ],
+  "content": {"part": "row", "vertical": "Middle", "gap": 20, "reversed": {"$minimalSteps.symbolSide": "Right"},
+    "parts": [
+      {"part": "segments", "width": {"setting": "$minimalSteps.symbolSize", "times": 1.05},
+        "height": "$minimalSteps.symbolSize", "count": "$minimalSteps.count", "cell": "$minimalSteps.thickness",
+        "first": 0.25, "last": "WHOLE", "leastLit": 1, "unlit": {"length": 0.4}, "color": {"of": "LEVEL"},
+        "track": "$track"},
+      {"part": "column", "align": "$minimalSteps.align", "gap": 13,
+        "parts": [
+          {"part": "text", "show": "LABEL", "when": "$showLabel", "font": "$minimalSteps.font",
+            "size": "$minimalSteps.labelSize", "spacing": 0.05, "color": "$labelColor"},
+          {"part": "text", "show": "VALUE", "font": "$minimalSteps.font", "size": "$minimalSteps.valueSize",
+            "color": "$textColor", "sideSpace": {"setting": "$minimalSteps.valueSize", "times": 0.045},
+            "unit": {"size": 0.42, "gap": {"setting": "$minimalSteps.valueSize", "times": 0.09}, "joinDegrees": true,
+              "raised": [{"for": {"unit": true}, "is": {"$minimalSteps.unitPlace": "Raised"}}, {"is": false}]}}
+        ]}
+    ]}
+}

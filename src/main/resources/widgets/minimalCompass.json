@@ -1,0 +1,78 @@
+{
+  "format": 1,
+  "id": "minimalCompass",
+  "version": 1,
+  "name": "Compass line",
+  "category": "MINIMAL",
+  "kinds": ["HEADING"],
+  "flip": false,
+  "panel": {"shown": false, "color": "#0f172a99", "round": false, "corners": 14, "padding": 16},
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": false, "section": "CONTENT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffe6", "section": "COLORS"},
+    {"key": "minimalCompass.font", "type": "choice", "label": "Font", "default": "Inter", "section": "TEXT"},
+    {"key": "minimalCompass.valueSize", "type": "number", "label": "Value size", "default": 50, "min": 20,
+      "max": 200, "step": 2, "section": "TEXT"},
+    {"key": "minimalCompass.labelSize", "type": "number", "label": "Label size", "default": 18, "min": 10, "max": 80,
+      "step": 1, "section": "TEXT"},
+    {"for": {"unit": true}, "key": "minimalCompass.unitPlace", "type": "choice", "label": "Unit position",
+      "default": "On the line", "options": ["Raised", "On the line"], "section": "TEXT"},
+    {"key": "minimalCompass.number", "type": "flag", "label": "Show angle", "default": true, "section": "CONTENT"},
+    {"key": "minimalCompass.width", "type": "number", "label": "Width", "default": 640, "min": 200, "max": 1800,
+      "step": 20, "section": "LAYOUT"},
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#f2d3a2ff", "section": "COLORS"},
+    {"key": "minimalCompass.letterColor", "type": "color", "label": "Letters", "default": "#ffffffff",
+      "section": "COLORS"},
+    {"key": "minimalCompass.lineColor", "type": "color", "label": "Line", "default": "#ffffffb8", "section": "COLORS"},
+    {"key": "minimalCompass.letterSize", "type": "number", "label": "Letter size", "default": 26, "min": 12,
+      "max": 80, "step": 1, "section": "TEXT"},
+    {"key": "minimalCompass.range", "type": "number", "label": "Visible angle (°)", "default": 180, "min": 45,
+      "max": 360, "step": 15, "section": "SCALE"},
+    {"key": "minimalCompass.step", "type": "choice", "label": "Letter or number every", "default": "45°",
+      "options": ["90°", "45°", "30°"], "section": "SCALE"},
+    {"key": "minimalCompass.lineWidth", "type": "number", "label": "Line thickness", "default": 2, "min": 1,
+      "max": 12, "step": 1, "section": "DETAILS"},
+    {"key": "minimalCompass.markSize", "type": "number", "label": "Mark size", "default": 15, "min": 4, "max": 60,
+      "step": 1, "section": "DETAILS"}
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "labelColor", "minimalCompass.labelSize"]},
+    {"for": {"unit": true}, "when": "unitShown", "settings": ["minimalCompass.unitPlace"]},
+    {"when": "$minimalCompass.number",
+      "settings": ["label", "unit", "decimals", "showLabel", "textColor", "labelColor", "minimalCompass.font",
+        "minimalCompass.valueSize", "minimalCompass.labelSize"]},
+    {"for": {"unit": true}, "when": "$minimalCompass.number", "settings": ["minimalCompass.unitPlace"]}
+  ],
+  "content": {"part": "column", "align": "Center", "gap": 13,
+    "parts": [
+      {"part": "layers", "width": "$minimalCompass.width", "align": "Center", "vertical": "Middle",
+        "parts": [
+          {"part": "space", "height": {"capitalsOf": "$minimalCompass.letterSize", "font": "$minimalCompass.font"}},
+          {"part": "compassStrip", "width": "$minimalCompass.width", "range": "$minimalCompass.range",
+            "marks": [
+              {"every": "$minimalCompass.step",
+                "text": {"at": 0, "font": "$minimalCompass.font", "size": "$minimalCompass.letterSize"},
+                "fade": {"part": 0.60000002}, "color": "$minimalCompass.letterColor"}
+            ],
+            "thread": {"width": "$minimalCompass.lineWidth", "gap": 14, "fadeEnds": 0.3, "color": "$minimalCompass.lineColor"}},
+          {"part": "layers", "when": {"value": "MISSING"}, "height": 0, "vertical": "Middle",
+            "parts": [
+              {"part": "rectangle", "width": "$minimalCompass.width", "height": "$minimalCompass.lineWidth",
+                "fadeEnds": 0.3, "color": "$minimalCompass.lineColor"}
+            ]}
+        ]},
+      {"part": "group", "height": "$minimalCompass.markSize",
+        "parts": [{"part": "pointer", "size": "$minimalCompass.markSize", "angle": 0, "color": "$accent"}]},
+      {"part": "column", "when": "$minimalCompass.number", "align": "Center", "gap": 13,
+        "parts": [
+          {"part": "text", "show": "LABEL", "when": "$showLabel", "font": "$minimalCompass.font",
+            "size": "$minimalCompass.labelSize", "spacing": 0.05, "color": "$labelColor"},
+          {"part": "text", "show": "VALUE", "font": "$minimalCompass.font", "size": "$minimalCompass.valueSize",
+            "color": "$textColor", "sideSpace": {"setting": "$minimalCompass.valueSize", "times": 0.045},
+            "unit": {"size": 0.42, "gap": {"setting": "$minimalCompass.valueSize", "times": 0.09}, "joinDegrees": true,
+              "raised": [{"for": {"unit": true}, "is": {"$minimalCompass.unitPlace": "Raised"}}, {"is": false}]}}
+        ]}
+    ]}
+}

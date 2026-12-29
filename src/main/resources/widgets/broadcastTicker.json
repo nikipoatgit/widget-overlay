@@ -1,0 +1,116 @@
+{
+  "format": 1,
+  "id": "broadcastTicker",
+  "version": 1,
+  "name": "Heading ticker",
+  "category": "BROADCAST",
+  "kinds": ["HEADING"],
+  "panel": {"shown": true, "color": "#0e131be0", "round": false, "corners": 0, "padding": 0},
+  "settings": [
+    {"group": "reading", "without": ["label"]},
+    {
+      "key": "broadcastTicker.width", "type": "number", "label": "Width", "default": 720, "min": 240, "max": 1800,
+      "step": 20, "section": "LAYOUT"
+    },
+    {
+      "key": "broadcastTicker.height", "type": "number", "label": "Height", "default": 62, "min": 40, "max": 200,
+      "step": 2, "section": "LAYOUT"
+    },
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#1f5bffff", "section": "COLORS"},
+    {
+      "key": "broadcastTicker.numbers", "type": "color", "label": "Numbers and marks", "default": "#d3dae5ff",
+      "section": "COLORS"
+    },
+    {"key": "broadcastTicker.font", "type": "choice", "label": "Font", "default": "Saira", "section": "TEXT"},
+    {
+      "key": "broadcastTicker.valueSize", "type": "number", "label": "Value size", "default": 44, "min": 16,
+      "max": 200, "step": 2, "section": "TEXT"
+    },
+    {
+      "key": "broadcastTicker.nameSize", "type": "number", "label": "Direction size", "default": 32, "min": 14,
+      "max": 100, "step": 1, "section": "TEXT"
+    },
+    {
+      "key": "broadcastTicker.range", "type": "number", "label": "Visible angle (°)", "default": 150, "min": 30,
+      "max": 360, "step": 10, "section": "SCALE"
+    },
+    {
+      "key": "broadcastTicker.every", "type": "choice", "label": "Name every (°)", "default": "15",
+      "options": ["15", "30", "45", "90"], "section": "SCALE"
+    },
+    {
+      "key": "broadcastTicker.marks", "type": "number", "label": "Mark height", "default": 9, "min": 0, "max": 40,
+      "step": 1, "section": "DETAILS"
+    }
+  ],
+  "applies": [],
+  "content": {
+    "part": "row", "width": "$broadcastTicker.width",
+    "minHeight": {
+      "setting": "$broadcastTicker.height",
+      "atLeast": {
+        "setting": {"capitalsOf": "$broadcastTicker.nameSize", "font": "$broadcastTicker.font"},
+        "plus": ["$broadcastTicker.marks", 16]
+      }
+    },
+    "parts": [
+      {
+        "part": "layers", "fill": true, "paddingX": 20, "paddingY": 8, "align": "Center", "vertical": "Middle",
+        "background": {"part": "rectangle", "color": "$accent", "insidePanel": true},
+        "parts": [
+          {
+            "part": "text", "show": "VALUE", "align": "Center", "font": "$broadcastTicker.font",
+            "size": "$broadcastTicker.valueSize", "color": "$textColor", "reserve": "LARGEST",
+            "unit": {"size": 0.52, "gap": {"setting": "$broadcastTicker.valueSize", "times": 0.12}, "joinDegrees": true}
+          }
+        ]
+      },
+      {
+        "part": "layers", "when": {"value": "KNOWN"}, "grow": true, "fill": true, "upright": true, "align": "Center",
+        "parts": [
+          {"part": "group", "parts": [{"part": "pointer", "y": 12, "size": 12, "angle": 180, "color": "$accent"}]},
+          {
+            "part": "compassStrip", "vertical": "Bottom", "range": "$broadcastTicker.range",
+            "marks": [
+              {
+                "every": 5, "notMultipleOf": ["$broadcastTicker.every"], "color": "$broadcastTicker.numbers",
+                "fade": {"margin": 2, "over": 0.001},
+                "line": {"from": 0, "to": {"setting": "$broadcastTicker.marks", "times": 1}, "width": 3, "insidePanel": true}
+              },
+              {
+                "every": "$broadcastTicker.every", "color": "$broadcastTicker.numbers",
+                "fade": {"margin": 2, "over": 0.001},
+                "line": {
+                  "from": 0, "to": {"setting": "$broadcastTicker.marks", "times": 1.6}, "width": 3,
+                  "insidePanel": true
+                }
+              }
+            ]
+          },
+          {
+            "part": "compassStrip", "vertical": "Middle", "range": "$broadcastTicker.range",
+            "marks": [
+              {
+                "every": "$broadcastTicker.every", "multipleOf": [45], "color": "$textColor",
+                "fade": {"margin": 4, "over": 14, "wholeText": true},
+                "text": {
+                  "at": {"setting": "$broadcastTicker.marks", "times": 0.5}, "font": "$broadcastTicker.font",
+                  "size": "$broadcastTicker.nameSize"
+                }
+              },
+              {
+                "every": "$broadcastTicker.every", "notMultipleOf": [45], "color": "$broadcastTicker.numbers",
+                "fade": {"margin": 4, "over": 14, "wholeText": true},
+                "text": {
+                  "at": {"setting": "$broadcastTicker.marks", "times": 0.5}, "font": "$broadcastTicker.font",
+                  "size": {"setting": "$broadcastTicker.nameSize", "times": 0.75}
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "format": 1,
+  "id": "cockpitColumn",
+  "version": 1,
+  "name": "Engine column",
+  "category": "COCKPIT",
+  "kinds": ["RANGE", "BATTERY", "SIGNAL"],
+  "panel": {"shown": true, "color": "#0b121bb3", "round": false, "corners": 8, "padding": 14},
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffd0", "section": "COLORS"},
+    {"key": "cockpitColumn.font", "type": "choice", "label": "Font", "default": "B612", "section": "TEXT"},
+    {"group": "limits"},
+    {"for": {"kinds": ["RANGE"]}, "key": "accent", "type": "color", "label": "Accent", "default": "#6fd6ecff",
+      "section": "COLORS"},
+    {"for": {"kinds": ["BATTERY", "SIGNAL"]}, "group": "levelColors", "good": "#6cc88cff", "warning": "#f2b544ff",
+      "bad": "#f28072ff"},
+    {"key": "cockpitColumn.height", "type": "number", "label": "Column height", "default": 130, "min": 60,
+      "max": 600, "step": 10, "section": "LAYOUT"},
+    {"key": "cockpitColumn.thickness", "type": "number", "label": "Column width", "default": 24, "min": 6, "max": 50,
+      "step": 2, "section": "LAYOUT"},
+    {"key": "cockpitColumn.valueSize", "type": "number", "label": "Value size", "default": 34, "min": 16, "max": 48,
+      "step": 2, "section": "TEXT"},
+    {"key": "track", "type": "color", "label": "Unfilled part", "default": "#ffffff40", "section": "COLORS"},
+    {"key": "cockpitColumn.divisions", "type": "number", "label": "Scale divisions", "default": 4, "min": 1,
+      "max": 10, "step": 1, "section": "SCALE"},
+    {"key": "cockpitColumn.numbers", "type": "flag", "label": "Scale numbers", "default": true, "section": "DETAILS"},
+    {"for": {"kinds": ["BATTERY", "SIGNAL"]}, "key": "cockpitColumn.ranges", "type": "flag",
+      "label": "Coloured ranges", "default": true, "section": "DETAILS"}
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label"]}
+  ],
+  "content": {
+    "part": "layers", "width": 132, "height": {"setting": "$cockpitColumn.height", "plus": 80},
+    "parts": [
+      {"part": "group", "width": 132, "height": 0,
+        "parts": [
+          {"part": "text", "show": "LABEL", "when": "$showLabel", "x": 66, "y": 8, "align": "Center", "middle": true,
+            "room": 132, "font": "Caption", "size": 19, "color": "$labelColor"},
+          {"part": "bar", "x": 70, "y": 34, "width": "$cockpitColumn.thickness", "height": "$cockpitColumn.height",
+            "upright": true, "color": [{"for": {"kinds": ["RANGE"]}, "is": "$accent"}, {"is": {"of": "LEVEL"}}],
+            "track": "$track"},
+          {"part": "atValue", "x": {"setting": "$cockpitColumn.thickness", "plus": 73}, "y": 34,
+            "length": "$cockpitColumn.height", "upright": true,
+            "content": {"part": "pointer", "size": 14, "angle": -90, "color": "$textColor"}},
+          {"for": {"kinds": ["BATTERY", "SIGNAL"]}, "part": "levelBands", "when": "$cockpitColumn.ranges", "x": 61,
+            "y": 34, "width": 4, "height": "$cockpitColumn.height", "upright": true},
+          {"part": "ruler", "x": 65, "y": 34, "upright": true, "length": "$cockpitColumn.height",
+            "divisions": "$cockpitColumn.divisions", "main": {"from": -11, "to": -1, "width": 2},
+            "color": "$labelColor",
+            "numbers": {"when": "$cockpitColumn.numbers", "at": -18, "font": "$cockpitColumn.font", "size": 17,
+              "color": "$labelColor"}}
+        ]},
+      {"part": "text", "show": "VALUE", "align": "Center", "vertical": "Bottom", "room": 132, "reserve": "DIGITS",
+        "unit": {"font": "Caption", "ownSize": 21, "room": 44, "gap": 5, "color": "$labelColor"},
+        "font": "$cockpitColumn.font", "size": "$cockpitColumn.valueSize", "color": "$textColor"}
+    ]
+  }
+}

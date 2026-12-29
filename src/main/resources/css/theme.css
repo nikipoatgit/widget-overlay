@@ -511,6 +511,13 @@
     -fx-font-size: 13px;
 }
 
+/* The white ring separates the dot from the bell. */
+.notification-dot {
+    -fx-fill: -text-color;
+    -fx-stroke: -panel-background;
+    -fx-stroke-width: 1.5;
+}
+
 /* ===== Home ===== */
 
 .recent-projects {
@@ -680,15 +687,17 @@
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.6), 3, 0, 0, 0);
 }
 
-/* ===== Style gallery ===== */
+/* ===== Panels below a button ===== */
 
-.style-gallery {
+.popup-panel {
     -fx-background-radius: 8;
     -fx-border-color: -border-color;
     -fx-border-radius: 8;
     -fx-padding: 12;
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.15), 14, 0, 0, 3);
 }
+
+/* ===== Style gallery ===== */
 
 .style-category {
     -fx-background-color: transparent;

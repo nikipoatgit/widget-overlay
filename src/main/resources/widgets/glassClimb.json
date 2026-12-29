@@ -1,0 +1,68 @@
+{
+  "format": 1,
+  "id": "glassClimb",
+  "version": 1,
+  "name": "Climb slider",
+  "category": "GLASS",
+  "kinds": ["CLIMB"],
+  "panel": {"shown": true, "color": "#10151e99", "round": false, "corners": 28, "padding": 22},
+  "settings": [
+    {"group": "reading"},
+    {"key": "glassClimb.range", "type": "number", "label": "Range (±)", "default": {"subject": "max"}, "min": 1,
+      "max": 1000, "step": 1, "followsUnit": true, "section": "SCALE"},
+    {"key": "glassClimb.height", "type": "number", "label": "Height", "default": 160, "min": 110, "max": 500,
+      "step": 10, "section": "LAYOUT"},
+    {"key": "glassClimb.up", "type": "color", "label": "Climbing", "default": "#8ad4ffff", "section": "COLORS"},
+    {"key": "glassClimb.down", "type": "color", "label": "Sinking", "default": "#ffc65cff", "section": "COLORS"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffd9", "section": "COLORS"},
+    {"key": "track", "type": "color", "label": "Unfilled part", "default": "#ffffff47", "section": "COLORS"},
+    {"key": "glassClimb.valueSize", "type": "number", "label": "Value size", "default": 42, "min": 16, "max": 100,
+      "step": 2, "section": "TEXT"},
+    {"key": "glassClimb.thickness", "type": "number", "label": "Bar width", "default": 12, "min": 4, "max": 40,
+      "step": 1, "section": "DETAILS"},
+    {"key": "glassClimb.knob", "type": "number", "label": "Dot size", "default": 22, "min": 0, "max": 60, "step": 2,
+      "section": "DETAILS"},
+    {"key": "glassClimb.numbers", "type": "flag", "label": "Scale numbers", "default": true, "section": "SCALE"},
+    {"key": "glassClimb.font", "type": "choice", "label": "Font", "default": "Inter", "section": "TEXT"},
+    {"group": "glass"}
+  ],
+  "applies": [],
+  "content": {"part": "row", "height": "$glassClimb.height", "vertical": "Middle",
+    "parts": [
+      {"part": "column", "width": 158,
+        "parts": [
+          {"part": "text", "show": "LABEL", "gap": 13, "font": "Caption", "size": 19, "room": 158,
+            "color": "$labelColor"},
+          {"part": "space", "when": {"not": "labelFilled"},
+            "height": {"setting": {"capitalsOf": 19, "font": "Caption"}, "plus": 13}},
+          {"part": "text", "show": "VALUE", "room": 158, "font": "$glassClimb.font", "size": "$glassClimb.valueSize",
+            "color": "$textColor", "unit": {"size": 0.52, "gapShare": 0.14, "joinDegrees": true}}
+        ]},
+      {"part": "space", "when": {"not": "$glassClimb.numbers"}, "width": 14},
+      {"part": "layers", "when": "$glassClimb.numbers", "width": 38, "fill": true,
+        "paddingY": {"setting": "$glassClimb.knob", "times": 0.5},
+        "parts": [
+          {"part": "ruler", "upright": true, "around": "$glassClimb.range", "divisions": 1, "zero": true,
+            "numbers": {"at": 28, "font": "Caption", "size": 17, "room": 32, "decimals": 0, "signed": true,
+              "color": "$labelColor"}}
+        ]},
+      {"part": "layers", "width": {"setting": "$glassClimb.thickness", "atLeast": "$glassClimb.knob"}, "fill": true,
+        "align": "Center",
+        "parts": [
+          {"part": "rectangle", "width": "$glassClimb.thickness",
+            "corners": {"setting": "$glassClimb.thickness", "times": 0.5}, "color": "$track"},
+          {"part": "layers", "fill": true, "paddingY": {"setting": "$glassClimb.knob", "times": 0.5},
+            "align": "Center",
+            "parts": [
+              {"part": "bar", "upright": true, "around": "$glassClimb.range", "fromZero": true,
+                "width": "$glassClimb.thickness", "corners": {"setting": "$glassClimb.thickness", "times": 0.25},
+                "flatten": true,
+                "color": {"color": "$glassClimb.down", "when": {"value": "NEGATIVE"}, "otherwise": "$glassClimb.up"}},
+              {"part": "atValue", "upright": true, "around": "$glassClimb.range",
+                "content": {"part": "ellipse", "width": "$glassClimb.knob", "height": "$glassClimb.knob",
+                  "color": "$textColor"}}
+            ]}
+        ]}
+    ]}
+}

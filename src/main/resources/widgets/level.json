@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "id": "level",
+  "version": 1,
+  "name": [{"for": {"kinds": ["BATTERY"]}, "is": "Battery"}, {"is": "Signal bars"}],
+  "category": "CARDS",
+  "kinds": ["BATTERY", "SIGNAL"],
+  "panel": {"shown": true, "color": "#18222ee6", "round": false, "corners": 20, "padding": 20},
+  "settings": [
+    {"group": "reading", "without": ["label"]},
+    {"group": "limits"},
+    {"group": "levelColors", "good": "#34d399ff", "warning": "#fbbf24ff", "bad": "#f87171ff"},
+    {"key": "level.value", "type": "flag", "label": "Show value", "default": true, "section": "CONTENT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "track", "type": "color", "label": "Unfilled part", "default": "#ffffff40", "section": "COLORS"}
+  ],
+  "applies": [
+
+  ],
+  "content": {"part": "row", "height": 56, "gap": 18, "vertical": "Middle",
+    "parts": [
+      {"for": {"kinds": ["BATTERY"]}, "part": "group", "width": 104, "height": 56,
+        "parts": [
+          {"part": "rectangle", "y": 2, "width": 94, "height": 52, "corners": 10, "line": 4, "color": "$textColor"},
+          {"part": "rectangle", "x": 97, "y": 19, "width": 6, "height": 18, "corners": 2.5, "color": "$textColor"},
+          {"part": "rectangle", "x": 9, "y": 11, "width": 76, "height": 34, "corners": 5, "color": "$track"},
+          {"part": "bar", "when": {"filled": {"above": 0}}, "x": 9, "y": 11, "width": 76, "height": 34,
+            "corners": 5, "least": 8, "flatten": true, "color": {"of": "LEVEL"}}
+        ]},
+      {"for": {"kinds": ["SIGNAL"]}, "part": "group", "width": 74, "height": 56,
+        "parts": [
+          {"part": "segments", "width": 69, "height": 56, "count": 5, "gap": 5, "first": 0.28, "corners": 3,
+            "last": "REACHED", "color": {"of": "LEVEL"}, "track": "$track"}
+        ]},
+      {"part": "text", "show": "VALUE", "when": "$level.value", "font": "Outfit", "size": 52, "color": "$textColor",
+        "reserve": "SCALE", "unit": {"size": 0.5192307692307693, "gap": 6}}
+    ]}
+}

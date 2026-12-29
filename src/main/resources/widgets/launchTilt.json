@@ -1,0 +1,144 @@
+{
+  "format": 1,
+  "id": "launchTilt",
+  "version": 1,
+  "name": "Launch tilt",
+  "category": "LAUNCH",
+  "kinds": ["ATTITUDE"],
+  "panel": {"shown": true, "color": "#06080bb8", "round": true, "corners": 0, "padding": 6},
+  "outline": {"form": "TWO_DISCS"},
+  "flip": false,
+  "settings": [
+    {
+      "key": "decimals", "type": "number", "label": "Decimals", "default": 0, "min": 0, "max": 8, "step": 1,
+      "section": "CONTENT"
+    },
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffc4", "section": "COLORS"},
+    {"key": "launchTilt.font", "type": "choice", "label": "Font", "default": "Titillium", "section": "TEXT"},
+    {
+      "key": "launchTilt.valueSize", "type": "number", "label": "Value size", "default": 34, "min": 16, "max": 120,
+      "step": 2, "section": "TEXT"
+    },
+    {
+      "key": "launchTilt.labelSize", "type": "number", "label": "Label size", "default": 19, "min": 10, "max": 60,
+      "step": 1, "section": "TEXT"
+    },
+    {
+      "key": "launchTilt.aircraft", "type": "color", "label": "Aircraft colour", "default": "#ffffffff",
+      "section": "COLORS"
+    },
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "track", "type": "color", "label": "Unfilled part", "default": "#ffffff40", "section": "COLORS"},
+    {
+      "key": "launchTilt.distance", "type": "number", "label": "Space between", "default": 34, "min": 0, "max": 1200,
+      "step": 10, "section": "LAYOUT"
+    },
+    {
+      "key": "launchTilt.aircraftLine", "type": "number", "label": "Aircraft line width", "default": 5, "min": 2,
+      "max": 12, "step": 1, "section": "DETAILS"
+    },
+    {
+      "key": "launchTilt.ringWidth", "type": "number", "label": "Ring width", "default": 8, "min": 2, "max": 24,
+      "step": 1, "section": "DETAILS"
+    },
+    {"key": "launchTilt.levelLine", "type": "flag", "label": "Level line", "default": true, "section": "DETAILS"},
+    {"group": "attitudeAdjustments"}
+  ],
+  "applies": [{"when": "$showLabel", "settings": ["labelColor", "launchTilt.labelSize"]}],
+  "content": {
+    "part": "group", "width": {"setting": "$launchTilt.distance", "times": 1, "plus": 432}, "height": 216,
+    "parts": [
+      {
+        "part": "group", "x": 108, "y": 108,
+        "parts": [
+          {
+            "part": "arc", "radius": {"setting": "$launchTilt.ringWidth", "times": -0.5, "plus": 108}, "start": 0,
+            "sweep": 360, "width": "$launchTilt.ringWidth", "color": "$track"
+          },
+          {"part": "line", "when": "$launchTilt.levelLine", "x": -72, "toX": 144, "width": 2, "color": "$track"},
+          {
+            "part": "angleMarks", "when": {"value": "KNOWN"}, "radius": 108, "around": 90, "every": 30, "end": 0,
+            "width": 3, "length": {"setting": "$launchTilt.ringWidth", "times": 1, "plus": 5}, "color": "$accent"
+          },
+          {
+            "part": "arc", "radius": {"setting": "$launchTilt.ringWidth", "times": -0.5, "plus": 108}, "start": 90,
+            "by": "ROLL", "times": 1, "width": "$launchTilt.ringWidth", "color": "$accent"
+          },
+          {
+            "part": "angleMarks", "when": {"value": "KNOWN"}, "radius": 108, "around": 270, "every": 30, "end": 0,
+            "width": 3, "length": {"setting": "$launchTilt.ringWidth", "times": 1, "plus": 5}, "color": "$accent"
+          },
+          {
+            "part": "arc", "radius": {"setting": "$launchTilt.ringWidth", "times": -0.5, "plus": 108}, "start": 270,
+            "by": "ROLL", "times": 1, "width": "$launchTilt.ringWidth", "color": "$accent"
+          },
+          {
+            "part": "turned", "when": {"value": "KNOWN"}, "by": "ROLL", "times": 1,
+            "content": {
+              "part": "path",
+              "paths": [
+                "M 8 0 C 8 4.418277998 4.418277998 8 0 8 C -4.418277998 8 -8 4.418277998 -8 0 C -8 -4.418277998 -4.418277998 -8 0 -8 C 4.418277998 -8 8 -4.418277998 8 0 Z M -54 0 L -8 0 M 8 0 L 54 0 M 0 -8 L 0 -24"
+              ],
+              "line": "$launchTilt.aircraftLine", "color": "$launchTilt.aircraft"
+            }
+          },
+          {
+            "part": "text", "show": "FIXED", "text": "ROLL", "when": "$showLabel", "y": -70, "align": "Center",
+            "middle": true, "room": 90, "font": "$launchTilt.font", "size": "$launchTilt.labelSize", "spacing": 0.09,
+            "color": "$labelColor"
+          },
+          {
+            "part": "text", "show": "ANGLE", "angle": "ROLL", "decimals": "$decimals", "reservedText": "-000°",
+            "y": 68, "align": "Center", "middle": true, "room": 88, "font": "$launchTilt.font",
+            "size": "$launchTilt.valueSize", "color": "$textColor"
+          }
+        ]
+      },
+      {
+        "part": "group", "x": {"setting": "$launchTilt.distance", "times": 1, "plus": 324}, "y": 108,
+        "parts": [
+          {
+            "part": "arc", "radius": {"setting": "$launchTilt.ringWidth", "times": -0.5, "plus": 108}, "start": 0,
+            "sweep": 360, "width": "$launchTilt.ringWidth", "color": "$track"
+          },
+          {"part": "line", "when": "$launchTilt.levelLine", "x": -72, "toX": 144, "width": 2, "color": "$track"},
+          {
+            "part": "angleMarks", "when": {"value": "KNOWN"}, "radius": 108, "around": 90, "every": 30, "end": 0,
+            "width": 3, "length": {"setting": "$launchTilt.ringWidth", "times": 1, "plus": 5}, "color": "$accent"
+          },
+          {
+            "part": "arc", "radius": {"setting": "$launchTilt.ringWidth", "times": -0.5, "plus": 108}, "start": 90,
+            "by": "PITCH", "times": -1, "width": "$launchTilt.ringWidth", "color": "$accent"
+          },
+          {
+            "part": "angleMarks", "when": {"value": "KNOWN"}, "radius": 108, "around": 270, "every": 30, "end": 0,
+            "width": 3, "length": {"setting": "$launchTilt.ringWidth", "times": 1, "plus": 5}, "color": "$accent"
+          },
+          {
+            "part": "arc", "radius": {"setting": "$launchTilt.ringWidth", "times": -0.5, "plus": 108}, "start": 270,
+            "by": "PITCH", "times": -1, "width": "$launchTilt.ringWidth", "color": "$accent"
+          },
+          {
+            "part": "turned", "when": {"value": "KNOWN"}, "by": "PITCH", "times": -1,
+            "content": {
+              "part": "path", "paths": ["M -54 -21 L -51 0 C -16 10 33 10 54 2 C 36 -10 0 -10 -33 -6 L -44 -21 Z"],
+              "line": "$launchTilt.aircraftLine", "color": "$launchTilt.aircraft"
+            }
+          },
+          {
+            "part": "text", "show": "FIXED", "text": "PITCH", "when": "$showLabel", "y": -70, "align": "Center",
+            "middle": true, "room": 90, "font": "$launchTilt.font", "size": "$launchTilt.labelSize", "spacing": 0.09,
+            "color": "$labelColor"
+          },
+          {
+            "part": "text", "show": "ANGLE", "angle": "PITCH", "decimals": "$decimals", "reservedText": "-000°",
+            "y": 68, "align": "Center", "middle": true, "room": 88, "font": "$launchTilt.font",
+            "size": "$launchTilt.valueSize", "color": "$textColor"
+          }
+        ]
+      }
+    ]
+  }
+}

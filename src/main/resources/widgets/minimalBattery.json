@@ -1,0 +1,74 @@
+{
+  "format": 1,
+  "id": "minimalBattery",
+  "version": 1,
+  "name": "Battery",
+  "category": "MINIMAL",
+  "kinds": ["BATTERY"],
+  "panel": {"shown": false, "color": "#0f172a99", "round": false, "corners": 14, "padding": 16},
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffe6", "section": "COLORS"},
+    {"key": "minimalBattery.font", "type": "choice", "label": "Font", "default": "Inter", "section": "TEXT"},
+    {"key": "minimalBattery.valueSize", "type": "number", "label": "Value size", "default": 60, "min": 20,
+      "max": 200, "step": 2, "section": "TEXT"},
+    {"key": "minimalBattery.labelSize", "type": "number", "label": "Label size", "default": 18, "min": 10, "max": 80,
+      "step": 1, "section": "TEXT"},
+    {"for": {"unit": true}, "key": "minimalBattery.unitPlace", "type": "choice", "label": "Unit position",
+      "default": "On the line", "options": ["Raised", "On the line"], "section": "TEXT"},
+    {"key": "minimalBattery.symbolSize", "type": "number", "label": "Symbol size", "default": 74, "min": 20,
+      "max": 400, "step": 2, "section": "LAYOUT"},
+    {"key": "minimalBattery.symbolSide", "type": "choice", "label": "Symbol position", "default": "Left",
+      "options": ["Left", "Right"], "section": "LAYOUT"},
+    {"key": "minimalBattery.align", "type": "choice", "label": "Align",
+      "default": [{"for": {"right": true}, "is": "Right"}, {"is": "Left"}], "options": ["Left", "Right"],
+      "section": "LAYOUT"},
+    {"group": "limits"},
+    {"group": "levelColors", "good": "#ffffffff", "warning": "#ffd84dff", "bad": "#ff6b6bff"},
+    {"key": "minimalBattery.outline", "type": "color", "label": "Battery line", "default": "#ffffffff",
+      "section": "COLORS"},
+    {"key": "minimalBattery.lineWidth", "type": "number", "label": "Line thickness", "default": 3, "min": 1,
+      "max": 10, "step": 1, "section": "DETAILS"}
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "labelColor", "minimalBattery.labelSize"]},
+    {"for": {"unit": true}, "when": "unitShown", "settings": ["minimalBattery.unitPlace"]},
+    {"when": {"all": ["$showLabel", "labelFilled"]}, "settings": ["minimalBattery.align"]}
+  ],
+  "content": {"part": "row", "vertical": "Middle", "gap": 20, "reversed": {"$minimalBattery.symbolSide": "Right"},
+    "parts": [
+      {"part": "layers", "width": {"setting": "$minimalBattery.symbolSize", "times": 0.54},
+        "height": "$minimalBattery.symbolSize", "align": "Center",
+        "parts": [
+          {"part": "rectangle", "width": {"setting": "$minimalBattery.symbolSize", "times": 0.216},
+            "height": {"setting": "$minimalBattery.symbolSize", "times": 0.06},
+            "corners": {"setting": "$minimalBattery.symbolSize", "times": 0.03}, "color": "$minimalBattery.outline"},
+          {"part": "rectangle", "vertical": "Bottom",
+            "width": {"setting": "$minimalBattery.symbolSize", "times": 0.54},
+            "height": {"setting": "$minimalBattery.symbolSize", "times": 0.94, "plus": -3},
+            "corners": {"setting": "$minimalBattery.symbolSize", "times": 0.0972},
+            "line": "$minimalBattery.lineWidth", "color": "$minimalBattery.outline"},
+          {"part": "layers", "vertical": "Bottom", "width": {"setting": "$minimalBattery.symbolSize", "times": 0.54},
+            "height": {"setting": "$minimalBattery.symbolSize", "times": 0.94, "plus": -3},
+            "paddingX": {"setting": "$minimalBattery.lineWidth", "plus": 4},
+            "paddingY": {"setting": "$minimalBattery.lineWidth", "plus": 4},
+            "parts": [
+              {"part": "bar", "upright": true, "least": 3,
+                "corners": {"setting": "$minimalBattery.symbolSize", "times": 0.0972,
+                  "plus": {"setting": "$minimalBattery.lineWidth", "times": -0.5, "plus": -4}, "atLeast": 0.01},
+                "flatten": true, "color": {"of": "LEVEL"}}
+            ]}
+        ]},
+      {"part": "column", "align": "$minimalBattery.align", "gap": 13,
+        "parts": [
+          {"part": "text", "show": "LABEL", "when": "$showLabel", "font": "$minimalBattery.font",
+            "size": "$minimalBattery.labelSize", "spacing": 0.05, "color": "$labelColor"},
+          {"part": "text", "show": "VALUE", "font": "$minimalBattery.font", "size": "$minimalBattery.valueSize",
+            "color": "$textColor", "sideSpace": {"setting": "$minimalBattery.valueSize", "times": 0.045},
+            "unit": {"size": 0.42, "gap": {"setting": "$minimalBattery.valueSize", "times": 0.09}, "joinDegrees": true,
+              "raised": [{"for": {"unit": true}, "is": {"$minimalBattery.unitPlace": "Raised"}}, {"is": false}]}}
+        ]}
+    ]}
+}

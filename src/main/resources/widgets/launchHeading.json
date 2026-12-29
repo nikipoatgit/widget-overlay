@@ -1,0 +1,173 @@
+{
+  "format": 1,
+  "id": "launchHeading",
+  "version": 1,
+  "name": "Launch compass",
+  "category": "LAUNCH",
+  "kinds": ["HEADING", "WIND_DIRECTION"],
+  "panel": {"shown": true, "color": "#06080bb8", "round": true, "corners": 0, "padding": 6},
+  "flip": false,
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffc4", "section": "COLORS"},
+    {"key": "launchHeading.font", "type": "choice", "label": "Font", "default": "Titillium", "section": "TEXT"},
+    {
+      "key": "launchHeading.valueSize", "type": "number", "label": "Value size", "default": 42, "min": 16,
+      "max": 120, "step": 2, "section": "TEXT"
+    },
+    {
+      "key": "launchHeading.labelSize", "type": "number", "label": "Label size", "default": 17, "min": 10,
+      "max": 60, "step": 1, "section": "TEXT"
+    },
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "track", "type": "color", "label": "Unfilled part", "default": "#ffffff40", "section": "COLORS"},
+    {
+      "key": "launchHeading.moves", "type": "choice", "label": "Turning part",
+      "default": [{"for": {"kinds": ["WIND_DIRECTION"]}, "is": "Pointer"}, {"is": "Compass"}],
+      "options": ["Compass", "Pointer"], "section": "CONTENT"
+    },
+    {
+      "key": "launchHeading.letters", "type": "flag", "label": "Compass letters", "default": true,
+      "section": "SCALE"
+    },
+    {
+      "key": "launchHeading.letterSize", "type": "number", "label": "Letter size", "default": 21, "min": 12,
+      "max": 40, "step": 1, "section": "TEXT"
+    },
+    {
+      "key": "launchHeading.dots", "type": "number", "label": "Dots on the ring", "default": 12, "min": 0,
+      "max": 72, "step": 4, "section": "SCALE"
+    },
+    {
+      "key": "launchHeading.dotSize", "type": "number", "label": "Dot size", "default": 7, "min": 2, "max": 20,
+      "step": 1, "section": "DETAILS"
+    },
+    {
+      "key": "launchHeading.ringWidth", "type": "number", "label": "Ring width", "default": 2, "min": 1, "max": 12,
+      "step": 1, "section": "DETAILS"
+    },
+    {
+      "key": "launchHeading.pointerSize", "type": "number", "label": "Pointer size", "default": 16, "min": 8,
+      "max": 40, "step": 2, "section": "DETAILS"
+    }
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "launchHeading.labelSize"]},
+    {"when": "$launchHeading.letters", "settings": ["launchHeading.letterSize"]},
+    {"when": {"$launchHeading.dots": {"above": 0}}, "settings": ["launchHeading.dotSize"]}
+  ],
+  "content": {
+    "part": "group", "width": 208, "height": 208,
+    "parts": [
+      {
+        "part": "arc", "x": 104, "y": 104, "radius": 98, "start": 0, "sweep": 360,
+        "width": "$launchHeading.ringWidth", "color": "$track"
+      },
+      {
+        "part": "angleMarks", "when": {"all": [{"value": "KNOWN"}, {"$launchHeading.moves": "Compass"}]}, "x": 104,
+        "y": 104, "by": "VALUE", "times": -1, "count": "$launchHeading.dots", "radius": 98,
+        "dot": "$launchHeading.dotSize", "color": "$labelColor"
+      },
+      {
+        "part": "angleMarks", "when": {"all": [{"value": "KNOWN"}, {"$launchHeading.moves": "Pointer"}]}, "x": 104,
+        "y": 104, "count": "$launchHeading.dots", "radius": 98, "dot": "$launchHeading.dotSize",
+        "color": "$labelColor"
+      },
+      {
+        "part": "angleMarks", "when": {"value": "MISSING"}, "x": 104, "y": 104, "count": "$launchHeading.dots",
+        "radius": 98, "dot": "$launchHeading.dotSize", "color": "$track"
+      },
+      {
+        "part": "compass",
+        "when": {"all": [{"value": "KNOWN"}, "$launchHeading.letters", {"$launchHeading.moves": "Compass"}]},
+        "x": 104, "y": 104, "turn": -1, "by": "VALUE",
+        "marks": [
+          {
+            "every": 90, "multipleOf": [360], "color": "$accent",
+            "text": {"at": 74, "font": "$launchHeading.font", "size": "$launchHeading.letterSize", "upright": true}
+          },
+          {
+            "every": 90, "notMultipleOf": [360], "color": "$labelColor",
+            "text": {"at": 74, "font": "$launchHeading.font", "size": "$launchHeading.letterSize", "upright": true}
+          }
+        ]
+      },
+      {
+        "part": "compass",
+        "when": {"all": [{"value": "KNOWN"}, "$launchHeading.letters", {"$launchHeading.moves": "Pointer"}]},
+        "x": 104, "y": 104, "turn": 0,
+        "marks": [
+          {
+            "every": 90, "multipleOf": [360], "color": "$accent",
+            "text": {"at": 74, "font": "$launchHeading.font", "size": "$launchHeading.letterSize", "upright": true}
+          },
+          {
+            "every": 90, "notMultipleOf": [360], "color": "$labelColor",
+            "text": {"at": 74, "font": "$launchHeading.font", "size": "$launchHeading.letterSize", "upright": true}
+          }
+        ]
+      },
+      {
+        "part": "group", "when": {"all": [{"value": "KNOWN"}, {"$launchHeading.moves": "Compass"}]}, "x": 104,
+        "y": 104,
+        "parts": [
+          {
+            "part": "pointer", "y": {"setting": "$launchHeading.pointerSize", "times": 1, "plus": -104},
+            "size": "$launchHeading.pointerSize", "angle": 180, "color": "$accent"
+          }
+        ]
+      },
+      {
+        "part": "turned", "when": {"all": [{"value": "KNOWN"}, {"$launchHeading.moves": "Pointer"}]}, "x": 104,
+        "y": 104, "by": "VALUE",
+        "content": {
+          "part": "group",
+          "parts": [
+            {
+              "for": {"kinds": ["WIND_DIRECTION"]}, "part": "pointer",
+              "y": {"setting": "$launchHeading.pointerSize", "times": 1, "plus": -104},
+              "size": "$launchHeading.pointerSize", "angle": 180, "color": "$accent"
+            },
+            {
+              "for": {"kinds": ["HEADING"]}, "part": "pointer", "y": -104, "size": "$launchHeading.pointerSize",
+              "angle": 0, "color": "$accent"
+            }
+          ]
+        }
+      },
+      {
+        "part": "column", "x": 104, "y": 104, "align": "Center", "middle": true, "height": 400,
+        "parts": [
+          {"part": "space", "when": "$showLabel", "height": 18},
+          {
+            "part": "layers", "grow": true, "vertical": "Bottom", "gap": 11,
+            "parts": [
+              {
+                "part": "wrappedLabel", "split": "MIDDLE", "sameSize": true, "lineHeight": 1.5,
+                "when": "$showLabel", "font": "$launchHeading.font", "size": "$launchHeading.labelSize",
+                "spacing": 0.09, "color": "$labelColor", "align": "Center", "room": 105
+              }
+            ]
+          },
+          {
+            "part": "layers", "vertical": "Middle", "gap": 11,
+            "parts": [
+              {
+                "part": "text", "show": "FIXED", "font": "$launchHeading.font", "size": "$launchHeading.valueSize",
+                "color": "$textColor", "keepHeight": true, "text": ""
+              },
+              {
+                "part": "text", "show": "VALUE", "font": "$launchHeading.font", "size": "$launchHeading.valueSize",
+                "color": "$textColor", "align": "Center", "room": 92, "reservedText": "000",
+                "unit": {"size": 1, "gap": 0, "hangs": true}
+              }
+            ]
+          },
+          {"part": "space", "grow": true}
+        ]
+      }
+    ]
+  }
+}

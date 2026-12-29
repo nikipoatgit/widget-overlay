@@ -1,0 +1,96 @@
+{
+  "format": 1,
+  "id": "broadcastClimb",
+  "version": 1,
+  "name": "Up and down blocks",
+  "category": "BROADCAST",
+  "kinds": ["CLIMB"],
+  "panel": {"shown": true, "color": "#0e131be0", "round": false, "corners": 0, "padding": 0},
+  "settings": [
+    {"group": "reading"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#1f5bffff", "section": "COLORS"},
+    {"key": "broadcastClimb.font", "type": "choice", "label": "Font", "default": "Saira", "section": "TEXT"},
+    {
+      "key": "broadcastClimb.valueSize", "type": "number", "label": "Value size", "default": 58, "min": 16,
+      "max": 200, "step": 2, "section": "TEXT"
+    },
+    {
+      "key": "broadcastClimb.labelSize", "type": "number", "label": "Label size", "default": 25, "min": 14, "max": 80,
+      "step": 1, "section": "TEXT"
+    },
+    {
+      "key": "broadcastClimb.height", "type": "number", "label": "Height", "default": 140, "min": 80, "max": 500,
+      "step": 10, "section": "LAYOUT"
+    },
+    {"key": "broadcastClimb.up", "type": "color", "label": "Climbing", "default": "#7ba7ffff", "section": "COLORS"},
+    {"key": "broadcastClimb.down", "type": "color", "label": "Sinking", "default": "#f6f8fbff", "section": "COLORS"},
+    {"key": "track", "type": "color", "label": "Unfilled part", "default": "#ffffff40", "section": "COLORS"},
+    {
+      "key": "broadcastClimb.blocks", "type": "number", "label": "Blocks up and down", "default": 5, "min": 1,
+      "max": 12, "step": 1, "section": "SCALE"
+    },
+    {
+      "key": "broadcastClimb.blockWidth", "type": "number", "label": "Block width", "default": 40, "min": 10,
+      "max": 120, "step": 2, "section": "DETAILS"
+    },
+    {
+      "key": "broadcastClimb.gap", "type": "number", "label": "Gap between blocks", "default": 3, "min": 0, "max": 8,
+      "step": 1, "section": "DETAILS"
+    },
+    {
+      "key": "broadcastClimb.bar", "type": "number", "label": "Side bar width", "default": 12, "min": 0, "max": 80,
+      "step": 2, "section": "DETAILS"
+    },
+    {"group": "limits"}
+  ],
+  "applies": [
+    {"when": {"$broadcastClimb.bar": {"above": 0}}, "settings": ["accent"]}
+  ],
+  "content": {
+    "part": "row", "minHeight": "$broadcastClimb.height",
+    "parts": [
+      {
+        "part": "row", "paddingX": 20, "vertical": "Middle", "fill": true,
+        "parts": [
+          {
+            "part": "column", "gap": 20, "fill": true, "width": "$broadcastClimb.blockWidth", "paddingY": 14,
+            "parts": [
+              {
+                "part": "segments", "grow": true, "upright": true, "towards": "MAXIMUM",
+                "count": "$broadcastClimb.blocks", "gap": "$broadcastClimb.gap", "last": "CUT",
+                "color": "$broadcastClimb.up", "track": "$track"
+              },
+              {
+                "part": "rectangle", "align": "Center",
+                "width": {"setting": "$broadcastClimb.blockWidth", "plus": 10}, "height": 4,
+                "gap": "$broadcastClimb.gap", "color": "$textColor"
+              },
+              {
+                "part": "segments", "grow": true, "upright": true, "downwards": true, "towards": "MINIMUM",
+                "count": "$broadcastClimb.blocks", "gap": "$broadcastClimb.gap", "last": "CUT",
+                "color": "$broadcastClimb.down", "track": "$track"
+              }
+            ]
+          },
+          {
+            "part": "column", "paddingY": 8, "gap": 18, "align": "Right",
+            "parts": [
+              {
+                "part": "text", "show": "LABEL", "keepHeight": true, "font": "$broadcastClimb.font",
+                "size": "$broadcastClimb.labelSize", "spacing": 0.03, "color": "$labelColor"
+              },
+              {
+                "part": "text", "show": "VALUE", "align": "Right", "font": "$broadcastClimb.font",
+                "size": "$broadcastClimb.valueSize", "color": "$textColor", "reserve": "LARGEST",
+                "unit": {"size": 0.52, "gap": {"setting": "$broadcastClimb.valueSize", "times": 0.12}, "joinDegrees": true}
+              }
+            ]
+          }
+        ]
+      },
+      {"part": "rectangle", "width": "$broadcastClimb.bar", "color": "$accent", "insidePanel": true}
+    ]
+  }
+}

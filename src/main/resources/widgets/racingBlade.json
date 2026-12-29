@@ -1,0 +1,116 @@
+{
+  "format": 1,
+  "id": "racingBlade",
+  "version": 1,
+  "name": "Blade",
+  "category": "RACING",
+  "kinds": ["RANGE", "SIGNAL", "STATE", "NUMBER", "POSITION"],
+  "panel": {"shown": false, "color": "#0f1218b3", "round": false, "corners": 6, "padding": 18},
+  "panelSlant": "$racing.slant",
+  "settings": [
+    {"group": "reading"},
+    {"group": "limits", "for": {"kinds": ["RANGE", "SIGNAL"]}},
+    {
+      "for": {"kinds": ["RANGE", "SIGNAL"]}, "key": "racingBlade.fills", "type": "flag",
+      "label": "Blade shows the value", "default": true, "section": "DETAILS"
+    },
+    {
+      "for": {"kinds": ["RANGE", "SIGNAL"]}, "key": "track", "type": "color", "label": "Unfilled part",
+      "default": "#ffffff47", "section": "COLORS"
+    },
+    {
+      "for": {"kinds": ["STATE"]}, "group": "stateColors", "neutral": "#eef1f5ff", "automatic": "#8fd3ffff",
+      "good": "#4ade80ff", "warning": "#ffc933ff", "bad": "#ff5148ff"
+    },
+    {
+      "for": {"kinds": ["SIGNAL"]}, "group": "levelColors", "good": "#ffffffff", "warning": "#ffc933ff",
+      "bad": "#ff5148ff"
+    },
+    {
+      "for": {"kinds": ["RANGE", "NUMBER", "POSITION"]}, "key": "accent", "type": "color", "label": "Accent",
+      "default": "#ff7a1fff", "section": "COLORS"
+    },
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffcc", "section": "COLORS"},
+    {
+      "key": "racingBlade.bladeWidth", "type": "number", "label": "Blade thickness", "default": 12, "min": 2,
+      "max": 40, "step": 1, "section": "DETAILS"
+    },
+    {
+      "key": "racingBlade.minLength", "type": "number", "label": "Shortest blade", "default": 170, "min": 40,
+      "max": 800, "step": 10, "section": "LAYOUT"
+    },
+    {
+      "key": "racingBlade.valueSize", "type": "number", "label": "Value size",
+      "default": [{"for": {"kinds": ["RANGE"]}, "is": 96}, {"for": {"kinds": ["POSITION"]}, "is": 46}, {"is": 72}],
+      "min": 16, "max": 200, "step": 2, "section": "TEXT"
+    },
+    {
+      "key": "racing.labelSize", "type": "number", "label": "Label size", "default": 19, "min": 12, "max": 60,
+      "step": 1, "section": "TEXT"
+    },
+    {
+      "key": "align", "type": "choice", "label": "Align",
+      "default": [{"for": {"right": true}, "is": "Right"}, {"is": "Left"}], "options": ["Left", "Right"],
+      "section": "TEXT"
+    },
+    {"key": "racing.font", "type": "choice", "label": "Font", "default": "Condensed", "section": "TEXT"},
+    {
+      "key": "racing.slant", "type": "number", "label": "Slant (°)", "default": 11, "min": 0, "max": 25, "step": 1,
+      "section": "LAYOUT"
+    }
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "racing.labelSize", "labelColor"]},
+    {"for": {"kinds": ["RANGE", "SIGNAL"]}, "when": "$racingBlade.fills", "settings": ["track"]}
+  ],
+  "content": {
+    "part": "slanted", "angle": "$racing.slant",
+    "content": {
+      "part": "column", "minWidth": "$racingBlade.minLength", "align": "$align",
+      "parts": [
+        {
+          "part": "text", "show": "LABEL", "when": "$showLabel", "keepHeight": true, "font": "Caption",
+          "size": "$racing.labelSize", "color": "$labelColor", "gap": 11
+        },
+        {
+          "part": "text", "show": "VALUE", "font": "$racing.font", "size": "$racingBlade.valueSize",
+          "color": "$textColor",
+          "reserve": [{"for": {"kinds": ["RANGE", "SIGNAL"]}, "is": "SCALE"}, {"is": "NOTHING"}],
+          "unit": {"size": 0.46, "gap": 7, "steadyGap": true, "joinDegrees": true, "reserved": false}, "gap": 13,
+          "align": "$align"
+        },
+        {
+          "for": {"kinds": ["RANGE", "SIGNAL"]}, "part": "bar", "when": "$racingBlade.fills",
+          "height": "$racingBlade.bladeWidth", "tip": 0.2, "mirrored": {"$align": "Right"}, "apart": true,
+          "color": [
+            {"for": {"kinds": ["STATE"]}, "is": {"of": "STATE"}},
+            {"for": {"kinds": ["SIGNAL"]}, "is": {"of": "LEVEL"}},
+            {"is": "$accent"}
+          ],
+          "track": "$track"
+        },
+        {
+          "for": {"kinds": ["RANGE", "SIGNAL"]}, "part": "blade", "height": "$racingBlade.bladeWidth", "tip": 0.2,
+          "mirrored": {"$align": "Right"},
+          "color": [
+            {"for": {"kinds": ["STATE"]}, "is": {"of": "STATE"}},
+            {"for": {"kinds": ["SIGNAL"]}, "is": {"of": "LEVEL"}},
+            {"is": "$accent"}
+          ],
+          "when": {"not": "$racingBlade.fills"}
+        },
+        {
+          "for": {"kinds": ["STATE", "NUMBER", "POSITION"]}, "part": "blade", "height": "$racingBlade.bladeWidth",
+          "tip": 0.2, "mirrored": {"$align": "Right"},
+          "color": [
+            {"for": {"kinds": ["STATE"]}, "is": {"of": "STATE"}},
+            {"for": {"kinds": ["SIGNAL"]}, "is": {"of": "LEVEL"}},
+            {"is": "$accent"}
+          ]
+        }
+      ]
+    }
+  }
+}

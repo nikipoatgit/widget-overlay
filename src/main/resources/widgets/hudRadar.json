@@ -1,0 +1,71 @@
+{
+  "format": 1,
+  "id": "hudRadar",
+  "version": 1,
+  "name": "Radar",
+  "category": "HUD",
+  "kinds": ["MAP"],
+  "flip": false,
+  "panel": {"shown": false, "color": "#0f172a99", "round": true, "corners": 0, "padding": 16},
+  "settings": [
+    {"key": "hudRadar.width", "type": "number", "label": "Width", "default": 340,
+      "min": 100, "max": 1900, "step": 20, "section": "LAYOUT"},
+    {"key": "hudRadar.height", "type": "number", "label": "Height", "default": 340,
+      "min": 100, "max": 1050, "step": 20, "section": "LAYOUT"},
+    {"key": "hudRadar.view", "type": "choice", "label": "View", "default": "Follow",
+      "options": ["Whole flight", "Follow"], "section": "CONTENT"},
+    {"key": "hudRadar.up", "type": "choice", "label": "Top of the map", "default": "Heading",
+      "options": ["North", "Heading"], "section": "CONTENT"},
+    {"key": "hudRadar.wholePath", "type": "flag", "label": "Show path ahead", "default": false, "section": "CONTENT"},
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#62f5a4ff", "section": "COLORS"},
+    {"key": "map.dot", "type": "color", "label": "Aircraft and text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "map.slow", "type": "color", "label": "Slow", "default": "#38bdf8ff", "section": "COLORS"},
+    {"key": "map.fast", "type": "color", "label": "Fast", "default": "#fb7185ff", "section": "COLORS"},
+    {"key": "track", "type": "color", "label": "Unfilled part", "default": "#ffffffb3", "section": "COLORS"},
+    {"key": "hudRadar.coloring", "type": "choice", "label": "Path colour", "default": "Accent",
+      "options": ["Accent", "Speed"], "section": "DETAILS"},
+    {"key": "map.line", "type": "number", "label": "Path width", "default": 5,
+      "min": 1, "max": 30, "step": 1, "section": "DETAILS"},
+    {"key": "hudRadar.marker", "type": "choice", "label": "Aircraft symbol", "default": "Arrow",
+      "options": ["Dot", "Arrow"], "section": "DETAILS"},
+    {"key": "map.dotSize", "type": "number", "label": "Aircraft size", "default": 18,
+      "min": 4, "max": 80, "step": 2, "section": "DETAILS"},
+    {"key": "map.start", "type": "flag", "label": "Start point", "default": true, "section": "DETAILS"},
+    {"key": "hudRadar.north", "type": "flag", "label": "North arrow", "default": false, "section": "DETAILS"},
+    {"key": "hudRadar.scaleBar", "type": "flag", "label": "Scale", "default": false, "section": "DETAILS"},
+    {"key": "hudRadar.rings", "type": "flag", "label": "Distance rings", "default": true, "section": "DETAILS"},
+    {"key": "map.radius", "type": "number", "label": "Follow: radius (m)", "default": 150,
+      "min": 10, "max": 20000, "step": 10, "section": "SCALE"},
+    {"key": "hudRadar.font", "type": "choice", "label": "Font", "default": "B612", "section": "TEXT"},
+    {"key": "hudColor", "type": "color", "label": "HUD colour", "default": "#62f5a4ff", "section": "COLORS"},
+    {"key": "lineWidth", "type": "number", "label": "Line width", "default": 3,
+      "min": 1, "max": 12, "step": 1, "section": "DETAILS"}
+  ],
+  "applies": [
+    {"when": {"$hudRadar.coloring": "Speed"}, "settings": ["map.slow", "map.fast"]},
+    {"when": {"$hudRadar.coloring": "Accent"}, "settings": ["accent"]},
+    {"when": {"$hudRadar.view": "Follow"}, "settings": ["map.radius"]},
+    {"when": {"any": ["$hudRadar.wholePath", "$hudRadar.rings"]}, "settings": ["track"]},
+    {"when": {"any": ["$hudRadar.north", "$hudRadar.rings"]}, "settings": ["hudRadar.font"]}
+  ],
+  "content": {
+    "part": "group",
+    "width": "$hudRadar.width", "height": "$hudRadar.height",
+    "parts": [
+      {"part": "compass", "turn": 0,
+        "x": {"setting": "$hudRadar.width", "times": 0.5}, "y": {"setting": "$hudRadar.height", "times": 0.5},
+        "marks": [
+          {"every": 90, "color": "$hudColor",
+            "line": {"from": {"setting": "$hudRadar.width", "times": 0.45, "atMost": {"setting": "$hudRadar.height", "times": 0.45}}, "to": {"setting": "$hudRadar.width", "times": 0.5, "atMost": {"setting": "$hudRadar.height", "times": 0.5}}, "width": "$lineWidth"}},
+          {"every": 10, "notMultipleOf": [90], "color": "$hudColor",
+            "line": {"from": {"setting": "$hudRadar.width", "times": 0.475, "atMost": {"setting": "$hudRadar.height", "times": 0.475}}, "to": {"setting": "$hudRadar.width", "times": 0.5, "atMost": {"setting": "$hudRadar.height", "times": 0.5}}, "width": "$lineWidth"}}
+        ]},
+      {"part": "map", "width": "$hudRadar.width", "height": "$hudRadar.height",
+        "follow": {"$hudRadar.view": "Follow"}, "radius": "$map.radius", "headingUp": {"$hudRadar.up": "Heading"},
+        "ahead": "$hudRadar.wholePath", "start": "$map.start", "bySpeed": {"$hudRadar.coloring": "Speed"},
+        "path": "$accent", "slow": "$map.slow", "fast": "$map.fast", "track": "$track", "lineWidth": "$map.line",
+        "arrow": {"$hudRadar.marker": "Arrow"}, "aircraftSize": "$map.dotSize", "color": "$map.dot",
+        "north": "$hudRadar.north", "scaleBar": "$hudRadar.scaleBar", "rings": "$hudRadar.rings", "font": "$hudRadar.font"}
+    ]
+  }
+}

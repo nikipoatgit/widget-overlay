@@ -1,0 +1,69 @@
+{
+  "format": 1,
+  "id": "classicCard",
+  "version": 1,
+  "name": "Heading card",
+  "category": "CLASSIC",
+  "kinds": ["HEADING"],
+  "panel": {"shown": true, "color": "#15171bdb", "round": true, "corners": 0, "padding": 8},
+  "flip": false,
+  "settings": [
+    {"group": "reading", "without": ["label"]},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#f5f2ebff", "section": "COLORS"},
+    {"key": "classic.scale", "type": "color", "label": "Scale", "default": "#f5f2ebff", "section": "COLORS"},
+    {"key": "classic.north", "type": "color", "label": "North", "default": "#ff8a4cff", "section": "COLORS"},
+    {"key": "classicCard.numbers", "type": "choice", "label": "Numbers", "default": "Degrees",
+      "options": ["Degrees", "Tens", "None"], "section": "SCALE"},
+    {"key": "classicCard.tickWidth", "type": "number", "label": "Tick width", "default": 3, "min": 1, "max": 8,
+      "step": 1, "section": "SCALE"},
+    {"key": "classic.letterSize", "type": "number", "label": "Letter size", "default": 27, "min": 14, "max": 44,
+      "step": 1, "section": "TEXT"},
+    {"key": "classicCard.aircraft", "type": "color", "label": "Aircraft and mark", "default": "#ff8a4cff",
+      "section": "COLORS"},
+    {"key": "classicCard.aircraftSize", "type": "number", "label": "Aircraft size", "default": 62, "min": 20,
+      "max": 100, "step": 2, "section": "DETAILS"},
+    {"key": "classic.font", "type": "choice", "label": "Font", "default": "Condensed", "section": "TEXT"},
+    {"key": "classicCard.valueSize", "type": "number", "label": "Number size", "default": 36, "min": 16, "max": 80,
+      "step": 2, "section": "TEXT"}
+  ],
+  "applies": [
+
+  ],
+  "content": {
+    "part": "group",
+    "width": 224,
+    "height": 224,
+    "parts": [
+      {"part": "compass", "x": 112, "y": 112, "turn": -1, "by": "VALUE", "byAngle": true,
+        "marks": [
+          {"every": 10, "color": {"color": "$classic.scale", "withoutValue": 0.35},
+            "line": {"from": 88, "to": 101, "width": "$classicCard.tickWidth"}},
+          {"every": 5, "notMultipleOf": [10], "color": {"color": "$classic.scale", "withoutValue": 0.35},
+            "opacity": 0.7,
+            "line": {"from": 94, "to": 101, "width": {"setting": "$classicCard.tickWidth", "times": 0.7}}},
+          {"when": {"value": "KNOWN"}, "every": 30, "multipleOf": [360], "color": "$classic.north",
+            "text": {"at": 82, "top": true, "font": "$classic.font", "size": "$classic.letterSize"}},
+          {"when": {"value": "KNOWN"}, "every": 30, "multipleOf": [90], "notMultipleOf": [360],
+            "color": {"color": "$classic.scale", "withoutValue": 0.35},
+            "text": {"at": 82, "top": true, "font": "$classic.font", "size": "$classic.letterSize"}},
+          {"when": {"all": [{"value": "KNOWN"}, {"$classicCard.numbers": "Degrees"}]}, "every": 30,
+            "notMultipleOf": [90], "color": {"color": "$classic.scale", "withoutValue": 0.35},
+            "text": {"at": 82, "top": true, "font": "$classic.font",
+              "size": {"setting": "$classic.letterSize", "times": 0.72}, "show": "DEGREES"}},
+          {"when": {"all": [{"value": "KNOWN"}, {"$classicCard.numbers": "Tens"}]}, "every": 30,
+            "notMultipleOf": [90], "color": {"color": "$classic.scale", "withoutValue": 0.35},
+            "text": {"at": 82, "top": true, "font": "$classic.font",
+              "size": {"setting": "$classic.letterSize", "times": 0.72}, "show": "TENS"}}
+        ]},
+      {"part": "pointer", "x": 112, "y": 13, "size": 13, "angle": 180,
+        "color": {"color": "$classicCard.aircraft", "withoutValue": 0.4}},
+      {"part": "path", "x": 112, "y": 99,
+        "paths": [
+          "M 0 -0.5 L 0.055 -0.4 L 0.065 -0.14 L 0.52 0.08 L 0.52 0.17 L 0.065 0.09 L 0.045 0.34 L 0.2 0.43 L 0.2 0.5 L 0 0.46 L -0.2 0.5 L -0.2 0.43 L -0.045 0.34 L -0.065 0.09 L -0.52 0.17 L -0.52 0.08 L -0.065 -0.14 L -0.055 -0.4 Z"],
+         "scale": "$classicCard.aircraftSize", "color": {"color": "$classicCard.aircraft", "withoutValue": 0.4}},
+      {"part": "text", "show": "VALUE", "x": 112, "y": 151, "align": "Center", "middle": true,
+        "font": "$classic.font", "size": "$classicCard.valueSize", "color": "$textColor", "room": 80,
+        "unit": {"size": 1, "gap": 0, "signHangs": true}}
+    ]
+  }
+}

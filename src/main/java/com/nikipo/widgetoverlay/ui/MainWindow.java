@@ -1,6 +1,7 @@
 package com.nikipo.widgetoverlay.ui;
 
 import com.nikipo.widgetoverlay.ui.control.Dialogs;
+import javafx.application.HostServices;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Node;
@@ -24,6 +25,7 @@ public class MainWindow {
 
     private final Stage stage;
     private final Scene scene;
+    private final MainLayoutController controller;
 
     public MainWindow(Stage stage) throws IOException {
 
@@ -37,7 +39,7 @@ public class MainWindow {
 
         Parent root = loader.load();
 
-        MainLayoutController controller = loader.getController();
+        controller = loader.getController();
 
         scene = new Scene(
                 root,
@@ -60,7 +62,7 @@ public class MainWindow {
         stage.setMaximized(bounds.getWidth() < MIN_WIDTH || bounds.getHeight() < MIN_HEIGHT + TITLE_BAR_HEIGHT);
         stage.setScene(scene);
 
-        scene.getAccelerators().put(KeyCombination.keyCombination("Shortcut+S"), () -> save(controller));
+        scene.getAccelerators().put(KeyCombination.keyCombination("Shortcut+S"), this::save);
         ProjectSaver.startAutosave();
         stage.setOnCloseRequest(event -> {
             commitTypedValue();
@@ -76,7 +78,7 @@ public class MainWindow {
     }
 
     /** Saves including the value that is being typed, and lets the user go on typing. */
-    private void save(MainLayoutController controller) {
+    private void save() {
         Node focused = scene.getFocusOwner();
         TextInputControl input = focused instanceof Spinner<?> spinner ? spinner.getEditor()
                 : focused instanceof TextInputControl text ? text : null;
@@ -95,5 +97,9 @@ public class MainWindow {
 
     public void show() {
         stage.show();
+    }
+
+    public void lookForUpdates(HostServices browser) {
+        controller.lookForUpdates(browser);
     }
 }

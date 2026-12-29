@@ -1,0 +1,129 @@
+{
+  "format": 1,
+  "id": "hudDial",
+  "version": 1,
+  "name": "Dotted dial",
+  "category": "HUD",
+  "kinds": ["RANGE"],
+  "panel": {"shown": false, "color": "#0f172a99", "round": false, "corners": 14, "padding": 16},
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "hudColor", "type": "color", "label": "HUD colour", "default": "#62f5a4ff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#b4f9d2ff", "section": "COLORS"},
+    {"key": "hudDial.font", "type": "choice", "label": "Font", "default": "B612", "section": "TEXT"},
+    {
+      "key": "hudDial.valueSize", "type": "number", "label": "Value size", "default": 50, "min": 16, "max": 160,
+      "step": 2, "section": "TEXT"
+    },
+    {
+      "key": "hudDial.labelSize", "type": "number", "label": "Label size", "default": 20, "min": 12, "max": 60,
+      "step": 1, "section": "TEXT"
+    },
+    {"group": "limits"},
+    {
+      "key": "hudDial.diameter", "type": "number", "label": "Diameter", "default": 210, "min": 120, "max": 500,
+      "step": 10, "section": "LAYOUT"
+    },
+    {"key": "track", "type": "color", "label": "Unfilled part", "default": "#62f5a466", "section": "COLORS"},
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#ffffffff", "section": "COLORS"},
+    {
+      "key": "hudDial.dots", "type": "number", "label": "Dots", "default": 21, "min": 3, "max": 61, "step": 2,
+      "section": "SCALE"
+    },
+    {
+      "key": "hudDial.dotSize", "type": "number", "label": "Dot size", "default": 8, "min": 3, "max": 24, "step": 1,
+      "section": "DETAILS"
+    },
+    {
+      "key": "hudDial.length", "type": "number", "label": "Ring length (°)", "default": 270, "min": 90, "max": 340,
+      "step": 10, "section": "SCALE"
+    },
+    {"key": "hudDial.hand", "type": "flag", "label": "Hand", "default": true, "section": "DETAILS"},
+    {
+      "key": "lineWidth", "type": "number", "label": "Line width", "default": 3, "min": 1, "max": 12, "step": 1,
+      "section": "DETAILS"
+    }
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "hudDial.labelSize"]},
+    {"when": {"any": ["$showLabel", "unitShown"]}, "settings": ["labelColor"]},
+    {"when": "$hudDial.hand", "settings": ["accent", "lineWidth"]}
+  ],
+  "content": {
+    "part": "layers", "align": "Center",
+    "parts": [
+      {
+        "part": "group", "width": "$hudDial.diameter", "height": "$hudDial.diameter",
+        "parts": [
+          {
+            "part": "group", "x": {"setting": "$hudDial.diameter", "times": 0.5},
+            "y": {"setting": "$hudDial.diameter", "times": 0.5},
+            "parts": [
+              {
+                "part": "angleMarks", "count": "$hudDial.dots",
+                "radius": {
+                  "setting": "$hudDial.diameter", "times": 0.5,
+                  "plus": {"setting": "$hudDial.dotSize", "times": -0.5}
+                },
+                "dot": "$hudDial.dotSize", "sweep": "$hudDial.length", "color": "$track", "lit": "$hudColor"
+              },
+              {
+                "part": "needle", "when": "$hudDial.hand", "start": {"setting": "$hudDial.length", "times": -0.5},
+                "sweep": "$hudDial.length", "taper": 1,
+                "from": {
+                  "setting": "$hudDial.diameter", "times": 0.42,
+                  "plus": [{"setting": "$hudDial.dotSize", "times": -1}, -6]
+                },
+                "to": {
+                  "setting": "$hudDial.diameter", "times": 0.5,
+                  "plus": [{"setting": "$hudDial.dotSize", "times": -1}, -6]
+                },
+                "width": {"setting": "$lineWidth", "times": 1, "plus": 2}, "color": "$accent"
+              },
+              {
+                "part": "text", "show": "VALUE", "closer": true, "font": "$hudDial.font",
+                "size": "$hudDial.valueSize", "color": "$hudColor", "reserve": "USUAL",
+                "room": {"setting": "$hudDial.diameter", "times": 0.6}, "align": "Center", "middle": true,
+                "unit": {
+                  "size": 0.5, "least": 20, "gapShare": 0.16, "joinDegrees": true, "color": "$labelColor",
+                  "below": 24
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "part": "column", "when": {"all": ["$showLabel", "labelFilled"]}, "align": "Center",
+        "parts": [
+          {
+            "part": "space", "width": 0,
+            "height": {
+              "setting": {
+                "arc": "HEIGHT",
+                "radius": {
+                  "setting": "$hudDial.diameter", "times": 0.5,
+                  "plus": {"setting": "$hudDial.dotSize", "times": -0.5}
+                },
+                "sweep": "$hudDial.length"
+              },
+              "times": 1, "plus": ["$hudDial.dotSize", 10]
+            }
+          },
+          {
+            "part": "layers", "when": {"all": ["$showLabel", "labelFilled"]},
+            "height": {"capitalsOf": "$hudDial.labelSize", "font": "$hudDial.font"},
+            "parts": [
+              {
+                "part": "text", "show": "LABEL", "when": "$showLabel", "font": "$hudDial.font",
+                "size": "$hudDial.labelSize", "spacing": 0.05, "color": "$labelColor", "room": "$hudDial.diameter"
+              }
+            ]
+          },
+          {"part": "space", "width": 0, "height": 12}
+        ]
+      }
+    ]
+  }
+}

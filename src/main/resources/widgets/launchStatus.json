@@ -1,0 +1,148 @@
+{
+  "format": 1,
+  "id": "launchStatus",
+  "version": 1,
+  "name": "Launch status",
+  "category": "LAUNCH",
+  "kinds": ["STATE"],
+  "panel": {"shown": true, "color": "#06080bb8", "round": false, "corners": 6, "padding": 18},
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffc4", "section": "COLORS"},
+    {"key": "launchStatus.font", "type": "choice", "label": "Font", "default": "Titillium", "section": "TEXT"},
+    {
+      "key": "launchStatus.valueSize", "type": "number", "label": "Value size", "default": 42, "min": 16,
+      "max": 120, "step": 2, "section": "TEXT"
+    },
+    {
+      "key": "launchStatus.labelSize", "type": "number", "label": "Label size", "default": 20, "min": 10, "max": 60,
+      "step": 1, "section": "TEXT"
+    },
+    {
+      "group": "stateColors", "neutral": "#ffffffff", "automatic": "#ffffffff", "good": "#ffffffff",
+      "warning": "#fbbf24ff", "bad": "#f87171ff"
+    },
+    {
+      "key": "launchStatus.ringSize", "type": "number", "label": "Ring size", "default": 38, "min": 16, "max": 120,
+      "step": 2, "section": "LAYOUT"
+    },
+    {
+      "key": "launchStatus.gap", "type": "number", "label": "Space to the text", "default": 18, "min": 0, "max": 80,
+      "step": 2, "section": "LAYOUT"
+    },
+    {
+      "key": "launchStatus.ringWidth", "type": "number", "label": "Ring width", "default": 5, "min": 2, "max": 16,
+      "step": 1, "section": "DETAILS"
+    }
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "launchStatus.labelSize"]},
+    {"when": "$showLabel", "settings": ["labelColor"]}
+  ],
+  "content": {
+    "part": "row", "vertical": "Middle",
+    "parts": [
+      {
+        "part": "group", "width": "$launchStatus.ringSize", "height": "$launchStatus.ringSize",
+        "gap": "$launchStatus.gap",
+        "parts": [
+          {
+            "part": "arc", "when": {"value": "KNOWN"}, "x": {"setting": "$launchStatus.ringSize", "times": 0.5},
+            "y": {"setting": "$launchStatus.ringSize", "times": 0.5},
+            "radius": {
+              "setting": "$launchStatus.ringSize", "times": 0.5,
+              "plus": {"setting": "$launchStatus.ringWidth", "times": -0.5}
+            },
+            "start": 0, "sweep": 360, "width": "$launchStatus.ringWidth", "color": {"of": "STATE"}
+          },
+          {
+            "part": "arc", "when": {"value": "MISSING"}, "x": {"setting": "$launchStatus.ringSize", "times": 0.5},
+            "y": {"setting": "$launchStatus.ringSize", "times": 0.5},
+            "radius": {
+              "setting": "$launchStatus.ringSize", "times": 0.5,
+              "plus": {"setting": "$launchStatus.ringWidth", "times": -0.5}
+            },
+            "start": 0, "sweep": 360, "width": "$launchStatus.ringWidth",
+            "color": {"color": "$labelColor", "opacity": 0.5}
+          },
+          {
+            "part": "ellipse", "when": {"level": "AUTOMATIC"},
+            "x": {"setting": "$launchStatus.ringSize", "times": 0.5},
+            "y": {"setting": "$launchStatus.ringSize", "times": 0.5}, "align": "Center", "middle": true,
+            "width": {
+              "setting": "$launchStatus.ringSize", "times": 0.45,
+              "plus": {"setting": "$launchStatus.ringWidth", "times": -0.45}
+            },
+            "height": {
+              "setting": "$launchStatus.ringSize", "times": 0.45,
+              "plus": {"setting": "$launchStatus.ringWidth", "times": -0.45}
+            },
+            "color": {"of": "STATE"}
+          },
+          {
+            "part": "ellipse", "when": {"level": "GOOD"}, "x": {"setting": "$launchStatus.ringSize", "times": 0.5},
+            "y": {"setting": "$launchStatus.ringSize", "times": 0.5}, "align": "Center", "middle": true,
+            "width": {
+              "setting": "$launchStatus.ringSize", "times": 1,
+              "plus": {"setting": "$launchStatus.ringWidth", "times": -1}
+            },
+            "height": {
+              "setting": "$launchStatus.ringSize", "times": 1,
+              "plus": {"setting": "$launchStatus.ringWidth", "times": -1}
+            },
+            "color": {"of": "STATE"}
+          },
+          {
+            "part": "arc", "when": {"level": "WARNING"}, "x": {"setting": "$launchStatus.ringSize", "times": 0.5},
+            "y": {"setting": "$launchStatus.ringSize", "times": 0.5},
+            "radius": {
+              "setting": "$launchStatus.ringSize", "times": 0.25,
+              "plus": {"setting": "$launchStatus.ringWidth", "times": -0.25}
+            },
+            "start": 90, "sweep": 180,
+            "width": {
+              "setting": "$launchStatus.ringSize", "times": 0.5,
+              "plus": {"setting": "$launchStatus.ringWidth", "times": -0.5}
+            },
+            "color": {"of": "STATE"}
+          },
+          {
+            "part": "line", "when": {"level": "BAD"},
+            "x": {
+              "setting": "$launchStatus.ringSize", "times": 0.15,
+              "plus": {"setting": "$launchStatus.ringWidth", "times": 0.35}
+            },
+            "y": {
+              "setting": "$launchStatus.ringSize", "times": 0.85,
+              "plus": {"setting": "$launchStatus.ringWidth", "times": -0.35}
+            },
+            "toX": {
+              "setting": "$launchStatus.ringSize", "times": 0.7,
+              "plus": {"setting": "$launchStatus.ringWidth", "times": -0.7}
+            },
+            "toY": {
+              "setting": "$launchStatus.ringSize", "times": -0.7,
+              "plus": {"setting": "$launchStatus.ringWidth", "times": 0.7}
+            },
+            "width": "$launchStatus.ringWidth", "flat": true, "color": {"of": "STATE"}
+          }
+        ]
+      },
+      {
+        "part": "column", "gap": 13,
+        "parts": [
+          {
+            "part": "text", "show": "LABEL", "when": "$showLabel", "font": "$launchStatus.font",
+            "size": "$launchStatus.labelSize", "spacing": 0.09, "color": "$labelColor", "keepHeight": true
+          },
+          {
+            "part": "text", "show": "VALUE", "font": "$launchStatus.font", "size": "$launchStatus.valueSize",
+            "color": "$textColor"
+          }
+        ]
+      }
+    ]
+  }
+}

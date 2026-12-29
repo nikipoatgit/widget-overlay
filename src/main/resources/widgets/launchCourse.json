@@ -1,0 +1,130 @@
+{
+  "format": 1,
+  "id": "launchCourse",
+  "version": 1,
+  "name": "Launch course line",
+  "category": "LAUNCH",
+  "kinds": ["HEADING"],
+  "panel": {"shown": true, "color": "#06080bb8", "round": false, "corners": 6, "padding": 14},
+  "flip": false,
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffc4", "section": "COLORS"},
+    {"key": "launchCourse.font", "type": "choice", "label": "Font", "default": "Titillium", "section": "TEXT"},
+    {
+      "key": "launchCourse.valueSize", "type": "number", "label": "Value size", "default": 42, "min": 16,
+      "max": 120, "step": 2, "section": "TEXT"
+    },
+    {
+      "key": "launchCourse.labelSize", "type": "number", "label": "Label size", "default": 20, "min": 10, "max": 60,
+      "step": 1, "section": "TEXT"
+    },
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "track", "type": "color", "label": "Unfilled part", "default": "#ffffff40", "section": "COLORS"},
+    {
+      "key": "launchCourse.width", "type": "number", "label": "Width", "default": 640, "min": 240, "max": 1800,
+      "step": 20, "section": "LAYOUT"
+    },
+    {
+      "key": "launchCourse.visible", "type": "number", "label": "Visible degrees", "default": 180, "min": 45,
+      "max": 360, "step": 15, "section": "SCALE"
+    },
+    {
+      "key": "launchCourse.dotEvery", "type": "number", "label": "Dot every (°)", "default": 15, "min": 5,
+      "max": 45, "step": 5, "section": "SCALE"
+    },
+    {
+      "key": "launchCourse.nameEvery", "type": "number", "label": "Name every (°)", "default": 45, "min": 15,
+      "max": 90, "step": 15, "section": "SCALE"
+    },
+    {
+      "key": "launchCourse.nameSize", "type": "number", "label": "Direction size", "default": 21, "min": 12,
+      "max": 48, "step": 1, "section": "TEXT"
+    },
+    {
+      "key": "launchCourse.lineWidth", "type": "number", "label": "Line width", "default": 3, "min": 1, "max": 12,
+      "step": 1, "section": "DETAILS"
+    },
+    {
+      "key": "launchCourse.dotSize", "type": "number", "label": "Dot size", "default": 8, "min": 2, "max": 24,
+      "step": 1, "section": "DETAILS"
+    },
+    {
+      "key": "launchCourse.markerSize", "type": "number", "label": "Marker size", "default": 18, "min": 4,
+      "max": 50, "step": 2, "section": "DETAILS"
+    }
+  ],
+  "applies": [{"when": "$showLabel", "settings": ["label", "launchCourse.labelSize"]}],
+  "content": {
+    "part": "column", "width": "$launchCourse.width",
+    "parts": [
+      {
+        "part": "layers", "gap": 22, "width": "$launchCourse.width",
+        "parts": [
+          {
+            "part": "text", "show": "VALUE", "font": "$launchCourse.font", "size": "$launchCourse.valueSize",
+            "color": "$textColor", "align": "Center", "keepHeight": true,
+            "room": {"setting": "$launchCourse.width", "times": 0.35}, "reservedText": "000",
+            "unit": {"size": 1, "gap": 0, "hangs": true}
+          },
+          {
+            "part": "group", "vertical": "Bottom",
+            "parts": [
+              {
+                "part": "text", "show": "LABEL", "when": "$showLabel", "font": "$launchCourse.font",
+                "size": "$launchCourse.labelSize", "spacing": 0.09, "color": "$labelColor", "vertical": "Bottom",
+                "room": {"setting": "$launchCourse.width", "times": 0.3}
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "part": "group", "width": "$launchCourse.width",
+        "height": {"setting": "$launchCourse.nameSize", "times": 1, "plus": 22},
+        "parts": [
+          {"part": "line", "toX": "$launchCourse.width", "width": "$launchCourse.lineWidth", "color": "$track"},
+          {
+            "part": "compassStrip", "x": {"setting": "$launchCourse.width", "times": 0.5},
+            "width": "$launchCourse.width", "range": "$launchCourse.visible",
+            "marks": [
+              {
+                "every": "$launchCourse.dotEvery", "color": "$labelColor", "fade": {"partOfAll": 0.3, "cut": true},
+                "dot": {"at": 0, "size": "$launchCourse.dotSize"}
+              },
+              {
+                "every": "$launchCourse.nameEvery", "multipleOf": [90], "color": "$textColor",
+                "fade": {"partOfAll": 0.3, "cut": true},
+                "text": {
+                  "at": {"setting": "$launchCourse.nameSize", "times": -0.5, "plus": -18},
+                  "font": "$launchCourse.font", "size": "$launchCourse.nameSize", "reservedText": "000"
+                }
+              },
+              {
+                "every": "$launchCourse.nameEvery", "notMultipleOf": [90], "color": "$labelColor",
+                "fade": {"partOfAll": 0.3, "cut": true},
+                "text": {
+                  "at": {"setting": "$launchCourse.nameSize", "times": -0.5, "plus": -18},
+                  "font": "$launchCourse.font", "size": "$launchCourse.nameSize", "reservedText": "000"
+                }
+              }
+            ]
+          },
+          {
+            "part": "ellipse", "when": {"value": "KNOWN"}, "x": {"setting": "$launchCourse.width", "times": 0.5},
+            "align": "Center", "middle": true, "width": {"setting": "$launchCourse.markerSize", "times": 1.8},
+            "height": {"setting": "$launchCourse.markerSize", "times": 1.8},
+            "color": {"color": "$accent", "opacity": 0.3}
+          },
+          {
+            "part": "ellipse", "when": {"value": "KNOWN"}, "x": {"setting": "$launchCourse.width", "times": 0.5},
+            "align": "Center", "middle": true, "width": "$launchCourse.markerSize",
+            "height": "$launchCourse.markerSize", "color": "$accent"
+          }
+        ]
+      }
+    ]
+  }
+}

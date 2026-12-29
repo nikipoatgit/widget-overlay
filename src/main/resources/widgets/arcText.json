@@ -1,0 +1,51 @@
+{
+  "format": 1,
+  "id": "arcText",
+  "version": 1,
+  "name": "Arc text",
+  "category": "ARC",
+  "kinds": ["NUMBER", "RANGE", "CLIMB", "BATTERY", "SIGNAL", "HEADING", "WIND_DIRECTION", "STATE", "ATTITUDE", "POSITION"],
+  "panel": {"shown": false, "color": "#0f172a99", "round": false, "corners": 14, "padding": 16},
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#fffffff0", "section": "COLORS"},
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#22d3eeff", "section": "COLORS"},
+    {"key": "arcText.font", "type": "choice", "label": "Font", "default": "Outfit", "section": "TEXT"},
+    {"key": "arcText.valueSize", "type": "number", "label": "Value size", "default": 54, "min": 16, "max": 200,
+      "step": 2, "section": "TEXT"},
+    {"key": "arcText.labelSize", "type": "number", "label": "Label size", "default": 20, "min": 10, "max": 100,
+      "step": 2, "section": "TEXT"},
+    {"key": "align", "type": "choice", "label": "Align",
+      "default": [{"for": {"right": true}, "is": "Right"}, {"is": "Left"}], "options": ["Left", "Right"],
+      "section": "TEXT"},
+    {"key": "labelPosition", "type": "choice", "label": "Label position", "default": "Above",
+      "options": ["Above", "Below"], "section": "TEXT"},
+    {"key": "arcText.mark", "type": "choice", "label": "Mark", "default": "None",
+      "options": ["None", "Line", "Icon"], "section": "DETAILS"}
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "labelColor", "arcText.labelSize", "labelPosition"]},
+    {"when": {"not": {"$arcText.mark": "None"}}, "settings": ["accent"]},
+    {"when": {"any": ["$showLabel", {"$arcText.mark": "Line"}]}, "settings": ["align"]}
+  ],
+  "content": {
+    "part": "row",
+    "gap": 14,
+    "vertical": "Middle",
+    "reversed": {"all": [{"$arcText.mark": "Line"}, {"$align": "Right"}]},
+    "parts": [
+      {"part": "rectangle", "when": {"$arcText.mark": "Line"}, "width": 4, "corners": 2, "color": "$accent"},
+      {"part": "icon", "when": {"$arcText.mark": "Icon"},
+        "size": {"setting": "$arcText.valueSize", "times": 0.93}, "color": "$accent"},
+      {"part": "column", "gap": 12, "align": "$align", "reversed": {"$labelPosition": "Below"},
+        "parts": [
+          {"part": "text", "show": "LABEL", "when": "$showLabel", "font": "Caption", "size": "$arcText.labelSize",
+            "color": "$labelColor"},
+          {"part": "text", "show": "VALUE", "font": "$arcText.font", "size": "$arcText.valueSize",
+            "color": "$textColor", "unit": {"size": 0.52, "gap": 7, "joinDegrees": true}}
+        ]}
+    ]
+  }
+}

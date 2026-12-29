@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "id": "cockpitDrum",
+  "version": 1,
+  "name": "Rolling digits",
+  "category": "COCKPIT",
+  "kinds": ["RANGE"],
+  "panel": {"shown": true, "color": "#0b121bb3", "round": false, "corners": 8, "padding": 0},
+  "flip": false,
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffd0", "section": "COLORS"},
+    {"key": "cockpitDrum.font", "type": "choice", "label": "Font", "default": "B612", "section": "TEXT"},
+    {"key": "cockpitDrum.showUnit", "type": "flag", "label": "Show unit", "default": true, "section": "CONTENT"},
+    {"key": "cockpitDrum.digits", "type": "number", "label": "Room for digits", "default": {"subject": "digits"},
+      "min": 1, "max": 6, "step": 1, "section": "LAYOUT"},
+    {"key": "cockpitDrum.window", "type": "color", "label": "Drum", "default": "#05090fd9", "section": "COLORS"},
+    {"key": "cockpitDrum.valueSize", "type": "number", "label": "Value size", "default": 54, "min": 24, "max": 120,
+      "step": 2, "section": "TEXT"},
+    {"key": "cockpitDrum.neighbours", "type": "flag", "label": "Show next digits", "default": true,
+      "section": "DETAILS"}
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label"]},
+    {"when": "$cockpitDrum.showUnit", "settings": ["unit"]}
+  ],
+  "content": {
+    "part": "rollingDigits", "font": "$cockpitDrum.font", "size": "$cockpitDrum.valueSize", "color": "$textColor",
+    "window": "$cockpitDrum.window", "digits": "$cockpitDrum.digits", "neighbours": "$cockpitDrum.neighbours",
+    "margin": 14, "cornerHeight": 26, "cornerWidth": 150, "top": 13, "bottom": 14,
+    "above": {"part": "text", "show": "LABEL", "when": "$showLabel", "fit": true, "font": "Caption", "size": 20,
+      "color": "$labelColor"},
+    "below": {"part": "text", "show": "UNIT", "when": "$cockpitDrum.showUnit", "fit": true, "font": "Caption", "size": 20,
+      "color": "$labelColor"}
+  }
+}

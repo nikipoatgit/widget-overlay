@@ -1,0 +1,155 @@
+{
+  "format": 1,
+  "id": "racingLean",
+  "version": 1,
+  "name": "Lean angle",
+  "category": "RACING",
+  "kinds": ["ATTITUDE"],
+  "flip": false,
+  "panel": {"shown": false, "color": "#0f1218b3", "round": false, "corners": 6, "padding": 18},
+  "settings": [
+    {
+      "key": "racingLean.numbers", "type": "flag", "label": "Show roll and pitch as numbers", "default": true,
+      "section": "CONTENT"
+    },
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#ff7a1fff", "section": "COLORS"},
+    {"key": "racing.limitColor", "type": "color", "label": "Limit zone", "default": "#ff4040ff", "section": "COLORS"},
+    {"key": "track", "type": "color", "label": "Unfilled part", "default": "#ffffff47", "section": "COLORS"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffcc", "section": "COLORS"},
+    {"key": "aircraftColor", "type": "color", "label": "Aircraft colour", "default": "#ff7a1fff", "section": "COLORS"},
+    {
+      "key": "racingLean.range", "type": "number", "label": "Largest roll (°)", "default": 60, "min": 20, "max": 180,
+      "step": 10, "section": "SCALE"
+    },
+    {
+      "key": "racingLean.limit", "type": "number", "label": "Limit zone from (°)", "default": 45, "min": 0, "max": 180,
+      "step": 5, "section": "SCALE"
+    },
+    {
+      "key": "racingLean.segments", "type": "number", "label": "Segments each side", "default": 12, "min": 3,
+      "max": 30, "step": 1, "section": "DETAILS"
+    },
+    {
+      "key": "racingLean.thickness", "type": "number", "label": "Arc width", "default": 26, "min": 6, "max": 40,
+      "step": 2, "section": "DETAILS"
+    },
+    {"key": "racing.font", "type": "choice", "label": "Font", "default": "Condensed", "section": "TEXT"},
+    {
+      "key": "racing.labelSize", "type": "number", "label": "Label size", "default": 19, "min": 12, "max": 60,
+      "step": 1, "section": "TEXT"
+    },
+    {
+      "key": "racing.slant", "type": "number", "label": "Slant (°)", "default": 11, "min": 0, "max": 25, "step": 1,
+      "section": "LAYOUT"
+    },
+    {"group": "attitude"}
+  ],
+  "applies": [
+    {
+      "when": "$rollScale",
+      "settings": [
+        "accent",
+        "racing.limitColor",
+        "track",
+        "racingLean.range",
+        "racingLean.limit",
+        "racingLean.segments",
+        "racingLean.thickness"
+      ]
+    },
+    {"when": {"$racingLean.limit": {"below": "$racingLean.range"}}, "settings": ["racing.limitColor"]},
+    {"when": "$racingLean.numbers", "settings": ["labelColor", "racing.labelSize", "racing.slant"]},
+    {"when": {"any": ["$racingLean.numbers", "$rollScale"]}, "settings": ["racing.font"]}
+  ],
+  "content": {
+    "part": "group", "width": 400, "height": {"when": "$racingLean.numbers", "number": 392, "otherwise": 336},
+    "parts": [
+      {
+        "part": "group", "x": 200, "y": 200,
+        "parts": [
+          {
+            "part": "group", "when": "$rollScale", "mirrored": true,
+            "parts": [
+              {
+                "part": "ringSegments", "radius": 200, "width": "$racingLean.thickness",
+                "count": "$racingLean.segments", "start": 0, "sweep": 62, "share": 0.72, "offset": 0.3, "lag": 3,
+                "first": 0.35, "growth": "TO_END", "by": "ROLL", "range": {"setting": "$racingLean.range", "times": 2},
+                "towards": "MINIMUM", "color": "$accent", "track": "$track",
+                "zone": {"from": "$racingLean.limit", "of": "$racingLean.range", "color": "$racing.limitColor"}
+              }
+            ]
+          },
+          {
+            "part": "dialNumbers", "when": "$rollScale", "to": "$racingLean.range", "divisions": 2, "skip": 1,
+            "radius": {"setting": "$racingLean.thickness", "times": -1, "plus": 182}, "start": 0, "sweep": -62,
+            "font": "$racing.font", "size": 24, "color": "$textColor"
+          },
+          {
+            "part": "group", "when": "$rollScale",
+            "parts": [
+              {
+                "part": "ringSegments", "radius": 200, "width": "$racingLean.thickness",
+                "count": "$racingLean.segments", "start": 0, "sweep": 62, "share": 0.72, "offset": 0.3, "lag": 3,
+                "first": 0.35, "growth": "TO_END", "by": "ROLL", "range": {"setting": "$racingLean.range", "times": 2},
+                "towards": "MAXIMUM", "color": "$accent", "track": "$track",
+                "zone": {"from": "$racingLean.limit", "of": "$racingLean.range", "color": "$racing.limitColor"}
+              }
+            ]
+          },
+          {
+            "part": "dialNumbers", "when": "$rollScale", "to": "$racingLean.range", "divisions": 2, "skip": 1,
+            "radius": {"setting": "$racingLean.thickness", "times": -1, "plus": 182}, "start": 0, "sweep": 62,
+            "font": "$racing.font", "size": 24, "color": "$textColor"
+          },
+          {
+            "part": "horizonLine", "height": 272, "range": "$pitchRange", "reachX": 136, "reachY": 136,
+            "lineWidth": {"setting": "$lineWidth", "times": 1.6}, "color": "$textColor"
+          },
+          {
+            "part": "pitchLines", "height": 272, "range": "$pitchRange", "length": 34, "reach": 98, "numberSize": 18,
+            "color": "$textColor"
+          },
+          {"part": "polygon", "points": [-74, -5, -134, -2, -134, 2, -81, 5], "color": "$aircraftColor"},
+          {"part": "polygon", "points": [74, -5, 134, -2, 134, 2, 81, 5], "color": "$aircraftColor"},
+          {"part": "ellipse", "x": -6, "y": -6, "width": 12, "height": 12, "color": "$aircraftColor"},
+          {
+            "part": "slanted", "angle": "$racing.slant", "y": 190,
+            "content": {
+              "part": "group",
+              "parts": [
+                {
+                  "part": "column", "gap": 10, "x": -72, "vertical": "Bottom", "align": "Center",
+                  "parts": [
+                    {
+                      "part": "text", "show": "FIXED", "text": "ROLL", "font": "Caption", "size": "$racing.labelSize",
+                      "color": "$labelColor"
+                    },
+                    {
+                      "part": "text", "show": "ANGLE", "angle": "BANK", "onlyDigits": true, "font": "$racing.font",
+                      "size": 56, "color": "$textColor", "unit": {"size": 0.55, "gap": 0}
+                    }
+                  ]
+                },
+                {
+                  "part": "column", "gap": 10, "x": 72, "vertical": "Bottom", "align": "Center",
+                  "parts": [
+                    {
+                      "part": "text", "show": "FIXED", "text": "PITCH", "font": "Caption", "size": "$racing.labelSize",
+                      "color": "$labelColor"
+                    },
+                    {
+                      "part": "text", "show": "ANGLE", "angle": "PITCH", "onlyDigits": true, "font": "$racing.font",
+                      "size": 56, "color": "$textColor", "unit": {"size": 0.55, "gap": 0}
+                    }
+                  ]
+                }
+              ]
+            },
+            "when": "$racingLean.numbers"
+          }
+        ]
+      }
+    ]
+  }
+}

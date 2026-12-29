@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "id": "classicBall",
+  "version": 1,
+  "name": "Horizon ball",
+  "category": "CLASSIC",
+  "kinds": ["ATTITUDE"],
+  "panel": {"shown": true, "color": "#15171bdb", "round": true, "corners": 0, "padding": 8},
+  "flip": false,
+  "settings": [
+    {"key": "classicBall.ring", "type": "number", "label": "Ring width", "default": 26, "min": 0, "max": 60,
+      "step": 2, "section": "LAYOUT"},
+    {"key": "sky", "type": "color", "label": "Sky", "default": "#4f8fb8ff", "section": "COLORS"},
+    {"key": "ground", "type": "color", "label": "Ground", "default": "#7c5a3cff", "section": "COLORS"},
+    {"key": "lineColor", "type": "color", "label": "Lines", "default": "#f5f2ebff", "section": "COLORS"},
+    {"key": "aircraftColor", "type": "color", "label": "Aircraft and pointer", "default": "#ff8a4cff",
+      "section": "COLORS"},
+    {"group": "attitude"}
+  ],
+  "applies": [],
+  "content": {"part": "group", "width": 356, "height": 356,
+    "parts": [
+      {"part": "group", "x": 178, "y": 178,
+        "parts": [
+          {"part": "horizon", "width": {"setting": "$classicBall.ring", "times": -2, "plus": 356},
+            "height": {"setting": "$classicBall.ring", "times": -2, "plus": 356}, "range": "$pitchRange",
+            "ground": "$ground", "cut": false},
+          {"part": "horizon", "width": {"setting": "$classicBall.ring", "times": -2, "plus": 356},
+            "height": {"setting": "$classicBall.ring", "times": -2, "plus": 356}, "range": "$pitchRange",
+            "sky": "$sky", "line": "$lineColor", "lineWidth": "$lineWidth", "cut": false, "lineInset": 1},
+          {"part": "pitchLines", "height": {"setting": "$classicBall.ring", "times": -2, "plus": 356},
+            "range": "$pitchRange", "length": 42,
+            "reach": {"when": "$rollScale", "number": {"setting": "$classicBall.ring", "times": -1, "plus": 122},
+              "otherwise": {"setting": "$classicBall.ring", "times": -1, "plus": 142}},
+            "numberSize": 20, "color": "$lineColor"},
+          {"part": "rollScale", "when": "$rollScale", "radius": 178, "end": 60, "color": "$lineColor",
+            "pointer": "$aircraftColor"},
+          {"part": "aircraft", "width": {"setting": "$classicBall.ring", "times": -1.24, "plus": 220.72},
+            "lineWidth": {"setting": "$lineWidth", "times": 2},
+            "color": {"color": "$aircraftColor", "withoutValue": 0.4}},
+          {"part": "text", "show": "VALUE", "when": {"value": "MISSING"},
+            "y": {"setting": "$classicBall.ring", "times": -0.5, "plus": 89}, "align": "Center", "middle": true,
+            "font": "Modern", "size": 48, "color": "$lineColor"}
+        ]}
+    ]}
+}

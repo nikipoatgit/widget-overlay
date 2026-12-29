@@ -34,6 +34,27 @@ Tests: extend the test of each parser you changed.
 Tests: `StyleFamilyTest` finds the style by itself. It checks missing values and extreme settings, and that every setting
 changes the picture.
 
+## Publish a widget
+
+Users can download widgets without a new release. Apps read the folder `widgets` of the branch `main`, so a widget is
+published as soon as it is merged.
+
+1. Copy the widget file to `widgets/<id>-<version>.json`. Start with version 1 for a new id. For a better version of a
+   widget, raise `version` in the file. The id begins with a small letter and has only letters and digits, and the file
+   has at most 64 KB.
+2. **Never change or delete a published file**, not even a space. Make a new version instead.
+3. Get the checksum with `sha256sum widgets/<id>-<version>.json`.
+4. Add an entry to `widgets/index.json`, or change the one with this id. There is only one for each id:
+
+   ```json
+   {"id": "glassRing", "name": "Ring", "file": "glassRing-2.json", "version": 2, "sha256": "...", "format": 1,
+    "kinds": ["RANGE", "BATTERY"]}
+   ```
+
+   `name`, `format` and `kinds` are the same as in the file.
+5. Run `./gradlew test --tests '*PublishedWidgetsTest'`. It checks every entry and draws every widget.
+6. Copy a better version to `resources/widgets` too, so that the next release brings it.
+
 ## Add a setting to a style
 
 Create a `StyleProperty` with a `Section`, return it from `contentProperties`, and read it with `StyleInput.get`. The

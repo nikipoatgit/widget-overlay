@@ -1,0 +1,62 @@
+{
+  "format": 1,
+  "id": "readout",
+  "version": 1,
+  "name": "Readout",
+  "category": "COCKPIT",
+  "kinds": [
+    "RANGE",
+    "CLIMB",
+    "BATTERY",
+    "SIGNAL",
+    "HEADING",
+    "WIND_DIRECTION",
+    "NUMBER",
+    "STATE",
+    "ATTITUDE",
+    "POSITION"
+  ],
+  "panel": {"shown": true, "color": "#0b121bb3", "round": false, "corners": 8, "padding": 14},
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffd0", "section": "COLORS"},
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#6fd6ecff", "section": "COLORS"},
+    {"key": "readout.font", "type": "choice", "label": "Font", "default": "B612", "section": "TEXT"},
+    {"key": "readout.valueSize", "type": "number", "label": "Value size", "default": 42, "min": 16, "max": 200,
+      "step": 2, "section": "TEXT"},
+    {"key": "readout.labelSize", "type": "number", "label": "Label size", "default": 20, "min": 10, "max": 100,
+      "step": 2, "section": "TEXT"},
+    {"key": "align", "type": "choice", "label": "Align",
+      "default": [{"for": {"right": true}, "is": "Right"}, {"is": "Left"}], "options": ["Left", "Right"],
+      "section": "TEXT"},
+    {"key": "labelPosition", "type": "choice", "label": "Label position", "default": "Above",
+      "options": ["Above", "Below"], "section": "TEXT"},
+    {"key": "readout.mark", "type": "choice", "label": "Mark", "default": "None",
+      "options": ["None", "Line", "Icon"], "section": "DETAILS"}
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "labelColor", "readout.labelSize", "labelPosition"]},
+    {"when": {"not": {"$readout.mark": "None"}}, "settings": ["accent"]},
+    {"when": {"any": ["$showLabel", {"$readout.mark": "Line"}]}, "settings": ["align"]}
+  ],
+  "content": {
+    "part": "row", "vertical": "Middle", "gap": 14,
+    "parts": [
+      {"part": "rectangle", "when": {"all": [{"$readout.mark": "Line"}, {"$align": "Left"}]}, "width": 4,
+        "corners": 2, "color": "$accent"},
+      {"part": "icon", "when": {"$readout.mark": "Icon"}, "size": {"setting": "$readout.valueSize", "times": 0.93},
+        "color": "$accent"},
+      {"part": "column", "align": "$align", "reversed": {"$labelPosition": "Below"},
+        "parts": [
+          {"part": "text", "show": "LABEL", "when": "$showLabel", "gap": 12, "font": "Caption",
+            "size": "$readout.labelSize", "color": "$labelColor"},
+          {"part": "text", "show": "VALUE", "unit": {"size": 0.52, "gap": 7, "joinDegrees": true},
+            "font": "$readout.font", "size": "$readout.valueSize", "color": "$textColor"}
+        ]},
+      {"part": "rectangle", "when": {"all": [{"$readout.mark": "Line"}, {"$align": "Right"}]}, "width": 4,
+        "corners": 2, "color": "$accent"}
+    ]
+  }
+}

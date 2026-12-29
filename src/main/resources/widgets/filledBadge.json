@@ -1,0 +1,47 @@
+{
+  "format": 1,
+  "id": "filledBadge",
+  "version": 1,
+  "name": "Solid tag",
+  "category": "BROADCAST",
+  "kinds": ["STATE"],
+  "panel": {"shown": true, "color": "#0e131be0", "round": false, "corners": 0, "padding": 0},
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "filledBadge.height", "type": "number", "label": "Height", "default": 58,
+      "min": 30, "max": 240, "step": 2, "section": "LAYOUT"},
+    {"key": "filledBadge.width", "type": "number", "label": "Least width of the state", "default": 150,
+      "min": 0, "max": 800, "step": 10, "section": "LAYOUT"},
+    {"key": "filledBadge.text", "type": "color", "label": "Text", "default": "#0e131bff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#d3dae5ff", "section": "COLORS"},
+    {"group": "stateColors", "neutral": "#e2e8f0ff", "automatic": "#7ba7ffff", "good": "#3ddc97ff",
+      "warning": "#ffc233ff", "bad": "#ff7a70ff"},
+    {"key": "font", "type": "choice", "label": "Font", "default": "Saira", "section": "TEXT"},
+    {"key": "filledBadge.valueSize", "type": "number", "label": "Value size", "default": 40,
+      "min": 16, "max": 200, "step": 2, "section": "TEXT"},
+    {"key": "filledBadge.labelSize", "type": "number", "label": "Label size", "default": 27,
+      "min": 14, "max": 80, "step": 1, "section": "TEXT"}
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "labelColor", "filledBadge.labelSize"]}
+  ],
+  "content": {
+    "part": "row",
+    "minHeight": "$filledBadge.height",
+    "vertical": "Middle",
+    "parts": [
+      {"part": "column", "when": "$showLabel", "paddingX": 20, "paddingY": 8, "parts": [
+        {"part": "text", "show": "LABEL", "font": "$font", "size": "$filledBadge.labelSize", "spacing": 0.03,
+          "color": "$labelColor"}
+      ]},
+      {"part": "layers", "fill": true, "minWidth": "$filledBadge.width", "paddingX": 20, "paddingY": 8,
+        "align": "Center", "vertical": "Middle",
+        "background": {"part": "rectangle", "color": {"of": "STATE"}, "insidePanel": true},
+        "parts": [
+          {"part": "text", "show": "VALUE", "font": "$font", "size": "$filledBadge.valueSize", "spacing": 0.03,
+            "color": "$filledBadge.text"}
+        ]}
+    ]
+  }
+}

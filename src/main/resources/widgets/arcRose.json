@@ -1,0 +1,73 @@
+{
+  "format": 1,
+  "id": "arcRose",
+  "version": 1,
+  "name": "Compass ring",
+  "category": "ARC",
+  "kinds": ["HEADING", "WIND_DIRECTION"],
+  "panel": {"shown": false, "color": "#0f172a99", "round": false, "corners": 14, "padding": 16},
+  "flip": false,
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#fffffff0", "section": "COLORS"},
+    {"key": "arcRose.font", "type": "choice", "label": "Font", "default": "Outfit", "section": "TEXT"},
+    {"key": "arcRose.valueSize", "type": "number", "label": "Value size", "default": 50, "min": 16, "max": 120,
+      "step": 2, "section": "TEXT"},
+    {"key": "arcRose.labelSize", "type": "number", "label": "Label size", "default": 18, "min": 10, "max": 60,
+      "step": 1, "section": "TEXT"},
+    {"for": {"kinds": ["WIND_DIRECTION"]}, "key": "arcRose.top", "type": "choice", "label": "Top of the ring",
+      "default": "North", "options": ["North", "Wind"], "section": "CONTENT"},
+    {"for": {"kinds": ["HEADING"]}, "key": "arcRose.top", "type": "choice", "label": "Top of the ring",
+      "default": "Heading", "options": ["North", "Heading"], "section": "CONTENT"},
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#22d3eeff", "section": "COLORS"},
+    {"key": "arcRose.north", "type": "color", "label": "North", "default": "#22d3eeff", "section": "COLORS"},
+    {"key": "track", "type": "color", "label": "Unfilled part", "default": "#ffffff61", "section": "COLORS"},
+    {"key": "arcRose.thickness", "type": "number", "label": "Arc width", "default": 7, "min": 2, "max": 24,
+      "step": 1, "section": "DETAILS"},
+    {"key": "arcRose.letters", "type": "number", "label": "Letter size", "default": 24, "min": 14, "max": 34,
+      "step": 1, "section": "TEXT"},
+    {"key": "arcRose.marks", "type": "flag", "label": "Direction marks", "default": true, "section": "DETAILS"}
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "arcRose.labelSize"]},
+    {"when": {"any": ["$showLabel", "$arcRose.marks"]}, "settings": ["labelColor"]}
+  ],
+  "content": {"part": "group", "width": 260, "height": 260,
+    "parts": [
+      {"part": "compass", "x": 130, "y": 130, "by": "VALUE",
+        "turn": -1, "turns": {"not": {"$arcRose.top": "North"}},
+        "marks": [
+          {"every": 90, "multipleOf": [360], "color": "$track",
+            "arc": {"radius": 96, "start": {"setting": "$arcRose.letters", "times": 0.42971834634811745, "plus": 2},
+              "sweep": {"setting": "$arcRose.letters", "times": -0.8594366926962349, "plus": 86},
+              "width": "$arcRose.thickness", "round": true}},
+          {"every": 90, "multipleOf": [360], "color": "$arcRose.north",
+            "text": {"at": 96, "font": "Outfit", "size": "$arcRose.letters", "upright": true}},
+          {"every": 90, "notMultipleOf": [360], "color": "$track",
+            "arc": {"radius": 96, "start": {"setting": "$arcRose.letters", "times": 0.42971834634811745, "plus": 2},
+              "sweep": {"setting": "$arcRose.letters", "times": -0.8594366926962349, "plus": 86},
+              "width": "$arcRose.thickness", "round": true}},
+          {"every": 90, "notMultipleOf": [360], "color": "$textColor",
+            "text": {"at": 96, "font": "Outfit", "size": "$arcRose.letters", "upright": true}},
+          {"when": "$arcRose.marks", "every": 30, "notMultipleOf": [90], "color": "$labelColor",
+            "line": {"from": {"setting": "$arcRose.thickness", "times": -0.5, "plus": 92},
+              "to": {"setting": "$arcRose.thickness", "times": -0.5, "plus": 85}, "width": 2.5}}
+        ]},
+      {"part": "turned", "when": {"value": "KNOWN"}, "x": 130, "y": 130, "by": "VALUE",
+        "times": {"when": {"$arcRose.top": "North"}, "number": 1, "otherwise": 0},
+        "content": {"part": "group",
+          "parts": [
+            {"part": "pointer", "y": [{"for": {"kinds": ["WIND_DIRECTION"]}, "is": -110}, {"is": -129}],
+              "size": [{"for": {"kinds": ["WIND_DIRECTION"]}, "is": 19}, {"is": 17}],
+              "angle": [{"for": {"kinds": ["WIND_DIRECTION"]}, "is": 180}, {"is": 0}], "color": "$accent"}
+          ]}},
+      {"part": "text", "show": "VALUE", "x": 130,
+        "y": {"when": {"all": ["$showLabel", "labelFilled"]}, "number": 122, "otherwise": 130}, "align": "Center",
+        "middle": true, "room": 130, "font": "$arcRose.font", "size": "$arcRose.valueSize", "color": "$textColor",
+        "degrees": "HANGING"},
+      {"part": "text", "show": "LABEL", "when": "$showLabel", "x": 130, "y": 162, "align": "Center", "middle": true,
+        "room": 116, "font": "$arcRose.font", "size": "$arcRose.labelSize", "spacing": 0.05, "color": "$labelColor"}
+    ]}
+}

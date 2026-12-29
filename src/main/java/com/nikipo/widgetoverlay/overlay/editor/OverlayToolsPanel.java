@@ -20,6 +20,8 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 public final class OverlayToolsPanel extends BorderPane {
+    private final WidgetsPanel widgets;
+
     public OverlayToolsPanel(Telemetry telemetry, OverlayDocument document, EditorState state,
                              WidgetRegistry registry, CommandStack commands, Player player,
                              BiConsumer<WidgetType, WidgetStyle> onAddWidget,
@@ -36,7 +38,7 @@ public final class OverlayToolsPanel extends BorderPane {
         navigation.getChildren().addAll(widgetTab, layersTab, syncTab);
         VBox.setVgrow(navigation, Priority.ALWAYS);
 
-        WidgetsPanel widgets = new WidgetsPanel(telemetry, registry, onAddWidget);
+        widgets = new WidgetsPanel(telemetry, registry, onAddWidget);
         LayersPanel layers = new LayersPanel(document, state, commands, registry, onDeleteWidget);
         SyncPanel sync = new SyncPanel(telemetry, document, commands, player);
         content.getChildren().addAll(widgets, layers, sync);
@@ -52,6 +54,11 @@ public final class OverlayToolsPanel extends BorderPane {
 
         setLeft(navigation);
         setCenter(content);
+    }
+
+    /** Shows widgets that were downloaded in the meantime. */
+    void refreshWidgets() {
+        widgets.showCards();
     }
 
     private static ToggleButton tab(String title, ToggleGroup group) {

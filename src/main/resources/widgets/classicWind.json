@@ -1,0 +1,72 @@
+{
+  "format": 1,
+  "id": "classicWind",
+  "version": 1,
+  "name": "Wind dial",
+  "category": "CLASSIC",
+  "kinds": ["WIND_DIRECTION"],
+  "panel": {"shown": true, "color": "#15171bdb", "round": true, "corners": 0, "padding": 8},
+  "flip": false,
+  "settings": [
+    {"group": "reading"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#f5f2ebff", "section": "COLORS"},
+    {"key": "classic.scale", "type": "color", "label": "Scale", "default": "#f5f2ebff", "section": "COLORS"},
+    {"key": "classic.north", "type": "color", "label": "North", "default": "#ff8a4cff", "section": "COLORS"},
+    {"key": "classicWind.numbers", "type": "choice", "label": "Numbers", "default": "None",
+      "options": ["Degrees", "Tens", "None"], "section": "SCALE"},
+    {"key": "classicWind.tickWidth", "type": "number", "label": "Tick width", "default": 3, "min": 1, "max": 8,
+      "step": 1, "section": "SCALE"},
+    {"key": "classic.letterSize", "type": "number", "label": "Letter size", "default": 27, "min": 14, "max": 44,
+      "step": 1, "section": "TEXT"},
+    {"key": "classicWind.arrow", "type": "color", "label": "Arrow", "default": "#ff8a4cff", "section": "COLORS"},
+    {"key": "classicWind.arrowWidth", "type": "number", "label": "Arrow width", "default": 26, "min": 10, "max": 50,
+      "step": 2, "section": "DETAILS"},
+    {"key": "classic.font", "type": "choice", "label": "Font", "default": "Condensed", "section": "TEXT"},
+    {"key": "classicWind.valueSize", "type": "number", "label": "Number size", "default": 40, "min": 16, "max": 80,
+      "step": 2, "section": "TEXT"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#f5f2ebcc", "section": "COLORS"},
+    {"key": "classic.labelSize", "type": "number", "label": "Label size", "default": 20, "min": 10, "max": 40,
+      "step": 1, "section": "TEXT"}
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "labelColor", "classic.labelSize"]}
+  ],
+  "content": {
+    "part": "group",
+    "width": 208,
+    "height": 208,
+    "parts": [
+      {"part": "compass", "x": 104, "y": 104, "turn": 0, "by": "VALUE", "byAngle": true,
+        "marks": [
+          {"every": 10, "color": "$classic.scale", "line": {"from": 91, "to": 104, "width": "$classicWind.tickWidth"}},
+          {"every": 5, "notMultipleOf": [10], "color": "$classic.scale", "opacity": 0.7,
+            "line": {"from": 97, "to": 104, "width": {"setting": "$classicWind.tickWidth", "times": 0.7}}},
+          {"when": true, "every": 30, "multipleOf": [360], "color": "$classic.north",
+            "clear": {"within": 16, "over": 10},
+            "text": {"at": 85, "top": true, "font": "$classic.font", "size": "$classic.letterSize"}},
+          {"when": true, "every": 30, "multipleOf": [90], "notMultipleOf": [360], "color": "$classic.scale",
+            "clear": {"within": 16, "over": 10},
+            "text": {"at": 85, "top": true, "font": "$classic.font", "size": "$classic.letterSize"}},
+          {"when": {"$classicWind.numbers": "Degrees"}, "every": 30, "notMultipleOf": [90], "color": "$classic.scale",
+            "clear": {"within": 16, "over": 10},
+            "text": {"at": 85, "top": true, "font": "$classic.font",
+              "size": {"setting": "$classic.letterSize", "times": 0.72}, "show": "DEGREES"}},
+          {"when": {"$classicWind.numbers": "Tens"}, "every": 30, "notMultipleOf": [90], "color": "$classic.scale",
+            "clear": {"within": 16, "over": 10},
+            "text": {"at": 85, "top": true, "font": "$classic.font",
+              "size": {"setting": "$classic.letterSize", "times": 0.72}, "show": "TENS"}}
+        ]},
+      {"part": "wrappedLabel", "when": "$showLabel", "x": 104, "y": 80, "align": "Center", "middle": true,
+        "font": "$classic.font", "size": "$classic.labelSize", "spacing": 0.05, "color": "$labelColor", "room": 78,
+        "split": "FIRST", "lineHeight": 1},
+      {"part": "text", "show": "VALUE", "x": 104, "y": 124, "align": "Center", "middle": true,
+        "font": "$classic.font", "size": "$classicWind.valueSize", "color": "$textColor", "room": 78,
+        "unit": {"size": 1, "gap": 0, "signHangs": true}},
+      {"part": "turned", "when": {"value": "KNOWN"}, "x": 104, "y": 104, "by": "VALUE",
+        "content": {"part": "polygon", "color": "$classicWind.arrow",
+          "points": [0, -56, {"setting": "$classicWind.arrowWidth", "times": -0.5}, -104, 0, -94,
+            {"setting": "$classicWind.arrowWidth", "times": 0.5}, -104]}}
+    ]
+  }
+}

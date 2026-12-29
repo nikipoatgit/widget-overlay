@@ -1,0 +1,55 @@
+{
+  "format": 1,
+  "id": "cardValue",
+  "version": 1,
+  "name": "Value card",
+  "category": "CARDS",
+  "kinds": ["NUMBER", "RANGE", "CLIMB", "HEADING"],
+  "panel": {"shown": true, "color": "#18222ee6", "round": false, "corners": 20, "padding": 20},
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "cardValue.width", "type": "number", "label": "Card width", "default": 200, "min": 120, "max": 900,
+      "step": 10, "section": "LAYOUT"},
+    {"key": "cardValue.height", "type": "number", "label": "Card height", "default": 96, "min": 60, "max": 400,
+      "step": 10, "section": "LAYOUT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#b4c0ccff", "section": "COLORS"},
+    {"key": "cardValue.font", "type": "choice", "label": "Font", "default": "Outfit", "section": "TEXT"},
+    {"key": "cardValue.valueSize", "type": "number", "label": "Largest value size", "default": 68, "min": 16,
+      "max": 200, "step": 2, "section": "TEXT"},
+    {"key": "cardValue.labelSize", "type": "number", "label": "Label size", "default": 19, "min": 10, "max": 60,
+      "step": 1, "section": "TEXT"},
+    {"key": "cardValue.icon", "type": "flag", "label": "Show icon", "default": true, "section": "CONTENT"},
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#4fc3d9ff", "section": "COLORS"},
+    {"key": "cardValue.iconSize", "type": "number", "label": "Icon size", "default": 26, "min": 12, "max": 80,
+      "step": 2, "section": "DETAILS"}
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "cardValue.labelSize"]},
+    {"when": {"any": ["$showLabel", "anyUnit"]}, "settings": ["labelColor"]},
+    {"when": "$cardValue.icon", "settings": ["accent", "cardValue.iconSize"]}
+  ],
+  "content": {"part": "column", "width": "$cardValue.width", "height": "$cardValue.height",
+    "parts": [
+      {"part": "row", "fill": true,
+        "parts": [
+          {"part": "column", "grow": true, "fill": true, "vertical": "Top", "gap": 10,
+            "parts": [
+              {"part": "text", "show": "LABEL", "when": "$showLabel", "fit": true, "gap": 0, "keepHeight": true,
+                "font": "$cardValue.font", "size": "$cardValue.labelSize", "spacing": 0.03, "color": "$labelColor"},
+              {"part": "space", "when": "$showLabel", "height": 10}
+            ]},
+          {"part": "layers", "when": "$cardValue.icon", "vertical": "Top",
+            "parts": [
+              {"part": "space", "textSize": "$cardValue.labelSize", "font": "$cardValue.font"},
+              {"part": "icon", "vertical": "Middle", "size": "$cardValue.iconSize", "color": "$accent"}
+            ]}
+        ]},
+      {"part": "text", "show": "VALUE", "grow": true, "vertical": "Bottom", "font": "$cardValue.font",
+        "size": "$cardValue.valueSize", "spacing": -0.03, "color": "$textColor", "fit": true, "leastHeight": 12,
+        "digitShift": 0.045,
+        "unit": {"size": 0.48, "gap": {"setting": "$cardValue.valueSize", "times": 0.12}, "spacing": 0, "joinDegrees": true,
+          "reserved": false, "color": "$labelColor"}}
+    ]}
+}

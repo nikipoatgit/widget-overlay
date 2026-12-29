@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "id": "compassTape",
+  "version": 1,
+  "name": "Compass strip",
+  "category": "COCKPIT",
+  "kinds": ["HEADING"],
+  "flip": false,
+  "panel": {"shown": true, "color": "#0b121bb3", "round": false, "corners": 8, "padding": 0},
+  "belowPanel": 48,
+  "settings": [
+    {"group": "reading", "without": ["label"]},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffd0", "section": "COLORS"},
+    {"key": "compassTape.font", "type": "choice", "label": "Font", "default": "B612", "section": "TEXT"},
+    {"key": "compass.width", "type": "number", "label": "Width", "default": 640, "min": 200, "max": 1800, "step": 20, "section": "LAYOUT"},
+    {"key": "compass.range", "type": "number", "label": "Visible angle (°)", "default": 120, "min": 30, "max": 360, "step": 10, "section": "SCALE"},
+    {"key": "compassTape.step", "type": "number", "label": "Number every (°)", "default": 15, "min": 5, "max": 45, "step": 5, "section": "SCALE"},
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#6fd6ecff", "section": "COLORS"},
+    {"key": "compass.box", "type": "color", "label": "Value box", "default": "#05090fe6", "section": "COLORS"},
+    {"key": "compassTape.letterSize", "type": "number", "label": "Letter size", "default": 28, "min": 16, "max": 34, "step": 1, "section": "TEXT"},
+    {"key": "compassTape.valueSize", "type": "number", "label": "Value size", "default": 34, "min": 18, "max": 40, "step": 2, "section": "TEXT"}
+  ],
+  "applies": [
+
+  ],
+  "content": {
+    "part": "group", "width": "$compass.width", "height": 110,
+    "parts": [
+      {"part": "compassStrip", "x": {"setting": "$compass.width", "times": 0.5}, "y": 47, "width": "$compass.width", "range": "$compass.range", "marks": [
+        {"every": 5, "notMultipleOf": ["$compassTape.step", 45], "line": {"from": 0, "to": 6, "width": 2, "roundEnds": true}, "fade": {"margin": 30, "partOfAll": 0.18}, "color": "$labelColor"},
+        {"every": "$compassTape.step", "notMultipleOf": [45], "line": {"from": 0, "to": 11, "width": 3, "roundEnds": true}, "fade": {"margin": 30, "partOfAll": 0.18}, "color": "$labelColor"},
+        {"every": "$compassTape.step", "notMultipleOf": [45], "text": {"at": 27, "font": "$compassTape.font", "size": {"setting": "$compassTape.letterSize", "times": 0.72}}, "fade": {"margin": 30, "partOfAll": 0.18}, "color": "$labelColor"},
+        {"every": 45, "line": {"from": 0, "to": 11, "width": 3, "roundEnds": true}, "fade": {"margin": 30, "partOfAll": 0.18}, "color": "$textColor"},
+        {"every": 45, "text": {"at": 27, "font": "$compassTape.font", "size": "$compassTape.letterSize"}, "fade": {"margin": 30, "partOfAll": 0.18}, "color": "$textColor"}]},
+      {"part": "rectangle", "x": {"setting": "$compass.width", "times": 0.5, "plus": -58}, "y": 62, "width": 116, "height": 48, "corners": 8, "color": "$compass.box"},
+      {"part": "pointer", "x": {"setting": "$compass.width", "times": 0.5}, "y": 49, "size": 13, "angle": 0, "color": "$accent"},
+      {"part": "text", "show": "VALUE", "x": {"setting": "$compass.width", "times": 0.5}, "y": 86, "align": "Center", "middle": true, "font": "$compassTape.font", "size": "$compassTape.valueSize", "color": "$textColor", "room": 76, "reserve": "DIGITS", "unit": {"size": 1, "gap": 0, "fits": false}}
+    ]
+  }
+}

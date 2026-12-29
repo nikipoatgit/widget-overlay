@@ -1,6 +1,6 @@
 # User interface
 
-Packages `ui`, `ui.page` and `ui.control`.
+Packages `ui`, `ui.page` and `ui.control`, and `update`, which `ui` uses to look for a new release and new widgets.
 
 | Package | Content |
 |---|---|
@@ -46,7 +46,35 @@ stateDiagram-v2
 | `VideoStage` | Showing the video. Widgets go into its `widgetLayer` |
 | `NumberSpinner` | Entering a number. The value is stored on Enter or when the field loses the focus |
 | `FileDialogs` | Choosing files. Remembers the last folder for each kind of file and adds a missing extension when saving |
+| `PopupPanel` | A panel below a button, such as the style gallery and the notices |
 | `Dialogs` | Error messages. Your own dialogs need `Dialogs.applyTheme`, because they are windows of their own |
+
+## Notices
+
+`NotificationButton` is the bell in the navigation bar. It is hidden until something calls `add`, and each call adds one
+notice with a button to the panel. No notice opens by itself.
+
+`UpdateNotifier` looks for updates once, after the window is open, unless **Look for updates** is off:
+
+| Class | Job |
+|---|---|
+| `Download` | Loads a small file from a fixed address |
+| `ReleaseCheck` | Asks GitHub for the last release and compares its number with `AppVersion` |
+| `WidgetDownload` | Loads the list of widgets from GitHub, and the new widgets after a click |
+
+- Do not use `runInBackground` for this. It blocks the window and shows errors.
+- Log failures as INFO or WARN. The test of the installers fails if the log has an ERROR.
+- `Download` accepts only HTTPS and status 200, follows no redirects, and limits the size and the time. No setting changes
+  this. Use it for everything the app loads from the internet.
+- New widgets are downloaded only after a click in the notice. The address is fixed in `WidgetDownload`. Each file is
+  compared with the SHA-256 in the list before it is read. Then the `WidgetStore` checks and saves it, see
+  [Overlay](overlay.md#widget-files).
+- The SHA-256 finds damaged files. It does not protect users if somebody takes over the GitHub account, because the list
+  is in the same place. Then only the strict check of the files helps: they are data and cannot run code.
+- `ui` does not know the widgets. `HomeController` gives it the `WidgetStore`.
+- Saved widgets are loaded in the `updates` thread, also when **Look for updates** is off.
+- For a new release, the app only opens the download page in the browser. The address is fixed in `ReleaseCheck` and never comes from the
+  answer. The app never downloads or starts an installer.
 
 ## Theme
 

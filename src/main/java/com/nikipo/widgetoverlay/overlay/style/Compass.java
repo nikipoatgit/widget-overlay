@@ -13,7 +13,11 @@ public final class Compass {
 
     /** The angle between two marks, as the nearest one that divides the circle evenly. */
     public static int step(StyleInput input, NumberProperty property) {
-        double wanted = input.get(property);
+        return step(input.get(property));
+    }
+
+    /** The nearest angle that divides the circle evenly. */
+    public static int step(double wanted) {
         int nearest = 5;
         for (int step : new int[]{10, 15, 20, 30, 45, 60, 90}) {
             if (Math.abs(step - wanted) < Math.abs(nearest - wanted)) {
@@ -25,7 +29,12 @@ public final class Compass {
 
     /** The angle between two marks, but larger if marks would be closer together than a minimum in degrees. */
     public static int step(StyleInput input, NumberProperty property, double minimum) {
-        int step = step(input, property);
+        return step(input.get(property), minimum);
+    }
+
+    /** The same for an angle that does not come from a setting. */
+    public static int step(double wanted, double minimum) {
+        int step = step(wanted);
         while (step < minimum) {
             step *= 2;
         }

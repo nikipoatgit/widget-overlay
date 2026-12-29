@@ -1,0 +1,86 @@
+{
+  "format": 1,
+  "id": "cockpitWind",
+  "version": 1,
+  "name": "Wind arrow",
+  "category": "COCKPIT",
+  "kinds": ["WIND_DIRECTION"],
+  "panel": {"shown": true, "color": "#0b121bb3", "round": false, "corners": 8, "padding": 14},
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffd0", "section": "COLORS"},
+    {"key": "cockpitWind.font", "type": "choice", "label": "Font", "default": "B612", "section": "TEXT"},
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#6fd6ecff", "section": "COLORS"},
+    {"key": "cockpitWind.arrowSize", "type": "number", "label": "Arrow size", "default": 92, "min": 50, "max": 200,
+      "step": 5, "section": "LAYOUT"},
+    {"key": "cockpitWind.arrowWidth", "type": "number", "label": "Arrow width", "default": 5, "min": 2, "max": 14,
+      "step": 1, "section": "DETAILS"},
+    {"key": "cockpitWind.north", "type": "flag", "label": "North mark", "default": true, "section": "DETAILS"},
+    {"key": "cockpitWind.valueSize", "type": "number", "label": "Value size", "default": 40, "min": 20, "max": 70,
+      "step": 2, "section": "TEXT"}
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label"]}
+  ],
+  "content": {
+    "part": "row", "gap": 16,
+    "parts": [
+      {"part": "layers", "upright": true, "width": "$cockpitWind.arrowSize", "height": "$cockpitWind.arrowSize",
+        "parts": [
+          {"part": "group", "width": "$cockpitWind.arrowSize", "height": "$cockpitWind.arrowSize",
+            "parts": [
+              {"part": "compass", "x": {"setting": "$cockpitWind.arrowSize", "times": 0.5},
+                "y": {"setting": "$cockpitWind.arrowSize", "times": 0.5}, "turn": 0,
+                "marks": [
+                  {"every": 90, "notMultipleOf": [360],
+                    "line": {"from": {"setting": "$cockpitWind.arrowSize", "times": 0.5},
+                      "to": {"setting": "$cockpitWind.arrowSize", "times": 0.5, "plus": -7}, "width": 2},
+                    "color": "$labelColor"},
+                  {"every": 90, "multipleOf": [360], "when": {"not": "$cockpitWind.north"},
+                    "line": {"from": {"setting": "$cockpitWind.arrowSize", "times": 0.5},
+                      "to": {"setting": "$cockpitWind.arrowSize", "times": 0.5, "plus": -7}, "width": 2},
+                    "color": "$labelColor"},
+                  {"every": 90, "multipleOf": [360], "when": "$cockpitWind.north",
+                    "text": {"at": {"setting": "$cockpitWind.arrowSize", "times": 0.5, "plus": -7},
+                      "font": "$cockpitWind.font", "size": 18},
+                    "color": "$labelColor"}
+                ]},
+              {"part": "turned", "when": {"value": "KNOWN"},
+                "x": {"setting": "$cockpitWind.arrowSize", "times": 0.5},
+                "y": {"setting": "$cockpitWind.arrowSize", "times": 0.5}, "by": "VALUE",
+                "content": {"part": "group",
+                  "parts": [
+                    {"part": "line", "y": {"setting": "$cockpitWind.arrowSize", "times": -0.5, "plus": 18},
+                      "toY": {"setting": "$cockpitWind.arrowSize", "times": 1, "plus": -48},
+                      "width": "$cockpitWind.arrowWidth", "color": "$accent"},
+                    {"part": "pointer", "y": {"setting": "$cockpitWind.arrowSize", "times": 0.5, "plus": -13},
+                      "size": 22, "angle": 180, "color": "$accent"}
+                  ]}}
+            ]}
+        ]},
+      {"part": "column", "height": "$cockpitWind.arrowSize", "gap": 14,
+        "parts": [
+          {"part": "space", "when": {"all": ["$showLabel", "labelFilled"]}, "height": 14, "gap": 0},
+          {"part": "layers", "grow": true, "vertical": "Bottom",
+            "parts": [
+              {"part": "text", "show": "LABEL", "when": "$showLabel", "font": "Caption", "size": 20,
+                "color": "$labelColor"},
+              {"part": "text", "show": "FIXED", "text": "888°", "font": "$cockpitWind.font",
+                "size": "$cockpitWind.valueSize", "color": "#00000000"}
+            ]},
+          {"part": "row", "slim": true,
+            "parts": [
+              {"part": "text", "show": "VALUE", "grow": true, "fit": true, "reserve": "DIGITS",
+                "unit": {"size": 1, "gap": 0, "fits": false}, "font": "$cockpitWind.font",
+                "size": "$cockpitWind.valueSize", "color": "$textColor"},
+              {"part": "space", "width": {"setting": "$cockpitWind.valueSize", "times": 0.4}}
+            ],
+            "gap": 0},
+          {"part": "space", "grow": true, "gap": 0},
+          {"part": "space", "when": {"not": {"all": ["$showLabel", "labelFilled"]}}, "height": 14}
+        ]}
+    ]
+  }
+}

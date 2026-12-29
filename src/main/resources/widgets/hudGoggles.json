@@ -1,0 +1,373 @@
+{
+  "format": 1,
+  "id": "hudGoggles",
+  "version": 1,
+  "name": "Goggles",
+  "category": "HUD",
+  "kinds": ["CLIMB", "BATTERY", "SIGNAL", "HEADING", "WIND_DIRECTION", "STATE", "NUMBER", "POSITION", "RANGE"],
+  "panel": {"shown": false, "color": "#0f172a99", "round": false, "corners": 14, "padding": 16},
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": false, "section": "CONTENT"},
+    {"key": "hudColor", "type": "color", "label": "HUD colour", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffe0", "section": "COLORS"},
+    {"key": "hudGoggles.font", "type": "choice", "label": "Font", "default": "B612", "section": "TEXT"},
+    {
+      "key": "hudGoggles.valueSize", "type": "number", "label": "Value size",
+      "default": [{"for": {"kinds": ["POSITION"]}, "is": 32}, {"is": 44}], "min": 16, "max": 160, "step": 2,
+      "section": "TEXT"
+    },
+    {
+      "key": "hudGoggles.labelSize", "type": "number", "label": "Label size", "default": 20, "min": 12, "max": 60,
+      "step": 1, "section": "TEXT"
+    },
+    {"key": "hudGoggles.icon", "type": "flag", "label": "Show symbol", "default": true, "section": "CONTENT"},
+    {
+      "key": "hudGoggles.iconSize", "type": "number", "label": "Symbol size", "default": 44, "min": 16, "max": 160,
+      "step": 2, "section": "LAYOUT"
+    },
+    {"for": {"kinds": ["BATTERY", "SIGNAL"]}, "group": "limits"},
+    {
+      "for": {"kinds": ["BATTERY", "SIGNAL"]}, "group": "levelColors", "good": "#ffffffff", "warning": "#ffc857ff",
+      "bad": "#ff9a76ff"
+    },
+    {
+      "for": {"kinds": ["STATE"]}, "group": "stateColors", "neutral": "#ffffffff", "automatic": "#ffffffff",
+      "good": "#7cffb2ff", "warning": "#ffc857ff", "bad": "#ff9a76ff"
+    },
+    {
+      "for": {"kinds": ["HEADING", "WIND_DIRECTION", "CLIMB", "RANGE", "NUMBER", "POSITION"]}, "key": "accent",
+      "type": "color", "label": "Accent", "default": "#ffffffff", "section": "COLORS"
+    }
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "hudGoggles.labelSize"]},
+    {"when": {"any": ["$showLabel", "unitShown"]}, "settings": ["labelColor"]},
+    {"when": "$hudGoggles.icon", "settings": ["hudGoggles.iconSize"]},
+    {
+      "for": {"kinds": ["HEADING", "WIND_DIRECTION", "CLIMB", "RANGE", "NUMBER", "POSITION"]},
+      "when": "$hudGoggles.icon", "settings": ["accent"]
+    },
+    {
+      "for": {"kinds": ["BATTERY", "SIGNAL"]}, "when": "$hudGoggles.icon",
+      "settings": ["min", "max", "warningAt", "badAt", "goodColor", "warningColor", "badColor"]
+    },
+    {
+      "for": {"kinds": ["STATE"]}, "when": "$hudGoggles.icon",
+      "settings": ["neutralColor", "automaticColor", "goodColor", "warningColor", "badColor"]
+    }
+  ],
+  "content": {
+    "part": "column", "align": [{"for": {"right": true}, "is": "Right"}, {"is": "Left"}],
+    "parts": [
+      {
+        "part": "text", "show": "LABEL", "when": "$showLabel", "font": "$hudGoggles.font",
+        "size": "$hudGoggles.labelSize", "spacing": 0.05, "color": "$labelColor", "gap": 12
+      },
+      {
+        "part": "layers", "align": [{"for": {"right": true}, "is": "Right"}, {"is": "Left"}], "vertical": "Middle",
+        "parts": [
+          {
+            "part": "row",
+            "parts": [
+              {
+                "part": "space", "when": "$hudGoggles.icon",
+                "width": {"setting": "$hudGoggles.iconSize", "times": 1, "plus": 14},
+                "height": "$hudGoggles.iconSize"
+              },
+              {
+                "part": "text", "show": "VALUE", "closer": true, "font": "$hudGoggles.font",
+                "size": "$hudGoggles.valueSize", "color": "#00000000",
+                "reserve": [{"for": {"kinds": ["POSITION", "STATE"]}, "is": "NOTHING"}, {"is": "USUAL"}],
+                "unit": {"size": 0.5, "least": 20, "gapShare": 0.16, "joinDegrees": true, "color": "#00000000"}
+              }
+            ]
+          },
+          {
+            "part": "row", "gap": 14, "vertical": "Middle",
+            "parts": [
+              {
+                "part": "layers", "when": "$hudGoggles.icon", "upright": true,
+                "parts": [
+                  {
+                    "part": "group", "for": {"kinds": ["BATTERY"]}, "width": "$hudGoggles.iconSize",
+                    "height": "$hudGoggles.iconSize",
+                    "parts": [
+                      {
+                        "part": "rectangle", "x": {"setting": "$hudGoggles.iconSize", "times": 0.25},
+                        "y": {"setting": "$hudGoggles.iconSize", "times": 0.12},
+                        "width": {"setting": "$hudGoggles.iconSize", "times": 0.5},
+                        "height": {"setting": "$hudGoggles.iconSize", "times": 0.88},
+                        "corners": {"setting": "$hudGoggles.iconSize", "times": 0.07},
+                        "line": {"setting": "$hudGoggles.iconSize", "times": 0.075},
+                        "color": {
+                          "of": "LEVEL", "when": {"value": "KNOWN"},
+                          "otherwise": {"color": "$hudColor", "opacity": 0.5}
+                        }
+                      },
+                      {
+                        "part": "rectangle", "x": {"setting": "$hudGoggles.iconSize", "times": 0.4},
+                        "y": {"setting": "$hudGoggles.iconSize", "times": 0.02},
+                        "width": {"setting": "$hudGoggles.iconSize", "times": 0.2},
+                        "height": {"setting": "$hudGoggles.iconSize", "times": 0.1},
+                        "color": {
+                          "of": "LEVEL", "when": {"value": "KNOWN"},
+                          "otherwise": {"color": "$hudColor", "opacity": 0.5}
+                        }
+                      },
+                      {
+                        "part": "bar", "x": {"setting": "$hudGoggles.iconSize", "times": 0.4},
+                        "y": {"setting": "$hudGoggles.iconSize", "times": 0.27}, "upright": true,
+                        "width": {"setting": "$hudGoggles.iconSize", "times": 0.2},
+                        "height": {"setting": "$hudGoggles.iconSize", "times": 0.58},
+                        "color": {
+                          "of": "LEVEL", "when": {"value": "KNOWN"},
+                          "otherwise": {"color": "$hudColor", "opacity": 0.5}
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "part": "group", "for": {"kinds": ["SIGNAL"]}, "width": "$hudGoggles.iconSize",
+                    "height": "$hudGoggles.iconSize",
+                    "parts": [
+                      {
+                        "part": "rectangle", "x": {"setting": "$hudGoggles.iconSize", "times": 0.0},
+                        "y": {"setting": "$hudGoggles.iconSize", "times": 0.72},
+                        "width": {"setting": "$hudGoggles.iconSize", "times": 0.13978494623655913},
+                        "height": {"setting": "$hudGoggles.iconSize", "times": 0.24},
+                        "color": {
+                          "color": {
+                            "of": "LEVEL", "when": {"value": "KNOWN"},
+                            "otherwise": {"color": "$hudColor", "opacity": 0.5}
+                          },
+                          "when": {"filled": {"atLeast": 0.1}},
+                          "otherwise": {
+                            "color": {
+                              "of": "LEVEL", "when": {"value": "KNOWN"},
+                              "otherwise": {"color": "$hudColor", "opacity": 0.5}
+                            },
+                            "opacity": 0.35
+                          }
+                        }
+                      },
+                      {
+                        "part": "rectangle", "x": {"setting": "$hudGoggles.iconSize", "times": 0.2150537634408602},
+                        "y": {"setting": "$hudGoggles.iconSize", "times": 0.5499999999999999},
+                        "width": {"setting": "$hudGoggles.iconSize", "times": 0.13978494623655913},
+                        "height": {"setting": "$hudGoggles.iconSize", "times": 0.41000000000000003},
+                        "color": {
+                          "color": {
+                            "of": "LEVEL", "when": {"value": "KNOWN"},
+                            "otherwise": {"color": "$hudColor", "opacity": 0.5}
+                          },
+                          "when": {"filled": {"atLeast": 0.3}},
+                          "otherwise": {
+                            "color": {
+                              "of": "LEVEL", "when": {"value": "KNOWN"},
+                              "otherwise": {"color": "$hudColor", "opacity": 0.5}
+                            },
+                            "opacity": 0.35
+                          }
+                        }
+                      },
+                      {
+                        "part": "rectangle", "x": {"setting": "$hudGoggles.iconSize", "times": 0.4301075268817204},
+                        "y": {"setting": "$hudGoggles.iconSize", "times": 0.3799999999999999},
+                        "width": {"setting": "$hudGoggles.iconSize", "times": 0.13978494623655913},
+                        "height": {"setting": "$hudGoggles.iconSize", "times": 0.5800000000000001},
+                        "color": {
+                          "color": {
+                            "of": "LEVEL", "when": {"value": "KNOWN"},
+                            "otherwise": {"color": "$hudColor", "opacity": 0.5}
+                          },
+                          "when": {"filled": {"atLeast": 0.5}},
+                          "otherwise": {
+                            "color": {
+                              "of": "LEVEL", "when": {"value": "KNOWN"},
+                              "otherwise": {"color": "$hudColor", "opacity": 0.5}
+                            },
+                            "opacity": 0.35
+                          }
+                        }
+                      },
+                      {
+                        "part": "rectangle", "x": {"setting": "$hudGoggles.iconSize", "times": 0.6451612903225805},
+                        "y": {"setting": "$hudGoggles.iconSize", "times": 0.20999999999999996},
+                        "width": {"setting": "$hudGoggles.iconSize", "times": 0.13978494623655913},
+                        "height": {"setting": "$hudGoggles.iconSize", "times": 0.75},
+                        "color": {
+                          "color": {
+                            "of": "LEVEL", "when": {"value": "KNOWN"},
+                            "otherwise": {"color": "$hudColor", "opacity": 0.5}
+                          },
+                          "when": {"filled": {"atLeast": 0.7}},
+                          "otherwise": {
+                            "color": {
+                              "of": "LEVEL", "when": {"value": "KNOWN"},
+                              "otherwise": {"color": "$hudColor", "opacity": 0.5}
+                            },
+                            "opacity": 0.35
+                          }
+                        }
+                      },
+                      {
+                        "part": "rectangle", "x": {"setting": "$hudGoggles.iconSize", "times": 0.8602150537634408},
+                        "y": {"setting": "$hudGoggles.iconSize", "times": 0.039999999999999925},
+                        "width": {"setting": "$hudGoggles.iconSize", "times": 0.13978494623655913},
+                        "height": {"setting": "$hudGoggles.iconSize", "times": 0.92},
+                        "color": {
+                          "color": {
+                            "of": "LEVEL", "when": {"value": "KNOWN"},
+                            "otherwise": {"color": "$hudColor", "opacity": 0.5}
+                          },
+                          "when": {"filled": {"atLeast": 0.9}},
+                          "otherwise": {
+                            "color": {
+                              "of": "LEVEL", "when": {"value": "KNOWN"},
+                              "otherwise": {"color": "$hudColor", "opacity": 0.5}
+                            },
+                            "opacity": 0.35
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "part": "group", "for": {"kinds": ["HEADING"]}, "width": "$hudGoggles.iconSize",
+                    "height": "$hudGoggles.iconSize",
+                    "parts": [
+                      {
+                        "part": "turned", "when": {"value": "KNOWN"},
+                        "x": {"setting": "$hudGoggles.iconSize", "times": 0.5},
+                        "y": {"setting": "$hudGoggles.iconSize", "times": 0.5}, "by": "VALUE",
+                        "content": {
+                          "part": "polygon",
+                          "points": [
+                            0,
+                            {"setting": "$hudGoggles.iconSize", "times": -0.46},
+                            {"setting": "$hudGoggles.iconSize", "times": 0.34},
+                            {"setting": "$hudGoggles.iconSize", "times": 0.4},
+                            0,
+                            {"setting": "$hudGoggles.iconSize", "times": 0.22},
+                            {"setting": "$hudGoggles.iconSize", "times": -0.34},
+                            {"setting": "$hudGoggles.iconSize", "times": 0.4}
+                          ],
+                          "color": "$accent"
+                        }
+                      },
+                      {
+                        "part": "group", "when": {"value": "MISSING"},
+                        "x": {"setting": "$hudGoggles.iconSize", "times": 0.5},
+                        "y": {"setting": "$hudGoggles.iconSize", "times": 0.5},
+                        "parts": [
+                          {
+                            "part": "polygon",
+                            "points": [
+                              0,
+                              {"setting": "$hudGoggles.iconSize", "times": -0.46},
+                              {"setting": "$hudGoggles.iconSize", "times": 0.34},
+                              {"setting": "$hudGoggles.iconSize", "times": 0.4},
+                              0,
+                              {"setting": "$hudGoggles.iconSize", "times": 0.22},
+                              {"setting": "$hudGoggles.iconSize", "times": -0.34},
+                              {"setting": "$hudGoggles.iconSize", "times": 0.4}
+                            ],
+                            "color": {"color": "$accent", "opacity": 0.35}
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "part": "group", "for": {"kinds": ["WIND_DIRECTION"]}, "width": "$hudGoggles.iconSize",
+                    "height": "$hudGoggles.iconSize",
+                    "parts": [
+                      {
+                        "part": "turned", "when": {"value": "KNOWN"},
+                        "x": {"setting": "$hudGoggles.iconSize", "times": 0.5},
+                        "y": {"setting": "$hudGoggles.iconSize", "times": 0.5}, "by": "VALUE", "plus": 180,
+                        "content": {
+                          "part": "polygon",
+                          "points": [
+                            0,
+                            {"setting": "$hudGoggles.iconSize", "times": -0.46},
+                            {"setting": "$hudGoggles.iconSize", "times": 0.34},
+                            {"setting": "$hudGoggles.iconSize", "times": 0.4},
+                            0,
+                            {"setting": "$hudGoggles.iconSize", "times": 0.22},
+                            {"setting": "$hudGoggles.iconSize", "times": -0.34},
+                            {"setting": "$hudGoggles.iconSize", "times": 0.4}
+                          ],
+                          "color": "$accent"
+                        }
+                      },
+                      {
+                        "part": "group", "when": {"value": "MISSING"},
+                        "x": {"setting": "$hudGoggles.iconSize", "times": 0.5},
+                        "y": {"setting": "$hudGoggles.iconSize", "times": 0.5},
+                        "parts": [
+                          {
+                            "part": "polygon",
+                            "points": [
+                              0,
+                              {"setting": "$hudGoggles.iconSize", "times": -0.46},
+                              {"setting": "$hudGoggles.iconSize", "times": 0.34},
+                              {"setting": "$hudGoggles.iconSize", "times": 0.4},
+                              0,
+                              {"setting": "$hudGoggles.iconSize", "times": 0.22},
+                              {"setting": "$hudGoggles.iconSize", "times": -0.34},
+                              {"setting": "$hudGoggles.iconSize", "times": 0.4}
+                            ],
+                            "color": {"color": "$accent", "opacity": 0.35}
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "part": "group", "for": {"kinds": ["CLIMB"]}, "width": "$hudGoggles.iconSize",
+                    "height": "$hudGoggles.iconSize",
+                    "parts": [
+                      {
+                        "part": "pointer", "x": {"setting": "$hudGoggles.iconSize", "times": 0.5},
+                        "y": {"setting": "$hudGoggles.iconSize", "times": 0.03},
+                        "size": {"setting": "$hudGoggles.iconSize", "times": 0.4}, "angle": 0,
+                        "color": {
+                          "color": "$accent", "when": {"value": "POSITIVE"},
+                          "otherwise": {"color": "$accent", "opacity": 0.35}
+                        }
+                      },
+                      {
+                        "part": "pointer", "x": {"setting": "$hudGoggles.iconSize", "times": 0.5},
+                        "y": {"setting": "$hudGoggles.iconSize", "times": 0.97},
+                        "size": {"setting": "$hudGoggles.iconSize", "times": 0.4}, "angle": 180,
+                        "color": {
+                          "color": "$accent", "when": {"value": "NEGATIVE"},
+                          "otherwise": {"color": "$accent", "opacity": 0.35}
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "part": "icon", "for": {"kinds": ["STATE"]}, "size": "$hudGoggles.iconSize",
+                    "color": {"of": "STATE"}
+                  },
+                  {
+                    "part": "icon", "for": {"kinds": ["RANGE", "NUMBER", "POSITION"]}, "size": "$hudGoggles.iconSize",
+                    "color": "$accent"
+                  }
+                ]
+              },
+              {
+                "part": "text", "show": "VALUE", "closer": true, "font": "$hudGoggles.font",
+                "size": "$hudGoggles.valueSize", "color": "$hudColor",
+                "unit": {"size": 0.5, "least": 20, "gapShare": 0.16, "joinDegrees": true, "color": "$labelColor"}
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

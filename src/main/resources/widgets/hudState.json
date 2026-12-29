@@ -1,0 +1,51 @@
+{
+  "format": 1,
+  "id": "hudState",
+  "version": 1,
+  "name": "Corner marks",
+  "category": "HUD",
+  "kinds": ["STATE"],
+  "panel": {"shown": false, "color": "#0f172a99", "round": false, "corners": 14, "padding": 16},
+  "flip": false,
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": false, "section": "CONTENT"},
+    {"key": "hudColor", "type": "color", "label": "HUD colour", "default": "#62f5a4ff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#b4f9d2ff", "section": "COLORS"},
+    {"key": "hudState.font", "type": "choice", "label": "Font", "default": "B612", "section": "TEXT"},
+    {"key": "hudState.valueSize", "type": "number", "label": "Value size", "default": 36,
+      "min": 16, "max": 160, "step": 2, "section": "TEXT"},
+    {"key": "hudState.labelSize", "type": "number", "label": "Label size", "default": 20,
+      "min": 12, "max": 60, "step": 1, "section": "TEXT"},
+    {"group": "stateColors", "neutral": "#62f5a4ff", "automatic": "#ffffffff", "good": "#62f5a4ff",
+      "warning": "#ffc857ff", "bad": "#ff9a76ff"},
+    {"key": "hudState.colored", "type": "choice", "label": "Colour by state",
+      "default": "Text and corners",
+      "options": ["Text and corners", "Text", "Corners"], "section": "COLORS"},
+    {"key": "hudState.space", "type": "number", "label": "Space around text", "default": 20,
+      "min": 6, "max": 80, "step": 2, "section": "LAYOUT"},
+    {"key": "hudState.corner", "type": "number", "label": "Corner length", "default": 14,
+      "min": 4, "max": 60, "step": 2, "section": "DETAILS"},
+    {"key": "lineWidth", "type": "number", "label": "Line width", "default": 3,
+      "min": 1, "max": 12, "step": 1, "section": "DETAILS"}
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "labelColor", "hudState.labelSize"]},
+    {"when": {"not": {"$hudState.colored": "Text and corners"}}, "settings": ["hudColor"]}
+  ],
+  "content": {
+    "part": "column",
+    "align": "Center",
+    "paddingX": "$hudState.space",
+    "paddingY": {"setting": "$hudState.space", "times": 0.85},
+    "background": {"part": "openFrame", "cornersOnly": true, "arm": "$hudState.corner", "line": "$lineWidth",
+      "color": {"of": "STATE", "when": {"not": {"$hudState.colored": "Text"}}, "otherwise": "$hudColor"}},
+    "parts": [
+      {"part": "text", "show": "LABEL", "when": "$showLabel", "gap": 12, "font": "$hudState.font",
+          "size": "$hudState.labelSize", "spacing": 0.05, "color": "$labelColor"},
+      {"part": "text", "show": "VALUE", "font": "$hudState.font", "size": "$hudState.valueSize",
+        "color": {"of": "STATE", "when": {"not": {"$hudState.colored": "Corners"}}, "otherwise": "$hudColor"},
+        "reservedText": "MANUAL", "align": "Center"}
+    ]
+  }
+}

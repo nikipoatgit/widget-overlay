@@ -1,7 +1,9 @@
 package com.nikipo.widgetoverlay.ui;
 
+import com.nikipo.widgetoverlay.overlay.widget.WidgetStore;
 import com.nikipo.widgetoverlay.project.ProjectManager;
 import javafx.animation.PauseTransition;
+import javafx.application.HostServices;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -15,6 +17,7 @@ public class NavigationBarController {
     private final Map<WizardStep, Button> steps = new EnumMap<>(WizardStep.class);
     private final PauseTransition savedMessage = new PauseTransition(Duration.seconds(2));
     private UIOrchestrator orchestrator;
+    private WidgetStore widgetStore;
 
     @FXML
     private Button homeButton;
@@ -32,6 +35,8 @@ public class NavigationBarController {
     private Label savedLabel;
     @FXML
     private Button saveButton;
+    @FXML
+    private NotificationButton notificationButton;
 
     @FXML
     private void initialize() {
@@ -58,6 +63,14 @@ public class NavigationBarController {
             }
         });
         saveButton.setDisable(ProjectManager.getInstance().getCurrentProject() == null);
+    }
+
+    void setWidgetStore(WidgetStore store) {
+        widgetStore = store;
+    }
+
+    void lookForUpdates(HostServices browser) {
+        new UpdateNotifier(notificationButton, browser, widgetStore).start();
     }
 
     @FXML

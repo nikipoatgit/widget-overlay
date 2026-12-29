@@ -1,0 +1,71 @@
+{
+  "format": 1,
+  "id": "climb",
+  "version": 1,
+  "name": "Climb bar",
+  "category": "COCKPIT",
+  "kinds": ["CLIMB"],
+  "panel": {"shown": true, "color": "#0b121bb3", "round": false, "corners": 8, "padding": 14},
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffd0", "section": "COLORS"},
+    {"key": "climb.font", "type": "choice", "label": "Font", "default": "B612", "section": "TEXT"},
+    {"key": "climb.range", "type": "number", "label": "Range (±)", "default": 10, "min": 1, "max": 1000, "step": 1,
+      "followsUnit": true, "section": "SCALE"},
+    {"key": "climb.up", "type": "color", "label": "Climbing", "default": "#6cc88cff", "section": "COLORS"},
+    {"key": "climb.down", "type": "color", "label": "Sinking", "default": "#f2b544ff", "section": "COLORS"},
+    {"key": "track", "type": "color", "label": "Unfilled part", "default": "#ffffff40", "section": "COLORS"},
+    {"key": "climb.height", "type": "number", "label": "Height", "default": 180, "min": 120, "max": 800, "step": 10,
+      "section": "LAYOUT"},
+    {"key": "climb.bar", "type": "number", "label": "Bar width", "default": 16, "min": 4, "max": 40, "step": 2,
+      "section": "LAYOUT"},
+    {"key": "climb.valueSize", "type": "number", "label": "Value size", "default": 44, "min": 20, "max": 60,
+      "step": 2, "section": "TEXT"},
+    {"key": "climb.divisions", "type": "number", "label": "Marks on each side", "default": 4, "min": 0, "max": 10,
+      "step": 1, "section": "SCALE"}
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label"]}
+  ],
+  "content": {
+    "part": "group", "width": 184, "height": "$climb.height",
+    "parts": [
+      {"part": "rectangle", "x": {"setting": "$climb.bar", "times": -1, "plus": 184}, "width": "$climb.bar",
+        "height": "$climb.height", "color": "$track"},
+      {"part": "bar", "when": {"value": "POSITIVE"}, "x": {"setting": "$climb.bar", "times": -1, "plus": 184},
+        "width": "$climb.bar", "height": "$climb.height", "upright": true, "around": "$climb.range", "fromZero": true,
+        "color": "$climb.up"},
+      {"part": "bar", "when": {"value": "NEGATIVE"}, "x": {"setting": "$climb.bar", "times": -1, "plus": 184},
+        "width": "$climb.bar", "height": "$climb.height", "upright": true, "around": "$climb.range", "fromZero": true,
+        "color": "$climb.down"},
+      {"part": "ruler", "x": {"setting": "$climb.bar", "times": -1, "plus": 184}, "y": 1, "upright": true,
+        "length": {"setting": "$climb.height", "plus": -2}, "around": "$climb.range", "divisions": "$climb.divisions",
+        "mainFrom": 1, "main": {"from": -14, "to": -4, "width": 2}, "small": {"from": -9, "to": -4, "width": 2},
+        "color": "$labelColor"},
+      {"part": "line", "x": {"setting": "$climb.bar", "times": -1, "plus": 168},
+        "y": {"setting": "$climb.height", "times": 0.5}, "toX": {"setting": "$climb.bar", "plus": 14.5}, "width": 3,
+        "color": "$textColor"},
+      {"part": "column", "x": {"setting": "$climb.bar", "times": -1, "plus": 158},
+        "width": {"setting": "$climb.bar", "times": -1, "plus": 158}, "height": "$climb.height", "align": "Right",
+        "gap": 14,
+        "parts": [
+          {"part": "layers", "grow": true, "vertical": "Bottom",
+            "parts": [
+              {"part": "text", "show": "LABEL", "when": "$showLabel",
+                "room": {"setting": "$climb.bar", "times": -1, "plus": 158}, "font": "Caption", "size": 20,
+                "color": "$labelColor"}
+            ]},
+          {"part": "text", "show": "VALUE", "align": "Right", "reserve": "DIGITS",
+            "room": {"setting": "$climb.bar", "times": -1, "plus": 158}, "font": "$climb.font",
+            "size": "$climb.valueSize", "color": "$textColor"},
+          {"part": "layers", "grow": true,
+            "parts": [
+              {"part": "text", "show": "UNIT", "room": {"setting": "$climb.bar", "times": -1, "plus": 158},
+                "font": "Caption", "size": 22, "color": "$labelColor"}
+            ]}
+        ]}
+    ]
+  }
+}

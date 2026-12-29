@@ -1,0 +1,106 @@
+{
+  "format": 1,
+  "id": "broadcastCoordinates",
+  "version": 1,
+  "name": "Coordinate rows",
+  "category": "BROADCAST",
+  "kinds": ["POSITION"],
+  "panel": {"shown": true, "color": "#0e131be0", "round": false, "corners": 0, "padding": 0},
+  "settings": [
+    {"group": "reading"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#1f5bffff", "section": "COLORS"},
+    {"key": "broadcastCoordinates.font", "type": "choice", "label": "Font", "default": "Saira", "section": "TEXT"},
+    {
+      "key": "broadcastCoordinates.valueSize", "type": "number", "label": "Value size", "default": 34, "min": 16,
+      "max": 200, "step": 2, "section": "TEXT"
+    },
+    {
+      "key": "broadcastCoordinates.labelSize", "type": "number", "label": "Label size", "default": 27, "min": 14,
+      "max": 80, "step": 1, "section": "TEXT"
+    },
+    {
+      "key": "broadcastCoordinates.rowHeight", "type": "number", "label": "Row height", "default": 44, "min": 24,
+      "max": 160, "step": 2, "section": "LAYOUT"
+    },
+    {
+      "key": "broadcastCoordinates.names", "type": "flag", "label": "LAT and LON", "default": true,
+      "section": "CONTENT"
+    },
+    {
+      "key": "broadcastCoordinates.nameColor", "type": "color", "label": "LAT and LON", "default": "#d3dae5ff",
+      "section": "COLORS"
+    },
+    {
+      "key": "broadcastCoordinates.line", "type": "color", "label": "Line between rows", "default": "#ffffff40",
+      "section": "COLORS"
+    }
+  ],
+  "applies": [
+    {"when": "$broadcastCoordinates.names", "settings": ["broadcastCoordinates.nameColor"]}
+  ],
+  "content": {
+    "part": "row",
+    "parts": [
+      {
+        "part": "layers", "fill": true, "paddingX": 18, "vertical": "Middle",
+        "background": {"part": "rectangle", "color": "$accent", "insidePanel": true},
+        "parts": [
+          {
+            "part": "text", "show": "LABEL", "keepHeight": true, "font": "$broadcastCoordinates.font",
+            "size": "$broadcastCoordinates.labelSize", "spacing": 0.03, "color": "$labelColor"
+          }
+        ]
+      },
+      {
+        "part": "layers",
+        "parts": [
+          {
+            "part": "rectangle", "vertical": "Middle", "height": 2, "color": "$broadcastCoordinates.line",
+            "insidePanel": true
+          },
+          {
+            "part": "column", "fill": true,
+            "parts": [
+              {
+                "part": "row", "minHeight": "$broadcastCoordinates.rowHeight", "paddingX": 18, "paddingY": 8,
+                "vertical": "Middle",
+                "parts": [
+                  {
+                    "part": "text", "show": "FIXED", "when": "$broadcastCoordinates.names", "gap": 18, "text": "LAT",
+                    "reservedText": "LON", "font": "$broadcastCoordinates.font",
+                    "size": {"setting": "$broadcastCoordinates.valueSize", "times": 0.72}, "spacing": 0.03,
+                    "color": "$broadcastCoordinates.nameColor"
+                  },
+                  {
+                    "part": "text", "show": "ANGLE", "grow": true, "angle": "LATITUDE",
+                    "reservedText": "000.000000° W", "align": "Right", "font": "$broadcastCoordinates.font",
+                    "size": "$broadcastCoordinates.valueSize", "color": "$textColor"
+                  }
+                ]
+              },
+              {
+                "part": "row", "minHeight": "$broadcastCoordinates.rowHeight", "paddingX": 18, "paddingY": 8,
+                "vertical": "Middle",
+                "parts": [
+                  {
+                    "part": "text", "show": "FIXED", "when": "$broadcastCoordinates.names", "gap": 18, "text": "LON",
+                    "reservedText": "LON", "font": "$broadcastCoordinates.font",
+                    "size": {"setting": "$broadcastCoordinates.valueSize", "times": 0.72}, "spacing": 0.03,
+                    "color": "$broadcastCoordinates.nameColor"
+                  },
+                  {
+                    "part": "text", "show": "ANGLE", "grow": true, "angle": "LONGITUDE",
+                    "reservedText": "000.000000° W", "align": "Right", "font": "$broadcastCoordinates.font",
+                    "size": "$broadcastCoordinates.valueSize", "color": "$textColor"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

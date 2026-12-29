@@ -1,0 +1,49 @@
+{
+  "format": 1,
+  "id": "glassPill",
+  "version": 1,
+  "name": "State pill",
+  "category": "GLASS",
+  "kinds": ["STATE"],
+  "panelTint": {"of": "STATE", "opacity": {"setting": "$glassPill.tint", "times": 0.01}},
+  "panel": {"shown": true, "color": "#10151e99", "round": false, "corners": 40, "padding": 16},
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": false, "section": "CONTENT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffd9", "section": "COLORS"},
+    {"key": "glassPill.tint", "type": "number", "label": "Tint of the glass (%)", "default": 0, "min": 0, "max": 80,
+      "step": 5, "section": "BACKGROUND"},
+    {"key": "glassPill.textSize", "type": "number", "label": "Text size", "default": 34, "min": 16, "max": 120,
+      "step": 2, "section": "TEXT"},
+    {"key": "glassPill.dot", "type": "number", "label": "Light size", "default": 16, "min": 0, "max": 60, "step": 2,
+      "section": "DETAILS"},
+    {"key": "glassPill.colored", "type": "choice", "label": "Coloured part", "default": "Light",
+      "options": ["Light", "Light and text"], "section": "DETAILS"},
+    {"group": "stateColors", "neutral": "#e6ecf3ff", "automatic": "#8ad4ffff", "good": "#5fdca6ff",
+      "warning": "#ffc65cff", "bad": "#ff8b7bff"},
+    {"key": "glassPill.font", "type": "choice", "label": "Font", "default": "Inter", "section": "TEXT"},
+    {"group": "glass"}
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "labelColor"]},
+    {"when": {"$glassPill.colored": "Light"}, "settings": ["textColor"]}
+  ],
+  "content": {"part": "row", "paddingX": 14, "gap": 16, "minHeight": "$glassPill.dot", "vertical": "Middle",
+    "parts": [
+      {"part": "group", "width": "$glassPill.dot", "height": "$glassPill.dot",
+        "parts": [
+          {"part": "ellipse", "x": {"setting": "$glassPill.dot", "times": -0.4},
+            "y": {"setting": "$glassPill.dot", "times": -0.4}, "width": {"setting": "$glassPill.dot", "times": 1.8},
+            "height": {"setting": "$glassPill.dot", "times": 1.8}, "color": {"of": "STATE", "opacity": 0.28}},
+          {"part": "ellipse", "width": "$glassPill.dot", "height": "$glassPill.dot", "color": {"of": "STATE"}}
+        ]},
+      {"part": "text", "show": "LABEL", "when": "$showLabel", "font": "Caption",
+        "size": {"setting": "$glassPill.textSize", "times": 0.55, "atLeast": 17}, "color": "$labelColor"},
+      {"part": "row", "paddingY": 3,
+        "parts": [
+          {"part": "text", "show": "VALUE", "font": "$glassPill.font", "size": "$glassPill.textSize",
+            "color": {"of": "STATE", "when": {"$glassPill.colored": "Light and text"}, "otherwise": "$textColor"}}
+        ]}
+    ]}
+}

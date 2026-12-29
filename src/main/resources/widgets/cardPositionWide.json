@@ -1,0 +1,59 @@
+{
+  "format": 1,
+  "id": "cardPositionWide",
+  "version": 1,
+  "name": "Wide position card",
+  "category": "CARDS",
+  "kinds": ["POSITION"],
+  "panel": {"shown": true, "color": "#e8f0f3eb", "round": false, "corners": 20, "padding": 20},
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "cardPositionWide.width", "type": "number", "label": "Card width", "default": 440, "min": 120,
+      "max": 900, "step": 10, "section": "LAYOUT"},
+    {"key": "cardPositionWide.height", "type": "number", "label": "Card height", "default": 66, "min": 60,
+      "max": 400, "step": 10, "section": "LAYOUT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#15212cff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#465663ff", "section": "COLORS"},
+    {"key": "cardPositionWide.font", "type": "choice", "label": "Font", "default": "Outfit", "section": "TEXT"},
+    {"key": "cardPositionWide.valueSize", "type": "number", "label": "Largest value size", "default": 36, "min": 16,
+      "max": 200, "step": 2, "section": "TEXT"},
+    {"key": "cardPositionWide.labelSize", "type": "number", "label": "Label size", "default": 19, "min": 10,
+      "max": 60, "step": 1, "section": "TEXT"},
+    {"key": "cardPositionWide.order", "type": "choice", "label": "Arrangement", "default": "Side by side",
+      "options": ["Below each other", "Side by side"], "section": "LAYOUT"},
+    {"key": "cardPositionWide.icon", "type": "flag", "label": "Show icon", "default": true, "section": "CONTENT"},
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#0d7f97ff", "section": "COLORS"}
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "cardPositionWide.labelSize"]},
+    {"when": {"any": ["$showLabel", "anyUnit"]}, "settings": ["labelColor"]},
+    {"when": "$cardPositionWide.icon", "settings": ["accent"]}
+  ],
+  "content": {"part": "layers", "width": "$cardPositionWide.width", "height": "$cardPositionWide.height",
+    "parts": [
+      {"part": "column", "when": {"$cardPositionWide.order": "Below each other"}, "vertical": "Bottom",
+        "width": "$cardPositionWide.width", "gap": 14,
+        "parts": [
+          {"part": "text", "show": "ANGLE", "angle": "LATITUDE", "font": "$cardPositionWide.font",
+            "size": "$cardPositionWide.valueSize", "color": "$textColor", "fit": true, "reserve": "COORDINATES"},
+          {"part": "text", "show": "ANGLE", "angle": "LONGITUDE", "font": "$cardPositionWide.font",
+            "size": "$cardPositionWide.valueSize", "color": "$textColor", "fit": true, "reserve": "COORDINATES"}
+        ]},
+      {"part": "row", "when": {"$cardPositionWide.order": "Side by side"}, "vertical": "Bottom", "upright": true,
+        "width": "$cardPositionWide.width", "gap": 28,
+        "parts": [
+          {"part": "text", "show": "ANGLE", "angle": "LATITUDE", "grow": true, "font": "$cardPositionWide.font",
+            "size": "$cardPositionWide.valueSize", "color": "$textColor", "fit": true, "reserve": "COORDINATES"},
+          {"part": "text", "show": "ANGLE", "angle": "LONGITUDE", "grow": true, "font": "$cardPositionWide.font",
+            "size": "$cardPositionWide.valueSize", "color": "$textColor", "fit": true, "reserve": "COORDINATES"}
+        ]},
+      {"part": "row", "fill": true, "gap": 10, "align": "Right",
+        "parts": [
+          {"part": "text", "show": "LABEL", "when": "$showLabel", "fit": true, "grow": true, "align": "Left",
+            "vertical": "Top", "keepHeight": true, "font": "$cardPositionWide.font",
+            "size": "$cardPositionWide.labelSize", "spacing": 0.03, "color": "$labelColor"},
+          {"part": "icon", "when": "$cardPositionWide.icon", "icon": "LOCATION", "size": 24, "color": "$accent"}
+        ]}
+    ]}
+}

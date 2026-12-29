@@ -1,0 +1,72 @@
+{
+  "format": 1,
+  "id": "hudRose",
+  "version": 1,
+  "name": "Dotted compass",
+  "category": "HUD",
+  "kinds": ["HEADING", "WIND_DIRECTION"],
+  "panel": {"shown": false, "color": "#0f172a99", "round": false, "corners": 14, "padding": 16},
+  "flip": false,
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": [{"for": {"kinds": ["WIND_DIRECTION"]}, "is": true}, {"is": false}], "section": "CONTENT"},
+    {"key": "hudColor", "type": "color", "label": "HUD colour", "default": "#62f5a4ff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#b4f9d2ff", "section": "COLORS"},
+    {"key": "hudRose.font", "type": "choice", "label": "Font", "default": "B612", "section": "TEXT"},
+    {"key": "hudRose.valueSize", "type": "number", "label": "Value size", "default": 42,
+      "min": 16, "max": 160, "step": 2, "section": "TEXT"},
+    {"key": "hudRose.labelSize", "type": "number", "label": "Label size", "default": 20,
+      "min": 12, "max": 60, "step": 1, "section": "TEXT"},
+    {"key": "hudRose.diameter", "type": "number", "label": "Diameter", "default": 230,
+      "min": 140, "max": 600, "step": 10, "section": "LAYOUT"},
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "hudRose.dotEvery", "type": "number", "label": "Dot every (°)", "default": 15,
+      "min": 5, "max": 90, "step": 5, "section": "SCALE"},
+    {"key": "hudRose.dotSize", "type": "number", "label": "Dot size", "default": 6,
+      "min": 2, "max": 20, "step": 1, "section": "DETAILS"},
+    {"key": "hudRose.letterSize", "type": "number", "label": "Direction size", "default": 25,
+      "min": 14, "max": 60, "step": 2, "section": "TEXT"},
+    {"for": {"kinds": ["WIND_DIRECTION"]}, "key": "lineWidth", "type": "number", "label": "Line width", "default": 3,
+      "min": 1, "max": 12, "step": 1, "section": "DETAILS"}
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "hudRose.labelSize"]},
+    {"when": {"any": ["$showLabel", "unitShown"]}, "settings": ["labelColor"]}
+  ],
+  "content": {
+    "part": "column",
+    "align": "Center",
+    "parts": [
+      {"part": "text", "show": "LABEL", "when": "$showLabel", "gap": 12, "font": "$hudRose.font",
+          "size": "$hudRose.labelSize", "spacing": 0.05, "color": "$labelColor"},
+      {"part": "group", "for": {"kinds": ["HEADING"]}, "height": 22, "parts": [
+        {"part": "pointer", "y": 18, "size": 18, "angle": 180, "color": "$accent"}
+      ]},
+      {"part": "layers", "width": "$hudRose.diameter", "height": "$hudRose.diameter", "align": "Center", "vertical": "Middle",
+        "parts": [
+        {"part": "compass", "turn": [{"for": {"kinds": ["HEADING"]}, "is": -1}, {"is": 0}], "by": "VALUE",
+          "withoutValue": 0.4, "byAngle": true, "marks": [
+            {"every": 90, "color": "$hudColor",
+              "text": {"at": {"setting": "$hudRose.diameter", "times": 0.5, "plus": {"setting": "$hudRose.letterSize", "times": -0.5}}, "font": "$hudRose.font", "size": "$hudRose.letterSize", "upright": true}},
+            {"every": "$hudRose.dotEvery", "notMultipleOf": [90], "color": "$hudColor",
+              "dot": {"at": {"setting": "$hudRose.diameter", "times": 0.5, "plus": {"setting": "$hudRose.letterSize", "times": -0.5}}, "size": "$hudRose.dotSize", "upright": true}}
+          ]},
+        {"part": "turned", "for": {"kinds": ["WIND_DIRECTION"]}, "when": {"value": "KNOWN"}, "by": "VALUE",
+          "content": {"part": "group", "parts": [
+            {"part": "line", "y": {"setting": "$hudRose.diameter", "times": -0.5, "plus": {"setting": "$hudRose.letterSize", "times": 1.2}},
+              "toY": {"setting": "$hudRose.diameter", "times": 0.16, "plus": {"setting": "$hudRose.letterSize", "times": -0.384}}, "width": {"setting": "$lineWidth", "plus": 1}, "color": "$accent"},
+            {"part": "line", "y": {"setting": "$hudRose.diameter", "times": 0.34, "plus": {"setting": "$hudRose.letterSize", "times": -0.816}},
+              "toY": {"setting": "$hudRose.diameter", "times": 0.16, "plus": [-10, {"setting": "$hudRose.letterSize", "times": -0.384}]},
+              "width": {"setting": "$lineWidth", "plus": 1}, "color": "$accent"},
+            {"part": "pointer", "y": {"setting": "$hudRose.diameter", "times": 0.5, "plus": {"setting": "$hudRose.letterSize", "times": -1.2}}, "size": 18, "angle": 180,
+              "color": "$accent"}
+          ]}},
+        {"part": "text", "show": "VALUE", "font": "$hudRose.font", "size": "$hudRose.valueSize", "color": "$hudColor",
+          "reserve": "USUAL", "align": "Center",
+          "room": {"setting": "$hudRose.diameter", "times": 0.4, "plus": {"setting": "$hudRose.letterSize", "times": -0.4}},
+          "unit": {"size": 0.5, "least": 20, "gap": {"setting": "$hudRose.valueSize", "times": 0.16}, "joinDegrees": true,
+            "fits": false, "balanced": true, "color": "$labelColor"}}
+      ]}
+    ]
+  }
+}

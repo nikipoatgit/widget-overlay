@@ -1,0 +1,95 @@
+{
+  "format": 1,
+  "id": "cardHorizon",
+  "version": 1,
+  "name": "Horizon card",
+  "category": "CARDS",
+  "kinds": ["ATTITUDE"],
+  "panel": {"shown": true, "color": "#18222ee6", "round": false, "corners": 20, "padding": 12},
+  "flip": false,
+  "settings": [
+    {"key": "cardHorizon.numbers", "type": "flag", "label": "Show numbers", "default": true, "section": "CONTENT"},
+    {"key": "decimals", "type": "number", "label": "Decimals", "default": 0, "min": 0, "max": 8, "step": 1,
+      "section": "CONTENT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#b4c0ccff", "section": "COLORS"},
+    {"key": "cardHorizon.font", "type": "choice", "label": "Font", "default": "Outfit", "section": "TEXT"},
+    {"key": "cardHorizon.valueSize", "type": "number", "label": "Value size", "default": 34, "min": 16, "max": 100,
+      "step": 2, "section": "TEXT"},
+    {"key": "cardHorizon.labelSize", "type": "number", "label": "Label size", "default": 19, "min": 10, "max": 60,
+      "step": 1, "section": "TEXT"},
+    {"key": "cardHorizon.sky", "type": "color", "label": "Sky", "default": "#4d87adff", "section": "COLORS"},
+    {"key": "cardHorizon.ground", "type": "color", "label": "Ground", "default": "#7d6850ff", "section": "COLORS"},
+    {"key": "cardHorizon.lines", "type": "color", "label": "Lines", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "cardHorizon.aircraft", "type": "color", "label": "Aircraft", "default": "#ffd27aff",
+      "section": "COLORS"},
+    {"key": "cardHorizon.width", "type": "number", "label": "Picture width", "default": 320, "min": 200, "max": 900,
+      "step": 10, "section": "LAYOUT"},
+    {"key": "cardHorizon.height", "type": "number", "label": "Picture height", "default": 230, "min": 160,
+      "max": 700, "step": 10, "section": "LAYOUT"},
+    {"key": "cardHorizon.pictureCorners", "type": "number", "label": "Picture corners", "default": 10, "min": 0,
+      "max": 60, "step": 2, "section": "DETAILS"},
+    {"group": "attitude"}
+  ],
+  "applies": [
+    {"when": "$cardHorizon.numbers",
+      "settings": ["decimals", "textColor", "labelColor", "cardHorizon.font", "cardHorizon.valueSize", "cardHorizon.labelSize"]}
+  ],
+  "content": {"part": "column",
+    "parts": [
+      {"part": "group", "gap": 6, "width": "$cardHorizon.width", "height": "$cardHorizon.height",
+        "parts": [
+          {"part": "group", "x": {"setting": "$cardHorizon.width", "times": 0.5},
+            "y": {"setting": "$cardHorizon.height", "times": 0.5},
+            "parts": [
+              {"part": "horizon", "width": "$cardHorizon.width", "height": "$cardHorizon.height",
+                "corners": "$cardHorizon.pictureCorners", "range": "$pitchRange", "sky": "$cardHorizon.sky",
+                "ground": "$cardHorizon.ground", "skyBehindGround": true,
+                "far": {"setting": "$cardHorizon.width", "times": 100,
+                  "plus": {"setting": "$cardHorizon.height", "times": 100}},
+                "empty": {"color": "$cardHorizon.sky", "opacity": 0.3}, "line": "$cardHorizon.lines",
+                "lineWidth": "$lineWidth",
+                "inside": {"part": "pitchLines", "height": "$cardHorizon.height", "range": "$pitchRange", "length": 28,
+                  "reach": {"when": "$rollScale", "number": {"setting": "$cardHorizon.height", "times": 0.5, "plus": -58},
+                    "otherwise": {"setting": "$cardHorizon.height", "times": 0.5, "plus": -10}},
+                  "numberSize": 18, "color": "$cardHorizon.lines"}},
+              {"part": "rollScale", "when": {"all": ["$rollScale", {"value": "KNOWN"}]},
+                "radius": {"setting": "$cardHorizon.height", "times": 0.5, "plus": -10}, "end": 60,
+                "color": "$cardHorizon.lines", "pointer": "$cardHorizon.lines"},
+              {"part": "line", "x": -108, "toX": 36, "width": {"setting": "$lineWidth", "times": 2},
+                "color": {"color": "$cardHorizon.aircraft", "withoutValue": 0.4}},
+              {"part": "line", "x": 72, "toX": 36, "width": {"setting": "$lineWidth", "times": 2},
+                "color": {"color": "$cardHorizon.aircraft", "withoutValue": 0.4}},
+              {"part": "ellipse", "align": "Center", "middle": true, "width": {"setting": "$lineWidth", "times": 4},
+                "height": {"setting": "$lineWidth", "times": 4},
+                "color": {"color": "$cardHorizon.aircraft", "withoutValue": 0.4}}
+            ]}
+        ]},
+      {"part": "row", "when": "$cardHorizon.numbers", "gap": 0, "width": "$cardHorizon.width", "paddingX": 8,
+        "paddingY": 11,
+        "parts": [
+          {"part": "layers", "width": {"setting": "$cardHorizon.width", "times": 0.5},
+            "parts": [
+              {"part": "column", "gap": 11,
+                "parts": [
+                  {"part": "text", "show": "FIXED", "text": "ROLL", "font": "$cardHorizon.font",
+                    "size": "$cardHorizon.labelSize", "spacing": 0.03, "color": "$labelColor"},
+                  {"part": "text", "show": "ANGLE", "angle": "ROLL", "decimals": "$decimals", "keepHeight": true,
+                    "font": "$cardHorizon.font", "size": "$cardHorizon.valueSize",
+                    "room": {"setting": "$cardHorizon.width", "times": 0.5, "plus": -20}, "color": "$textColor"}
+                ]}
+            ]},
+          {"part": "layers",
+            "parts": [
+              {"part": "column", "gap": 11,
+                "parts": [
+                  {"part": "text", "show": "FIXED", "text": "PITCH", "font": "$cardHorizon.font",
+                    "size": "$cardHorizon.labelSize", "spacing": 0.03, "color": "$labelColor"},
+                  {"part": "text", "show": "ANGLE", "angle": "PITCH", "decimals": "$decimals", "keepHeight": true,
+                    "font": "$cardHorizon.font", "size": "$cardHorizon.valueSize",
+                    "room": {"setting": "$cardHorizon.width", "times": 0.5, "plus": -20}, "color": "$textColor"}
+                ]}
+            ]}
+        ]}
+    ]}
+}

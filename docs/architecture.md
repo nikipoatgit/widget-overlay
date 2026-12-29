@@ -23,6 +23,8 @@ flowchart TD
     ui --> control["ui.control<br>shared controls and dialogs"]
     editor --> control
     ui --> project
+    ui --> update["update<br>looks for a new release and new widgets"]
+    update --> widget
     editor --> project
     export --> project["project<br>project data and project file"]
     editor --> overlay["overlay<br>list of all widgets, painter"]
@@ -45,7 +47,7 @@ Some arrows that follow from others are left out. `util` is below everything. `A
 directions and fails if a circle appears, see [code checks](code-checks.md#archunit).
 
 `ui` never names a page class. It loads the page's FXML file, and that names the class. This is why `ui.page` can
-use `ui` without a circle.
+use `ui` without a circle. What `ui` needs from the widgets, a page gives to it as a `WidgetStore`.
 
 **Where does my code go?**
 
@@ -88,6 +90,8 @@ sequenceDiagram
 | JavaFX | Everything on the screen, and all changes to the project | Never do slow work here |
 | `loader` | Opening files | Started with `UIOrchestrator.runInBackground` only |
 | `video-decoder`, `audio-playback` | Playback | Owned by `VideoPlayer` |
+| `updates`, `download` | Loading downloaded widgets and asking GitHub for a new release and new widgets, once after the start. Downloading widgets after a click | Only a failed download of widgets is shown, other failures are logged |
+| `widget-check` | Trying out one downloaded widget | Given up after 10 seconds |
 | `export`, `video-reader`, `video-encoder` | Export | The export dialog blocks the window, so the project cannot change |
 
 Reading a time series moves its cursor, so one `Telemetry` must not be read by two threads at once. Drawing widgets

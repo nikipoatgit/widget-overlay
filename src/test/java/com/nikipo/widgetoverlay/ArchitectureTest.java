@@ -40,6 +40,7 @@ class ArchitectureTest {
                 .layer("media").definedBy(BASE + ".media")
                 .layer("telemetry").definedBy(BASE + ".telemetry..")
                 .layer("settings").definedBy(BASE + ".settings")
+                .layer("update").definedBy(BASE + ".update")
                 .layer("util").definedBy(BASE + ".util")
                 .whereLayer("start").mayNotBeAccessedByAnyLayer()
                 .whereLayer("ui.page").mayNotBeAccessedByAnyLayer()
@@ -52,6 +53,8 @@ class ArchitectureTest {
                 .whereLayer("style families").mayOnlyBeAccessedByLayers("overlay")
                 .whereLayer("style").mayOnlyBeAccessedByLayers("overlay", "style families")
                 .whereLayer("settings").mayOnlyBeAccessedByLayers("ui", "ui.page", "ui.control", "editor")
+                .whereLayer("update").mayOnlyBeAccessedByLayers("ui")
+                .whereLayer("update").mayOnlyAccessLayers("widget", "util")
                 .check(classes);
     }
 

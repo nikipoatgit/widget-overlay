@@ -20,4 +20,4 @@ The installers are not signed, so Windows and macOS warn about them.
 
 ## Update
 
-The app does not look for updates. Install the newer version over the old one. Your settings and projects stay.
+A bell beside **Settings** tells you when there is a new release. Install the newer version over the old one. Your settings and projects stay.

@@ -14,6 +14,7 @@ public final class Settings {
     private static final Settings INSTANCE = new Settings(AppPreferences.node());
 
     private final BooleanProperty autosave;
+    private final BooleanProperty lookForUpdates;
     private final BooleanProperty showGrid;
     private final BooleanProperty snapToGrid;
     private final BooleanProperty snapToEdges;
@@ -22,6 +23,7 @@ public final class Settings {
 
     Settings(Preferences preferences) {
         autosave = remembered(preferences, "autosave", true);
+        lookForUpdates = remembered(preferences, "lookForUpdates", true);
         showGrid = remembered(preferences, "showGrid", false);
         snapToGrid = remembered(preferences, "snapToGrid", false);
         snapToEdges = remembered(preferences, "snapToEdges", true);
@@ -41,6 +43,8 @@ public final class Settings {
 
     public BooleanProperty autosaveProperty() { return autosave; }
     public boolean isAutosave() { return autosave.get(); }
+    public BooleanProperty lookForUpdatesProperty() { return lookForUpdates; }
+    public boolean isLookForUpdates() { return lookForUpdates.get(); }
     public BooleanProperty showGridProperty() { return showGrid; }
     public BooleanProperty snapToGridProperty() { return snapToGrid; }
     public BooleanProperty snapToEdgesProperty() { return snapToEdges; }

@@ -1,0 +1,101 @@
+{
+  "format": 1,
+  "id": "racingBar",
+  "version": 1,
+  "name": "Shift bar",
+  "category": "RACING",
+  "kinds": ["RANGE", "CLIMB"],
+  "panel": {"shown": true, "color": "#0f1218b3", "round": false, "corners": 6, "padding": 18},
+  "panelSlant": "$racing.slant",
+  "settings": [
+    {"group": "reading"},
+    {"group": "limits"},
+    {
+      "key": "racing.limitAt", "type": "number", "label": "Limit zone from (% of scale)", "default": 100, "min": 0,
+      "max": 100, "step": 5, "section": "SCALE"
+    },
+    {"key": "racing.limitColor", "type": "color", "label": "Limit zone", "default": "#ff4040ff", "section": "COLORS"},
+    {"key": "racing.scaleNumbers", "type": "flag", "label": "Show scale numbers", "default": true, "section": "SCALE"},
+    {
+      "key": "racing.divisions", "type": "number", "label": "Scale divisions", "default": {"subject": "fewDivisions"},
+      "min": 1, "max": 20, "step": 1, "section": "SCALE"
+    },
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#ff7a1fff", "section": "COLORS"},
+    {"key": "track", "type": "color", "label": "Unfilled part", "default": "#ffffff47", "section": "COLORS"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {
+      "key": "racingBar.length", "type": "number", "label": "Bar length", "default": 330, "min": 150, "max": 1000,
+      "step": 10, "section": "LAYOUT"
+    },
+    {
+      "key": "racingBar.height", "type": "number", "label": "Bar height", "default": 26, "min": 6, "max": 80,
+      "step": 2, "section": "LAYOUT"
+    },
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffcc", "section": "COLORS"},
+    {
+      "key": "racingBar.segments", "type": "number", "label": "Segments", "default": 24, "min": 4, "max": 80,
+      "step": 2, "section": "DETAILS"
+    },
+    {
+      "key": "racingBar.gap", "type": "number", "label": "Gap (% of segment)", "default": 28, "min": 0, "max": 70,
+      "step": 4, "section": "DETAILS"
+    },
+    {
+      "key": "racingBar.growing", "type": "flag", "label": "Bar grows towards the end", "default": true,
+      "section": "DETAILS"
+    },
+    {
+      "key": "racingBar.valueSize", "type": "number", "label": "Value size", "default": 66, "min": 20, "max": 160,
+      "step": 2, "section": "TEXT"
+    },
+    {
+      "key": "racing.labelSize", "type": "number", "label": "Label size", "default": 19, "min": 12, "max": 60,
+      "step": 1, "section": "TEXT"
+    },
+    {"key": "racing.font", "type": "choice", "label": "Font", "default": "Condensed", "section": "TEXT"},
+    {
+      "key": "racing.slant", "type": "number", "label": "Slant (°)", "default": 11, "min": 0, "max": 25, "step": 1,
+      "section": "LAYOUT"
+    }
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "racing.labelSize"]},
+    {"when": {"any": ["$showLabel", "$racing.scaleNumbers"]}, "settings": ["labelColor"]},
+    {"when": {"$racing.limitAt": {"below": 100}}, "settings": ["racing.limitColor"]},
+    {"when": "$racing.scaleNumbers", "settings": ["racing.divisions"]}
+  ],
+  "content": {
+    "part": "slanted", "angle": "$racing.slant",
+    "content": {
+      "part": "column", "width": "$racingBar.length", "gap": 12,
+      "parts": [
+        {
+          "part": "row", "vertical": "Bottom",
+          "parts": [
+            {
+              "part": "text", "show": "VALUE", "font": "$racing.font", "size": "$racingBar.valueSize",
+              "color": "$textColor", "reserve": "SCALE",
+              "unit": {"size": 0.46, "gap": 7, "steadyGap": true, "joinDegrees": true, "reserved": false},
+              "room": {"setting": "$racingBar.length", "times": 0.7}, "gap": 16
+            },
+            {
+              "part": "text", "show": "LABEL", "when": "$showLabel", "keepHeight": true, "font": "Caption",
+              "size": "$racing.labelSize", "color": "$labelColor", "grow": true, "fit": true, "align": "Right"
+            }
+          ]
+        },
+        {
+          "part": "segments", "gap": 9, "height": "$racingBar.height", "count": "$racingBar.segments",
+          "cellShare": {"setting": "$racingBar.gap", "times": -0.01, "plus": 1}, "first": 0.4,
+          "rising": "$racingBar.growing", "growth": "FROM_ZERO", "last": "MIXED", "fromZero": true, "color": "$accent",
+          "track": "$track", "zone": {"from": "$racing.limitAt", "color": "$racing.limitColor"}
+        },
+        {
+          "part": "scaleNumbers", "when": "$racing.scaleNumbers", "divisions": "$racing.divisions", "inset": 0.1,
+          "exact": true, "font": "Caption", "size": 17, "color": "$labelColor"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "format": 1,
+  "id": "hudClimb",
+  "version": 1,
+  "name": "Climb line",
+  "category": "HUD",
+  "kinds": ["CLIMB"],
+  "panel": {"shown": false, "color": "#0f172a99", "round": false, "corners": 14, "padding": 16},
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "hudColor", "type": "color", "label": "HUD colour", "default": "#62f5a4ff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#b4f9d2ff", "section": "COLORS"},
+    {"key": "hudClimb.font", "type": "choice", "label": "Font", "default": "B612", "section": "TEXT"},
+    {"key": "hudClimb.valueSize", "type": "number", "label": "Value size", "default": 38,
+      "min": 16, "max": 160, "step": 2, "section": "TEXT"},
+    {"key": "hudClimb.labelSize", "type": "number", "label": "Label size", "default": 20,
+      "min": 12, "max": 60, "step": 1, "section": "TEXT"},
+    {"group": "limits"},
+    {"key": "hudClimb.height", "type": "number", "label": "Height", "default": 200,
+      "min": 100, "max": 600, "step": 10, "section": "LAYOUT"},
+    {"key": "hudClimb.down", "type": "color", "label": "Downwards", "default": "#ffc857ff", "section": "COLORS"},
+    {"key": "hudClimb.side", "type": "choice", "label": "Value side",
+      "default": [{"for": {"right": true}, "is": "Left"}, {"is": "Right"}],
+      "options": ["Left", "Right"], "section": "LAYOUT"},
+    {"key": "hudClimb.divisions", "type": "number", "label": "Marks on each side", "default": 5,
+      "min": 1, "max": 10, "step": 1, "section": "SCALE"},
+    {"key": "hudClimb.numbers", "type": "flag", "label": "Scale numbers", "default": true, "section": "SCALE"},
+    {"key": "hudClimb.barWidth", "type": "number", "label": "Bar width", "default": 8,
+      "min": 2, "max": 30, "step": 1, "section": "DETAILS"},
+    {"key": "lineWidth", "type": "number", "label": "Line width", "default": 3,
+      "min": 1, "max": 12, "step": 1, "section": "DETAILS"}
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "hudClimb.labelSize"]},
+    {"when": {"any": ["$showLabel", "unitShown"]}, "settings": ["labelColor"]}
+  ],
+  "content": {
+    "part": "column",
+    "align": {"opposite": "$hudClimb.side"},
+    "parts": [
+      {"part": "text", "show": "LABEL", "when": "$showLabel", "gap": 12, "font": "$hudClimb.font",
+          "size": "$hudClimb.labelSize", "spacing": 0.05, "color": "$labelColor"},
+      {"part": "row", "gap": 12, "vertical": "Middle", "reversed": {"$hudClimb.side": "Left"}, "parts": [
+        {"part": "group", "when": "$hudClimb.numbers", "height": "$hudClimb.height",
+          "width": {"widthOf": "SCALE_ENDS", "font": "$hudClimb.font", "size": 21},
+          "mirrored": {"$hudClimb.side": "Left"}, "parts": [
+          {"part": "text", "show": "MAXIMUM", "x": {"widthOf": "SCALE_ENDS", "font": "$hudClimb.font", "size": 21},
+            "align": "Right", "middle": true, "font": "$hudClimb.font", "size": 21, "color": "$labelColor"},
+          {"part": "text", "show": "MINIMUM", "x": {"widthOf": "SCALE_ENDS", "font": "$hudClimb.font", "size": 21},
+            "y": "$hudClimb.height", "align": "Right", "middle": true, "font": "$hudClimb.font", "size": 21,
+            "color": "$labelColor"}
+        ]},
+        {"part": "group", "width": {"setting": "$hudClimb.barWidth", "plus": 16}, "height": "$hudClimb.height",
+          "mirrored": {"$hudClimb.side": "Left"}, "parts": [
+          {"part": "ruler", "x": "$hudClimb.barWidth", "upright": true, "length": "$hudClimb.height",
+            "divisions": {"setting": "$hudClimb.divisions", "times": 2}, "color": "$hudColor",
+            "main": {"from": 0, "to": 8, "width": "$lineWidth"}, "ends": {"from": 0, "to": 16, "width": "$lineWidth"}},
+          {"part": "line", "x": "$hudClimb.barWidth", "toY": "$hudClimb.height", "width": "$lineWidth",
+            "color": "$hudColor"},
+          {"part": "atValue", "upright": true, "length": "$hudClimb.height", "fromZero": true, "atStart": true,
+            "content": {"part": "line", "toX": {"setting": "$hudClimb.barWidth", "plus": 16},
+              "width": {"setting": "$lineWidth", "plus": 1}, "color": "$hudColor"}},
+          {"part": "bar", "upright": true, "width": "$hudClimb.barWidth", "height": "$hudClimb.height", "fromZero": true,
+            "color": {"color": "$hudClimb.down", "when": {"value": "NEGATIVE"}, "otherwise": "$hudColor"}}
+        ]},
+        {"part": "atValue", "upright": true, "length": "$hudClimb.height", "fromZero": true, "withEnds": true,
+          "stays": true, "content": {"part": "row", "gap": 12, "vertical": "Middle",
+            "reversed": {"$hudClimb.side": "Left"}, "parts": [
+            {"part": "group", "width": 12, "mirrored": {"$hudClimb.side": "Left"}, "parts": [
+              {"part": "pointer", "when": {"value": "KNOWN"}, "size": 12, "angle": -90, "color": {"color": "$hudClimb.down", "when": {"value": "NEGATIVE"}, "otherwise": "$hudColor"}}
+            ]},
+            {"part": "text", "show": "VALUE", "font": "$hudClimb.font", "size": "$hudClimb.valueSize", "color": "$hudColor",
+          "reserve": "USUAL", "align": {"opposite": "$hudClimb.side"},
+          "unit": {"size": 0.5, "least": 20, "gap": {"setting": "$hudClimb.valueSize", "times": 0.16}, "joinDegrees": true,
+            "color": "$labelColor"}}
+          ]}}
+      ]}
+    ]
+  }
+}

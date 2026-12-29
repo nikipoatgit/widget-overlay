@@ -3,7 +3,8 @@
 ## What the automatic tests cover
 
 `./gradlew test` checks parsers, time series, project files, settings, widget placement, all styles, the video reader and
-the export of small clips it creates itself. `ArchitectureTest` checks the packages.
+the export of small clips it creates itself. `ArchitectureTest` checks the packages, and
+`PublishedWidgetsTest` the widgets in the folder `widgets`.
 
 **The user interface has no automatic tests.** Mouse, keyboard, playback and sound must be tried by hand with the lists
 below.
@@ -32,6 +33,8 @@ fix it. Name tests after what should happen, such as `failedSavingKeepsTheOldFil
 | Video or sound | Seek to several places, play to the end, trim, mute. Try a phone video that is stored rotated |
 | Project file | Save, close, open. Open a project of the last release |
 | Export | One export with the graphics card and one with the processor. Check the length, sound at the end, and widgets against the editor |
+| Looking for updates | Set `version` to `0.9.0` for a moment and start the app: the bell appears and opens the download page. Without internet, and with the setting off, nothing appears |
+| Download of widgets | Publish a widget on a test address: the bell offers it, and after the click it is in the gallery of the open project and still there after a restart. Without internet, the panel says that it failed |
 | Page or theme | Smallest window size, keyboard only, long file names |
 
 ## Before a release

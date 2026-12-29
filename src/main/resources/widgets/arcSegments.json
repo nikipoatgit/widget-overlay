@@ -1,0 +1,62 @@
+{
+  "format": 1,
+  "id": "arcSegments",
+  "version": 1,
+  "name": "Segmented arc",
+  "category": "ARC",
+  "kinds": ["BATTERY", "SIGNAL"],
+  "panel": {"shown": false, "color": "#0f172a99", "round": false, "corners": 14, "padding": 16},
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#fffffff0", "section": "COLORS"},
+    {"key": "arcSegments.font", "type": "choice", "label": "Font", "default": "Outfit", "section": "TEXT"},
+    {"key": "arcSegments.valueSize", "type": "number", "label": "Value size", "default": 60, "min": 16, "max": 120,
+      "step": 2, "section": "TEXT"},
+    {"key": "arcSegments.labelSize", "type": "number", "label": "Label size", "default": 18, "min": 10, "max": 60,
+      "step": 1, "section": "TEXT"},
+    {"group": "limits"},
+    {"group": "levelColors", "good": "#34d399ff", "warning": "#fbbf24ff", "bad": "#f87171ff"},
+    {"key": "track", "type": "color", "label": "Unfilled part", "default": "#ffffff61", "section": "COLORS"},
+    {"key": "arcSegments.iconColor", "type": "color", "label": "Icon", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "arcSegments.thickness", "type": "number", "label": "Arc width", "default": 16, "min": 4, "max": 40,
+      "step": 2, "section": "DETAILS"},
+    {"key": "arcSegments.cells", "type": "number", "label": "Number of cells", "default": 10, "min": 2, "max": 30,
+      "step": 1, "section": "DETAILS"},
+    {"key": "arcSegments.gap", "type": "number", "label": "Gap between cells", "default": 8, "min": 1, "max": 12,
+      "step": 1, "section": "DETAILS"},
+    {"key": "arcSegments.sweep", "type": "number", "label": "Arc length (°)", "default": 240, "min": 90, "max": 330,
+      "step": 10, "section": "DETAILS"},
+    {"key": "arcSegments.icon", "type": "flag", "label": "Icon", "default": true, "section": "DETAILS"}
+  ],
+  "applies": [
+    {"when": "$arcSegments.icon", "settings": ["arcSegments.iconColor"]},
+    {"when": "$showLabel", "settings": ["label", "labelColor", "arcSegments.labelSize"]}
+  ],
+  "content": {"part": "group", "width": 208,
+    "height": {"setting": {"arc": "HEIGHT", "radius": 104, "sweep": "$arcSegments.sweep"}, "plus": 4, "atLeast": 194},
+    "parts": [
+      {"part": "arcSegments", "x": 104, "y": 104, "count": "$arcSegments.cells", "gap": "$arcSegments.gap",
+        "radius": {"setting": "$arcSegments.thickness", "times": -0.5, "plus": 104},
+        "start": {"setting": "$arcSegments.sweep", "times": -0.5}, "sweep": "$arcSegments.sweep",
+        "width": "$arcSegments.thickness", "color": {"of": "LEVEL"}, "track": "$track"},
+      {"part": "icon", "when": "$arcSegments.icon", "x": 86,
+        "y": {"setting": {"when": {"any": ["unitShown", {"not": "$arcSegments.icon"}]}, "number": 106, "otherwise": 114},
+          "plus": [
+            {"setting": {"capitalsOf": "$arcSegments.valueSize", "font": "$arcSegments.font"}, "times": -0.5},
+            -46
+          ]},
+        "size": 36, "color": "$arcSegments.iconColor"},
+      {"part": "text", "show": "VALUE", "x": 104,
+        "y": {"when": {"any": ["unitShown", {"not": "$arcSegments.icon"}]}, "number": 106, "otherwise": 114},
+        "align": "Center", "middle": true, "room": {"setting": "$arcSegments.thickness", "times": -2, "plus": 184},
+        "font": "$arcSegments.font", "size": "$arcSegments.valueSize", "color": "$textColor", "degrees": "HANGING"},
+      {"part": "text", "show": "UNIT", "when": "unitShown", "x": 104, "y": 148, "align": "Center", "middle": true,
+        "font": "$arcSegments.font", "size": {"setting": "$arcSegments.valueSize", "times": 0.42},
+        "color": "$textColor"},
+      {"part": "text", "show": "LABEL", "when": "$showLabel", "x": 104, "y": 186, "align": "Center", "middle": true,
+        "room": 148, "font": "$arcSegments.font", "size": "$arcSegments.labelSize", "spacing": 0.05,
+        "color": "$labelColor"}
+    ]}
+}

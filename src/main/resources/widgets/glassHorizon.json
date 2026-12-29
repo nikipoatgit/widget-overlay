@@ -1,0 +1,44 @@
+{
+  "format": 1,
+  "id": "glassHorizon",
+  "version": 1,
+  "name": "Glass horizon",
+  "category": "GLASS",
+  "kinds": ["ATTITUDE"],
+  "panel": {"shown": true, "color": "#10151e99", "round": true, "corners": 0, "padding": 26},
+  "flip": false,
+  "settings": [
+    {"key": "glassHorizon.sky", "type": "color", "label": "Sky", "default": "#8ad4ff4d", "section": "COLORS"},
+    {"key": "glassHorizon.ground", "type": "color", "label": "Ground", "default": "#0a0e1466", "section": "COLORS"},
+    {"key": "glassHorizon.lines", "type": "color", "label": "Horizon and scales", "default": "#ffffffff",
+      "section": "COLORS"},
+    {"key": "glassHorizon.aircraft", "type": "color", "label": "Aircraft", "default": "#ffc65cff",
+      "section": "COLORS"},
+    {"key": "glassHorizon.aircraftSize", "type": "number", "label": "Aircraft size", "default": 190, "min": 60,
+      "max": 300, "step": 10, "section": "DETAILS"},
+    {"key": "glassHorizon.pitchLine", "type": "number", "label": "Pitch line length", "default": 90, "min": 20,
+      "max": 200, "step": 10, "section": "DETAILS"},
+    {"group": "glass"},
+    {"group": "attitude"}
+  ],
+  "applies": [],
+  "content": {"part": "group", "width": 328, "height": 328,
+    "parts": [
+      {"part": "group", "x": 164, "y": 164,
+        "parts": [
+          {"part": "horizon", "width": 328, "height": 328, "range": "$pitchRange", "sky": "$glassHorizon.sky",
+            "ground": "$glassHorizon.ground", "line": "$glassHorizon.lines", "lineWidth": "$lineWidth",
+            "cut": false},
+          {"part": "pitchLines", "height": 328, "range": "$pitchRange",
+            "length": {"setting": "$glassHorizon.pitchLine", "times": 0.5}, "reach": 102, "numberSize": 20,
+            "color": "$glassHorizon.lines"},
+          {"part": "rollScale", "when": "$rollScale", "radius": 184, "end": 60,
+            "color": {"color": "$glassHorizon.lines", "withoutValue": 0.4}, "pointer": "$glassHorizon.lines"},
+          {"part": "aircraft", "width": "$glassHorizon.aircraftSize",
+            "lineWidth": {"setting": "$lineWidth", "times": 2},
+            "color": {"color": "$glassHorizon.aircraft", "withoutValue": 0.4}},
+          {"part": "text", "show": "VALUE", "when": {"value": "MISSING"}, "y": 101.68, "align": "Center",
+            "middle": true, "font": "Modern", "size": 48, "color": "$glassHorizon.lines"}
+        ]}
+    ]}
+}

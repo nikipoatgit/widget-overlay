@@ -72,8 +72,8 @@ public abstract class AttitudeStyle extends BaseStyle {
      * @param gap         empty space on each side of the middle
      * @param maxDistance how far from the middle lines may be
      */
-    protected static void paintPitchLines(Graphics2D g, StyleInput input, double unitsPerDegree, double halfLength,
-                                          double gap, double maxDistance, double textSize, Color color) {
+    public static void paintPitchLines(Graphics2D g, StyleInput input, double unitsPerDegree, double halfLength,
+                                       double gap, double maxDistance, double textSize, Color color) {
         if (AttitudeReading.attitude(input) == null) {
             return;
         }
@@ -131,8 +131,8 @@ public abstract class AttitudeStyle extends BaseStyle {
      *
      * @param end angle of the last mark on each side
      */
-    protected static void paintRollScale(Graphics2D g, StyleInput input, double radius, int end,
-                                         Color color, Color pointerColor) {
+    public static void paintRollScale(Graphics2D g, StyleInput input, double radius, int end,
+                                      Color color, Color pointerColor) {
         double width = input.get(LINE_WIDTH);
         for (int mark : ROLL_MARKS) {
             if (Math.abs(mark) > end) {
@@ -152,7 +152,7 @@ public abstract class AttitudeStyle extends BaseStyle {
     }
 
     /** Draws the fixed aircraft symbol at the origin. */
-    protected static void paintAircraft(Graphics2D g, double halfWidth, Color color, double width) {
+    public static void paintAircraft(Graphics2D g, double halfWidth, Color color, double width) {
         for (int side : new int[]{-1, 1}) {
             Path2D wing = new Path2D.Double();
             wing.moveTo(side * halfWidth, 0);

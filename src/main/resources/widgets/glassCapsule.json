@@ -1,0 +1,56 @@
+{
+  "format": 1,
+  "id": "glassCapsule",
+  "version": 1,
+  "name": "Icon capsule",
+  "category": "GLASS",
+  "kinds": ["NUMBER", "RANGE", "CLIMB", "BATTERY", "SIGNAL", "HEADING", "WIND_DIRECTION", "STATE"],
+  "panel": {"shown": true, "color": "#10151e99", "round": false, "corners": 42, "padding": 10},
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "glassCapsule.icon", "type": "flag", "label": "Show icon", "default": true, "section": "CONTENT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffd9", "section": "COLORS"},
+    {"key": "glassCapsule.valueSize", "type": "number", "label": "Value size", "default": 38, "min": 16, "max": 120,
+      "step": 2, "section": "TEXT"},
+    {"key": "glassCapsule.labelSize", "type": "number", "label": "Label size", "default": 18, "min": 10, "max": 60,
+      "step": 1, "section": "TEXT"},
+    {"key": "glassCapsule.circle", "type": "number", "label": "Icon circle size", "default": 64, "min": 30, "max": 160,
+      "step": 2, "section": "DETAILS"},
+    {"for": {"kinds": ["STATE"]}, "group": "stateColors", "neutral": "#e6ecf3ff", "automatic": "#8ad4ffff",
+      "good": "#5fdca6ff", "warning": "#ffc65cff", "bad": "#ff8b7bff"},
+    {"for": {"kinds": ["NUMBER", "RANGE", "CLIMB", "BATTERY", "SIGNAL", "HEADING", "WIND_DIRECTION"]}, "key": "accent",
+      "type": "color", "label": "Accent", "default": "#8ad4ffff", "section": "COLORS"},
+    {"key": "glassCapsule.font", "type": "choice", "label": "Font", "default": "Inter", "section": "TEXT"},
+    {"group": "glass"}
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "labelColor", "glassCapsule.labelSize"]},
+    {"when": "$glassCapsule.icon", "settings": ["glassCapsule.circle"]},
+    {"for": {"kinds": ["STATE"]}, "when": "$glassCapsule.icon",
+      "settings": ["neutralColor", "automaticColor", "goodColor", "warningColor", "badColor"]},
+    {"for": {"kinds": ["NUMBER", "RANGE", "CLIMB", "BATTERY", "SIGNAL", "HEADING", "WIND_DIRECTION"]},
+      "when": "$glassCapsule.icon", "settings": ["accent"]}
+  ],
+  "content": {"part": "row", "vertical": "Middle",
+    "parts": [
+      {"part": "icon", "when": "$glassCapsule.icon", "gap": 14,
+        "size": {"setting": "$glassCapsule.circle", "times": 0.56},
+        "color": [{"for": {"kinds": ["STATE"]}, "is": {"of": "STATE"}}, {"is": "$accent"}],
+        "disc": {"size": "$glassCapsule.circle",
+          "color": [
+            {"for": {"kinds": ["STATE"]}, "is": {"of": "STATE", "opacity": 0.22}},
+            {"is": {"color": "$accent", "opacity": 0.22}}
+          ]}},
+      {"part": "space", "when": {"not": "$glassCapsule.icon"}, "width": 18},
+      {"part": "column", "paddingY": 4,
+        "parts": [
+          {"part": "text", "show": "LABEL", "when": "$showLabel", "gap": 10, "font": "Caption",
+            "size": "$glassCapsule.labelSize", "color": "$labelColor"},
+          {"part": "text", "show": "VALUE", "font": "$glassCapsule.font", "size": "$glassCapsule.valueSize",
+            "color": "$textColor", "unit": {"size": 0.52, "gapShare": 0.14, "joinDegrees": true}}
+        ]},
+      {"part": "space", "width": 18}
+    ]}
+}

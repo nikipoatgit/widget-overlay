@@ -1,0 +1,115 @@
+{
+  "format": 1,
+  "id": "cardBadge",
+  "version": 1,
+  "name": "Icon card",
+  "category": "CARDS",
+  "kinds": ["NUMBER", "RANGE", "CLIMB", "BATTERY", "SIGNAL", "WIND_DIRECTION"],
+  "panel": {"shown": true, "color": "#e8f0f3eb", "round": false, "corners": 20, "padding": 20},
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "cardBadge.width", "type": "number", "label": "Card width", "default": 250, "min": 120, "max": 900,
+      "step": 10, "section": "LAYOUT"},
+    {"key": "cardBadge.height", "type": "number", "label": "Card height", "default": 96, "min": 60, "max": 400,
+      "step": 10, "section": "LAYOUT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#15212cff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#465663ff", "section": "COLORS"},
+    {"key": "cardBadge.font", "type": "choice", "label": "Font", "default": "Outfit", "section": "TEXT"},
+    {"key": "cardBadge.valueSize", "type": "number", "label": "Largest value size", "default": 50, "min": 16,
+      "max": 200, "step": 2, "section": "TEXT"},
+    {"key": "cardBadge.labelSize", "type": "number", "label": "Label size", "default": 19, "min": 10, "max": 60,
+      "step": 1, "section": "TEXT"},
+    {"key": "cardBadge.badgeSize", "type": "number", "label": "Badge size", "default": 76, "min": 30, "max": 160,
+      "step": 2, "section": "DETAILS"},
+    {"for": {"kinds": ["NUMBER", "CLIMB", "WIND_DIRECTION"]}, "key": "accent", "type": "color", "label": "Accent",
+      "default": "#0d7f97ff", "section": "COLORS"},
+    {"for": {"kinds": ["RANGE", "BATTERY", "SIGNAL"]}, "group": "limits"},
+    {"for": {"kinds": ["RANGE"]}, "key": "accent", "type": "color", "label": "Accent", "default": "#0d7f97ff",
+      "section": "COLORS"},
+    {"for": {"kinds": ["BATTERY", "SIGNAL"]}, "group": "levelColors", "good": "#15805dff", "warning": "#b45f06ff",
+      "bad": "#c0364cff"},
+    {"for": {"kinds": ["RANGE", "BATTERY", "SIGNAL"]}, "key": "track", "type": "color", "label": "Unfilled part",
+      "default": "#15212c38", "section": "COLORS"},
+    {"for": {"kinds": ["RANGE", "BATTERY", "SIGNAL"]}, "key": "cardBadge.ring", "type": "flag",
+      "label": "Show level ring", "default": true, "section": "CONTENT"},
+    {"for": {"kinds": ["RANGE", "BATTERY", "SIGNAL"]}, "key": "cardBadge.ringWidth", "type": "number",
+      "label": "Ring width", "default": 6, "min": 2, "max": 20, "step": 1, "section": "DETAILS"}
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "cardBadge.labelSize"]},
+    {"when": {"any": ["$showLabel", "anyUnit"]}, "settings": ["labelColor"]},
+    {"for": {"kinds": ["RANGE", "BATTERY", "SIGNAL"]}, "when": "$cardBadge.ring",
+      "settings": ["cardBadge.ringWidth", "track"]}
+  ],
+  "content": {"part": "row", "width": "$cardBadge.width", "height": "$cardBadge.height", "vertical": "Middle", "gap": 18,
+    "parts": [
+      {"part": "layers",
+        "width": {"setting": "$cardBadge.badgeSize",
+          "atMost": {"setting": "$cardBadge.height", "atMost": {"setting": "$cardBadge.width", "times": 0.5}}},
+        "height": {"setting": "$cardBadge.badgeSize",
+          "atMost": {"setting": "$cardBadge.height", "atMost": {"setting": "$cardBadge.width", "times": 0.5}}},
+        "parts": [
+          {"for": {"kinds": ["RANGE", "BATTERY", "SIGNAL"]}, "part": "ellipse", "when": "$cardBadge.ring",
+            "line": "$cardBadge.ringWidth", "color": "$track"},
+          {"for": {"kinds": ["RANGE", "BATTERY", "SIGNAL"]}, "part": "arc", "align": "Center", "vertical": "Middle",
+            "when": {"all": ["$cardBadge.ring", {"filled": {"above": 0, "missingAsZero": true}}]},
+            "radius": {"setting": {"setting": "$cardBadge.badgeSize",
+                "atMost": {"setting": "$cardBadge.height", "atMost": {"setting": "$cardBadge.width", "times": 0.5}}},
+              "times": 0.5, "plus": {"setting": "$cardBadge.ringWidth", "times": -0.5}},
+            "start": 0, "sweep": 360, "width": "$cardBadge.ringWidth", "round": true,
+            "filled": {"missingAsZero": true},
+            "color": [
+              {"for": {"kinds": ["BATTERY", "SIGNAL"]},
+                "is": {"when": {"value": "KNOWN"}, "of": "LEVEL", "otherwise": "$track"}},
+              {"for": {"kinds": ["RANGE"]},
+                "is": {"when": {"value": "KNOWN"}, "color": "$accent", "otherwise": "$track"}},
+              {"is": "$accent"}
+            ]},
+          {"part": "layers", "fill": true,
+            "paddingX": [
+              {"for": {"kinds": ["RANGE", "BATTERY", "SIGNAL"]},
+                "is": {"when": "$cardBadge.ring", "number": {"setting": "$cardBadge.ringWidth", "plus": 4},
+                  "otherwise": 0}},
+              {"is": 0}
+            ],
+            "paddingY": [
+              {"for": {"kinds": ["RANGE", "BATTERY", "SIGNAL"]},
+                "is": {"when": "$cardBadge.ring", "number": {"setting": "$cardBadge.ringWidth", "plus": 4},
+                  "otherwise": 0}},
+              {"is": 0}
+            ],
+            "parts": [
+              {"part": "ellipse",
+                "color": [
+                  {"for": {"kinds": ["BATTERY", "SIGNAL"]},
+                    "is": {"when": {"value": "KNOWN"}, "of": "LEVEL", "opacity": 0.16,
+                      "otherwise": {"color": "$track", "opacity": 0.16}}},
+                  {"for": {"kinds": ["RANGE"]},
+                    "is": {"when": {"value": "KNOWN"}, "color": "$accent", "opacity": 0.16,
+                      "otherwise": {"color": "$track", "opacity": 0.16}}},
+                  {"is": {"color": "$accent", "opacity": 0.16}}
+                ]},
+              {"part": "icon", "align": "Center", "vertical": "Middle", "share": 0.625,
+                "color": [
+                  {"for": {"kinds": ["BATTERY", "SIGNAL"]},
+                    "is": {"when": {"value": "KNOWN"}, "of": "LEVEL", "otherwise": "$track"}},
+                  {"for": {"kinds": ["RANGE"]},
+                    "is": {"when": {"value": "KNOWN"}, "color": "$accent", "otherwise": "$track"}},
+                  {"is": "$accent"}
+                ]}
+            ]}
+        ]},
+      {"part": "column", "grow": true, "fill": true, "height": {"setting": "$cardBadge.height", "atMost": 72},
+        "parts": [
+          {"part": "text", "show": "LABEL", "when": "$showLabel", "fit": true, "gap": 10, "keepHeight": true,
+            "font": "$cardBadge.font", "size": "$cardBadge.labelSize", "spacing": 0.03, "color": "$labelColor"},
+          {"part": "text", "show": "VALUE", "grow": true, "vertical": "Bottom", "font": "$cardBadge.font",
+            "size": "$cardBadge.valueSize", "spacing": -0.03, "color": "$textColor", "fit": true, "leastHeight": 12,
+            "digitShift": 0.045,
+            "reserve": [{"for": {"kinds": ["RANGE", "BATTERY", "SIGNAL"]}, "is": "SCALE"}, {"is": "NOTHING"}],
+            "unit": {"size": 0.48, "gap": {"setting": "$cardBadge.valueSize", "times": 0.12}, "spacing": 0,
+              "joinDegrees": true, "reserved": false, "color": "$labelColor"}}
+        ]}
+    ]}
+}

@@ -1,0 +1,80 @@
+{
+  "format": 1,
+  "id": "racingTag",
+  "version": 1,
+  "name": "Slanted tag",
+  "category": "RACING",
+  "kinds": ["STATE"],
+  "panel": {"shown": true, "color": "#0f1218b3", "round": false, "corners": 4, "padding": 0},
+  "panelSlant": "$racing.slant",
+  "settings": [
+    {"group": "reading"},
+    {
+      "group": "stateColors", "neutral": "#eef1f5ff", "automatic": "#8fd3ffff", "good": "#4ade80ff",
+      "warning": "#ffc933ff", "bad": "#ff5148ff"
+    },
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "racingTag.icon", "type": "flag", "label": "Show icon", "default": true, "section": "CONTENT"},
+    {
+      "key": "racingTag.height", "type": "number", "label": "Height", "default": 70, "min": 40, "max": 160, "step": 2,
+      "section": "LAYOUT"
+    },
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffcc", "section": "COLORS"},
+    {"key": "racingTag.iconColor", "type": "color", "label": "Icon", "default": "#14161bff", "section": "COLORS"},
+    {
+      "key": "racingTag.textSize", "type": "number", "label": "Text size", "default": 42, "min": 16, "max": 120,
+      "step": 2, "section": "TEXT"
+    },
+    {
+      "key": "racing.labelSize", "type": "number", "label": "Label size", "default": 19, "min": 12, "max": 60,
+      "step": 1, "section": "TEXT"
+    },
+    {"key": "racing.font", "type": "choice", "label": "Font", "default": "Condensed", "section": "TEXT"},
+    {
+      "key": "racing.slant", "type": "number", "label": "Slant (°)", "default": 11, "min": 0, "max": 25, "step": 1,
+      "section": "LAYOUT"
+    }
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "racing.labelSize", "labelColor"]},
+    {"when": "$racingTag.icon", "settings": ["racingTag.iconColor"]}
+  ],
+  "content": {
+    "part": "slanted", "angle": "$racing.slant",
+    "content": {
+      "part": "row", "height": "$racingTag.height", "vertical": "Middle",
+      "parts": [
+        {
+          "part": "layers",
+          "width": {"when": "$racingTag.icon", "number": {"setting": "$racingTag.height", "times": 0.94}, "otherwise": 12},
+          "gap": 16, "height": "$racingTag.height", "align": "Center", "vertical": "Middle",
+          "parts": [
+            {"part": "rectangle", "color": {"of": "STATE"}},
+            {
+              "part": "slanted", "when": "$racingTag.icon", "angle": {"setting": "$racing.slant", "times": -1},
+              "content": {
+                "part": "icon", "size": {"setting": "$racingTag.height", "times": 0.6},
+                "color": "$racingTag.iconColor"
+              }
+            }
+          ]
+        },
+        {
+          "part": "column", "gap": 0,
+          "parts": [
+            {
+              "part": "text", "show": "LABEL", "when": "$showLabel", "keepHeight": true, "font": "Caption",
+              "size": "$racing.labelSize", "color": "$labelColor", "gap": 9
+            },
+            {
+              "part": "text", "show": "VALUE", "gap": 0, "font": "$racing.font", "size": "$racingTag.textSize",
+              "color": "$textColor"
+            }
+          ]
+        },
+        {"part": "space", "width": 20, "height": "$racingTag.height"}
+      ]
+    }
+  }
+}

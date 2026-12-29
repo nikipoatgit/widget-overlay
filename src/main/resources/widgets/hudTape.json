@@ -1,0 +1,129 @@
+{
+  "format": 1,
+  "id": "hudTape",
+  "version": 1,
+  "name": "Sliding scale",
+  "category": "HUD",
+  "kinds": ["RANGE"],
+  "panel": {"shown": false, "color": "#0f172a99", "round": false, "corners": 14, "padding": 16},
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "hudColor", "type": "color", "label": "HUD colour", "default": "#62f5a4ff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#b4f9d2ff", "section": "COLORS"},
+    {"key": "hudTape.font", "type": "choice", "label": "Font", "default": "B612", "section": "TEXT"},
+    {
+      "key": "hudTape.valueSize", "type": "number", "label": "Value size", "default": 42, "min": 16, "max": 160,
+      "step": 2, "section": "TEXT"
+    },
+    {
+      "key": "hudTape.labelSize", "type": "number", "label": "Label size", "default": 20, "min": 12, "max": 60,
+      "step": 1, "section": "TEXT"
+    },
+    {
+      "key": "hudTape.width", "type": "number", "label": "Width", "default": 210, "min": 120, "max": 400, "step": 10,
+      "section": "LAYOUT"
+    },
+    {
+      "key": "hudTape.height", "type": "number", "label": "Height", "default": 460, "min": 200, "max": 1000,
+      "step": 20, "section": "LAYOUT"
+    },
+    {
+      "key": "hudTape.side", "type": "choice", "label": "Scale side",
+      "default": [{"for": {"right": true}, "is": "Left"}, {"is": "Right"}], "options": ["Left", "Right"],
+      "section": "LAYOUT"
+    },
+    {
+      "key": "hudTape.range", "type": "number", "label": "Visible range", "default": {"subject": "step", "times": 4},
+      "min": 1, "max": 10000, "step": 10, "section": "SCALE", "followsUnit": true
+    },
+    {
+      "key": "hudTape.step", "type": "number", "label": "Number every", "default": {"subject": "step"}, "min": 1,
+      "max": 10000, "step": 5, "section": "SCALE", "followsUnit": true
+    },
+    {
+      "key": "hudTape.lowest", "type": "number", "label": "Scale starts at",
+      "default": [{"for": {"icon": "ALTITUDE"}, "is": -1000}, {"is": {"subject": "min"}}], "min": -100000,
+      "max": 100000, "step": 10, "section": "SCALE", "followsUnit": true
+    },
+    {
+      "key": "hudTape.divisions", "type": "number", "label": "Marks per number", "default": 5, "min": 1, "max": 10,
+      "step": 1, "section": "SCALE"
+    },
+    {"key": "hudTape.numbers", "type": "flag", "label": "Scale numbers", "default": true, "section": "SCALE"},
+    {
+      "key": "hudTape.numberSize", "type": "number", "label": "Scale number size", "default": 25, "min": 14,
+      "max": 60, "step": 2, "section": "TEXT"
+    },
+    {
+      "key": "lineWidth", "type": "number", "label": "Line width", "default": 3, "min": 1, "max": 12, "step": 1,
+      "section": "DETAILS"
+    }
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "hudTape.labelSize"]},
+    {"when": {"any": ["$showLabel", "unitShown"]}, "settings": ["labelColor"]},
+    {"when": "$hudTape.numbers", "settings": ["hudTape.numberSize"]}
+  ],
+  "content": {
+    "part": "column", "align": {"opposite": "$hudTape.side"},
+    "parts": [
+      {
+        "part": "layers", "when": {"all": ["$showLabel", "labelFilled"]},
+        "height": {"capitalsOf": "$hudTape.labelSize", "font": "$hudTape.font"},
+        "parts": [
+          {
+            "part": "text", "show": "LABEL", "when": "$showLabel", "font": "$hudTape.font",
+            "size": "$hudTape.labelSize", "spacing": 0.05, "color": "$labelColor", "room": "$hudTape.width"
+          }
+        ],
+        "gap": 12
+      },
+      {
+        "part": "group", "gap": 12, "width": "$hudTape.width", "height": "$hudTape.height",
+        "parts": [
+          {
+            "part": "group", "width": "$hudTape.width", "mirrored": {"$hudTape.side": "Left"},
+            "parts": [
+              {
+                "part": "slidingScale", "upright": true, "length": "$hudTape.height", "range": "$hudTape.range",
+                "step": "$hudTape.step", "divisions": "$hudTape.divisions",
+                "leastDistance": {"setting": "$hudTape.numberSize", "times": 1.4}, "lowest": "$hudTape.lowest",
+                "belowZero": true, "tick": 24, "smallTick": 0.5, "tickWidth": "$lineWidth", "roundEnds": true,
+                "fadeOfHalf": 0.3, "color": "$hudColor",
+                "numbers": {
+                  "when": "$hudTape.numbers", "at": 38, "font": "$hudTape.font", "size": "$hudTape.numberSize",
+                  "free": 35, "over": 12
+                },
+                "x": "$hudTape.width", "y": {"setting": "$hudTape.height", "times": 0.5}
+              },
+              {
+                "part": "openFrame", "x": 0, "y": {"setting": "$hudTape.height", "times": 0.5, "plus": -31},
+                "width": {"setting": "$hudTape.width", "times": 1, "plus": -40}, "height": 62, "arm": 16,
+                "tip": "Right", "line": "$lineWidth", "color": "$hudColor"
+              }
+            ]
+          },
+          {
+            "part": "text", "show": "VALUE", "closer": true, "font": "$hudTape.font", "size": "$hudTape.valueSize",
+            "color": "$hudColor", "reserve": "USUAL", "room": {"setting": "$hudTape.width", "times": 1, "plus": -68},
+            "spare": 0.02,
+            "x": {
+              "setting": "$hudTape.width", "times": 0.5,
+              "plus": {"when": {"$hudTape.side": "Right"}, "number": -20, "otherwise": 20}
+            },
+            "y": {"setting": "$hudTape.height", "times": 0.5}, "align": "Center", "middle": true,
+            "unit": {
+              "size": 0.5, "least": 20, "gapShare": 0.16, "joinDegrees": true, "color": "$labelColor",
+              "balanced": true
+            }
+          }
+        ]
+      },
+      {
+        "part": "space", "when": {"all": ["$showLabel", "labelFilled"]}, "textSize": "$hudTape.labelSize",
+        "font": "$hudTape.font"
+      }
+    ]
+  }
+}

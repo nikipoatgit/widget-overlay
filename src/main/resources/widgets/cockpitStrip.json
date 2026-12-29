@@ -1,0 +1,71 @@
+{
+  "format": 1,
+  "id": "cockpitStrip",
+  "version": 1,
+  "name": "Engine strip",
+  "category": "COCKPIT",
+  "kinds": ["RANGE", "BATTERY", "SIGNAL"],
+  "panel": {"shown": true, "color": "#0b121bb3", "round": false, "corners": 8, "padding": 12},
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffd0", "section": "COLORS"},
+    {"key": "cockpitStrip.font", "type": "choice", "label": "Font", "default": "B612", "section": "TEXT"},
+    {"group": "limits"},
+    {"for": {"kinds": ["RANGE"]}, "key": "accent", "type": "color", "label": "Accent", "default": "#6fd6ecff",
+      "section": "COLORS"},
+    {"for": {"kinds": ["BATTERY", "SIGNAL"]}, "group": "levelColors", "good": "#6cc88cff", "warning": "#f2b544ff",
+      "bad": "#f28072ff"},
+    {"key": "cockpitStrip.width", "type": "number", "label": "Width", "default": 260, "min": 160, "max": 1000,
+      "step": 10, "section": "LAYOUT"},
+    {"key": "cockpitStrip.valueSize", "type": "number", "label": "Value size", "default": 32, "min": 16, "max": 40,
+      "step": 2, "section": "TEXT"},
+    {"key": "cockpitStrip.pointer", "type": "color", "label": "Pointer", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "cockpitStrip.pointerSize", "type": "number", "label": "Pointer size", "default": 17, "min": 8,
+      "max": 30, "step": 1, "section": "DETAILS"},
+    {"key": "cockpitStrip.thickness", "type": "number", "label": "Scale thickness", "default": 8, "min": 2,
+      "max": 24, "step": 1, "section": "DETAILS"},
+    {"key": "cockpitStrip.divisions", "type": "number", "label": "Scale divisions", "default": 4, "min": 1,
+      "max": 20, "step": 1, "section": "SCALE"},
+    {"key": "cockpitStrip.marks", "type": "flag", "label": "Scale marks", "default": true, "section": "DETAILS"},
+    {"for": {"kinds": ["RANGE"]}, "key": "track", "type": "color", "label": "Unfilled part", "default": "#ffffff59",
+      "section": "COLORS"}
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label"]},
+    {"when": "$cockpitStrip.marks", "settings": ["cockpitStrip.divisions"]}
+  ],
+  "content": {
+    "part": "group", "width": "$cockpitStrip.width", "height": 65,
+    "parts": [
+      {"part": "row", "y": 25, "width": "$cockpitStrip.width", "height": 25, "vertical": "Bottom", "gap": 12,
+        "parts": [
+          {"part": "layers", "grow": true, "fill": true, "vertical": "Bottom",
+            "parts": [
+              {"part": "text", "show": "LABEL", "when": "$showLabel", "fit": true, "font": "Caption", "size": 20,
+                "color": "$labelColor"}
+            ]},
+          {"part": "text", "show": "VALUE", "align": "Right",
+            "room": {"setting": "$cockpitStrip.width", "times": 0.5}, "reservedText": "88.8",
+            "reserve": "DIGITS", "sizeOnly": true,
+            "unit": {"font": "Caption", "ownSize": 21, "room": {"setting": "$cockpitStrip.width", "times": 0.2},
+              "fits": false, "gap": 6, "color": "$labelColor"},
+            "font": "$cockpitStrip.font", "size": "$cockpitStrip.valueSize", "color": "$textColor"}
+        ]},
+      {"for": {"kinds": ["BATTERY", "SIGNAL"]}, "part": "levelBands",
+        "y": {"setting": "$cockpitStrip.thickness", "times": -0.5, "plus": 51}, "width": "$cockpitStrip.width",
+        "height": "$cockpitStrip.thickness", "gap": 2, "withoutValue": 0.4},
+      {"for": {"kinds": ["RANGE"]}, "part": "bar",
+        "y": {"setting": "$cockpitStrip.thickness", "times": -0.5, "plus": 51}, "width": "$cockpitStrip.width",
+        "height": "$cockpitStrip.thickness", "color": "$accent", "track": "$track"},
+      {"part": "ruler", "when": "$cockpitStrip.marks", "x": 1, "y": 51,
+        "length": {"setting": "$cockpitStrip.width", "plus": -2}, "divisions": "$cockpitStrip.divisions",
+        "main": {"from": {"setting": "$cockpitStrip.thickness", "times": 0.5, "plus": 3}, "to": 13, "width": 2},
+        "color": "$labelColor"},
+      {"part": "atValue", "y": {"setting": "$cockpitStrip.thickness", "times": 0.5, "plus": 50},
+        "length": "$cockpitStrip.width",
+        "content": {"part": "pointer", "size": "$cockpitStrip.pointerSize", "angle": 180, "color": "$cockpitStrip.pointer"}}
+    ]
+  }
+}

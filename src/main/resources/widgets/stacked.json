@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "id": "stacked",
+  "version": 1,
+  "name": "Two lines",
+  "category": "MINIMAL",
+  "kinds": ["POSITION"],
+  "panel": {"shown": false, "color": "#0f172a99", "round": false, "corners": 14, "padding": 16},
+  "settings": [
+    {"group": "reading", "without": ["label"]},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "stacked.font", "type": "choice", "label": "Font", "default": "Inter", "section": "TEXT"},
+    {"key": "stacked.textSize", "type": "number", "label": "Text size", "default": 38, "min": 16, "max": 150,
+      "step": 2, "section": "TEXT"},
+    {"key": "stacked.rowGap", "type": "number", "label": "Space between lines", "default": 18, "min": 4, "max": 100,
+      "step": 2, "section": "TEXT"},
+    {"key": "stacked.line", "type": "flag", "label": "Show line", "default": true, "section": "CONTENT"},
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#f2d3a2ff", "section": "COLORS"},
+    {"key": "stacked.lineLength", "type": "number", "label": "Line length", "default": 40, "min": 4, "max": 600,
+      "step": 4, "section": "DETAILS"},
+    {"key": "stacked.lineWidth", "type": "number", "label": "Line thickness", "default": 5, "min": 1, "max": 30,
+      "step": 1, "section": "DETAILS"}
+  ],
+  "applies": [
+    {"when": "$stacked.line", "settings": ["accent", "stacked.lineLength", "stacked.lineWidth"]}
+  ],
+  "content": {"part": "column",
+    "parts": [
+      {"part": "rectangle", "when": "$stacked.line", "gap": 18, "width": "$stacked.lineLength",
+        "height": "$stacked.lineWidth", "color": "$accent"},
+      {"part": "text", "show": "ANGLE", "angle": "LATITUDE", "gap": "$stacked.rowGap", "align": "Right",
+        "font": "$stacked.font", "size": "$stacked.textSize", "color": "$textColor"},
+      {"part": "text", "show": "ANGLE", "angle": "LONGITUDE", "align": "Right", "font": "$stacked.font",
+        "size": "$stacked.textSize", "color": "$textColor"}
+    ]}
+}

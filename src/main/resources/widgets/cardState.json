@@ -1,0 +1,60 @@
+{
+  "format": 1,
+  "id": "cardState",
+  "version": 1,
+  "name": "State card",
+  "category": "CARDS",
+  "kinds": ["STATE"],
+  "panel": {"shown": true, "color": "#18222ee6", "round": false, "corners": 20, "padding": 20},
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "cardState.width", "type": "number", "label": "Card width", "default": 200,
+      "min": 120, "max": 900, "step": 10, "section": "LAYOUT"},
+    {"key": "cardState.height", "type": "number", "label": "Card height", "default": 96,
+      "min": 60, "max": 400, "step": 10, "section": "LAYOUT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#b4c0ccff", "section": "COLORS"},
+    {"key": "cardState.font", "type": "choice", "label": "Font", "default": "Outfit", "section": "TEXT"},
+    {"key": "cardState.valueSize", "type": "number", "label": "Largest value size", "default": 50,
+      "min": 16, "max": 200, "step": 2, "section": "TEXT"},
+    {"key": "cardState.labelSize", "type": "number", "label": "Label size", "default": 19,
+      "min": 10, "max": 60, "step": 1, "section": "TEXT"},
+    {"group": "stateColors", "neutral": "#cbd5e1ff", "automatic": "#4fc3d9ff", "good": "#34d399ff",
+      "warning": "#fbbf24ff", "bad": "#f87171ff"},
+    {"key": "cardState.iconColor", "type": "color", "label": "Icon", "default": "#18222eff", "section": "COLORS"},
+    {"key": "cardState.badgeSize", "type": "number", "label": "Badge size", "default": 44,
+      "min": 16, "max": 100, "step": 2, "section": "DETAILS"}
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "labelColor", "cardState.labelSize"]}
+  ],
+  "content": {
+    "part": "layers",
+    "width": "$cardState.width",
+    "height": "$cardState.height",
+    "parts": [
+      {"part": "layers", "align": "Right", "parts": [
+        {"part": "ellipse", "width": "$cardState.badgeSize", "height": "$cardState.badgeSize",
+          "color": {"of": "STATE"}},
+        {"part": "icon", "align": "Center", "vertical": "Middle",
+          "size": {"setting": "$cardState.badgeSize", "times": 0.56}, "color": "$cardState.iconColor"}
+      ]},
+      {"part": "column", "fill": true, "parts": [
+        {"part": "layers", "parts": [
+          {"part": "column", "when": "$showLabel", "parts": [
+            {"part": "text", "show": "LABEL", "keepHeight": true, "font": "$cardState.font",
+              "size": "$cardState.labelSize", "spacing": 0.03, "color": "$labelColor",
+              "room": {"setting": "$cardState.badgeSize", "times": -1, "plus": ["$cardState.width", -10],
+                "atLeast": 40}},
+            {"part": "space", "height": 10}
+          ]},
+          {"part": "space", "height": {"setting": "$cardState.badgeSize", "plus": 6}}
+        ]},
+        {"part": "text", "show": "VALUE", "grow": true, "fit": true, "leastHeight": 12, "vertical": "Bottom",
+          "font": "$cardState.font", "size": "$cardState.valueSize", "spacing": -0.03, "digitShift": 0.045,
+          "color": "$textColor"}
+      ]}
+    ]
+  }
+}

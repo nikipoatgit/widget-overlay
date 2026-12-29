@@ -1,0 +1,47 @@
+{
+  "format": 1,
+  "id": "glassSignal",
+  "version": 1,
+  "name": "Signal bars",
+  "category": "GLASS",
+  "kinds": ["SIGNAL"],
+  "panel": {"shown": true, "color": "#10151e99", "round": false, "corners": 24, "padding": 20},
+  "settings": [
+    {"group": "reading"},
+    {"group": "limits"},
+    {"key": "glassSignal.height", "type": "number", "label": "Bar height", "default": 56, "min": 30, "max": 160,
+      "step": 2, "section": "LAYOUT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffd9", "section": "COLORS"},
+    {"key": "track", "type": "color", "label": "Unfilled part", "default": "#ffffff47", "section": "COLORS"},
+    {"key": "glassSignal.valueSize", "type": "number", "label": "Value size", "default": 40, "min": 16, "max": 120,
+      "step": 2, "section": "TEXT"},
+    {"key": "glassSignal.bars", "type": "number", "label": "Number of bars", "default": 5, "min": 3, "max": 12,
+      "step": 1, "section": "DETAILS"},
+    {"key": "glassSignal.barWidth", "type": "number", "label": "Bar width", "default": 10, "min": 4, "max": 30,
+      "step": 1, "section": "DETAILS"},
+    {"key": "glassSignal.barGap", "type": "number", "label": "Gap between bars", "default": 6, "min": 2, "max": 30,
+      "step": 1, "section": "DETAILS"},
+    {"group": "levelColors", "good": "#5fdca6ff", "warning": "#ffc65cff", "bad": "#ff8b7bff"},
+    {"key": "glassSignal.font", "type": "choice", "label": "Font", "default": "Inter", "section": "TEXT"},
+    {"group": "glass"}
+  ],
+  "applies": [],
+  "content": {"part": "row", "vertical": "Middle",
+    "parts": [
+      {"part": "layers", "gap": 20,
+        "parts": [
+          {"part": "segments", "height": "$glassSignal.height", "count": "$glassSignal.bars",
+            "cell": "$glassSignal.barWidth", "gap": "$glassSignal.barGap", "first": 0.3,
+            "corners": {"setting": "$glassSignal.barWidth", "times": 0.4}, "last": "REACHED", "color": {"of": "LEVEL"},
+            "track": "$track"}
+        ]},
+      {"part": "column",
+        "parts": [
+          {"part": "text", "show": "LABEL", "gap": 11, "font": "Caption", "size": 18, "keepHeight": true,
+            "color": "$labelColor"},
+          {"part": "text", "show": "VALUE", "font": "$glassSignal.font", "size": "$glassSignal.valueSize",
+            "color": "$textColor", "unit": {"size": 0.52, "gapShare": 0.14, "joinDegrees": true}}
+        ]}
+    ]}
+}

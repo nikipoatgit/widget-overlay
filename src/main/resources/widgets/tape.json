@@ -1,0 +1,68 @@
+{
+  "format": 1,
+  "id": "tape",
+  "version": 1,
+  "name": "Moving tape",
+  "category": "COCKPIT",
+  "kinds": ["RANGE"],
+  "panel": {"shown": true, "color": "#0b121bb3", "round": false, "corners": 8, "padding": 0},
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffd0", "section": "COLORS"},
+    {"key": "tape.font", "type": "choice", "label": "Font", "default": "B612", "section": "TEXT"},
+    {"key": "tape.height", "type": "number", "label": "Height", "default": 430,
+      "min": 200, "max": 1000, "step": 10, "section": "LAYOUT"},
+    {"key": "tape.valueSize", "type": "number", "label": "Value size", "default": 42,
+      "min": 20, "max": 56, "step": 2, "section": "TEXT"},
+    {"key": "tape.numberSize", "type": "number", "label": "Scale number size", "default": 25,
+      "min": 14, "max": 40, "step": 1, "section": "TEXT"},
+    {"key": "tape.box", "type": "color", "label": "Value box", "default": "#05090fe6", "section": "COLORS"},
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#6fd6ecff", "section": "COLORS"},
+    {"key": "tape.range", "type": "number", "label": "Visible range", "default": {"subject": "step", "times": 5},
+      "min": 1, "max": 10000, "step": 10, "followsUnit": true, "section": "SCALE"},
+    {"key": "tape.step", "type": "number", "label": "Number every", "default": {"subject": "step"},
+      "min": 1, "max": 10000, "step": 5, "followsUnit": true, "section": "SCALE"},
+    {"key": "tape.divisions", "type": "number", "label": "Marks per number", "default": 5,
+      "min": 1, "max": 10, "step": 1, "section": "SCALE"},
+    {"key": "tape.belowZero", "type": "flag", "label": "Scale below zero",
+      "default": [{"for": {"right": true}, "is": true}, {"is": false}], "section": "SCALE"},
+    {"key": "tape.side", "type": "choice", "label": "Scale side",
+      "default": [{"for": {"right": true}, "is": "Left"}, {"is": "Right"}],
+      "options": ["Left", "Right"], "section": "DETAILS"},
+    {"key": "tape.showLimit", "type": "flag", "label": "Mark a limit", "default": false, "section": "DETAILS"},
+    {"key": "tape.limit", "type": "number", "label": "Limit", "default": {"subject": "max", "times": 0.6},
+      "min": -10000, "max": 10000, "step": 5, "followsUnit": true, "section": "SCALE"},
+    {"key": "tape.limitColor", "type": "color", "label": "Above the limit", "default": "#f2b544ff",
+      "section": "COLORS"}
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label"]},
+    {"when": "$tape.showLimit", "settings": ["tape.limit", "tape.limitColor"]}
+  ],
+  "content": {
+    "part": "group",
+    "width": 176,
+    "height": {"setting": "$tape.height", "plus": 80},
+    "parts": [
+      {"part": "group", "x": 88, "y": {"setting": "$tape.height", "times": 0.5, "plus": 40},
+        "mirrored": {"$tape.side": "Left"},
+        "parts": [
+          {"part": "tape", "x": 87, "height": "$tape.height", "range": "$tape.range", "step": "$tape.step",
+            "divisions": "$tape.divisions", "belowZero": "$tape.belowZero", "tick": 22, "free": 62,
+            "font": "$tape.font", "numberSize": "$tape.numberSize", "color": "$textColor",
+            "limit": {"when": "$tape.showLimit", "value": "$tape.limit", "color": "$tape.limitColor"}},
+          {"part": "polygon", "color": "$tape.box",
+            "points": [-88, -31, 48, -31, 48, -13, 61, 0, 48, 13, 48, 31, -88, 31]},
+          {"part": "pointer", "x": 61, "size": 13, "angle": 90, "color": "$accent"},
+          {"part": "text", "show": "VALUE", "x": -20, "align": "Center", "middle": true, "font": "$tape.font",
+            "size": "$tape.valueSize", "color": "$textColor", "room": 118, "reserve": "DIGITS"}
+        ]},
+      {"part": "text", "show": "LABEL", "when": "$showLabel", "x": 88, "y": 22, "align": "Center", "middle": true,
+        "font": "Caption", "size": 20, "color": "$labelColor", "room": 156},
+      {"part": "text", "show": "UNIT", "x": 88, "y": {"setting": "$tape.height", "plus": 58},
+        "align": "Center", "middle": true, "font": "Caption", "size": 22, "color": "$labelColor", "room": 156}
+    ]
+  }
+}

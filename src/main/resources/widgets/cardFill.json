@@ -1,0 +1,60 @@
+{
+  "format": 1,
+  "id": "cardFill",
+  "version": 1,
+  "name": "Filling card",
+  "category": "CARDS",
+  "kinds": ["RANGE", "BATTERY", "SIGNAL"],
+  "panel": {"shown": true, "color": "#18222ee6", "round": false, "corners": 20, "padding": 20},
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "cardFill.width", "type": "number", "label": "Card width", "default": 200, "min": 120, "max": 900,
+      "step": 10, "section": "LAYOUT"},
+    {"key": "cardFill.height", "type": "number", "label": "Card height", "default": 96, "min": 60, "max": 400,
+      "step": 10, "section": "LAYOUT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#dce4ebff", "section": "COLORS"},
+    {"key": "cardFill.font", "type": "choice", "label": "Font", "default": "Outfit", "section": "TEXT"},
+    {"key": "cardFill.valueSize", "type": "number", "label": "Largest value size", "default": 66, "min": 16,
+      "max": 200, "step": 2, "section": "TEXT"},
+    {"key": "cardFill.labelSize", "type": "number", "label": "Label size", "default": 19, "min": 10, "max": 60,
+      "step": 1, "section": "TEXT"},
+    {"group": "limits"},
+    {"for": {"kinds": ["RANGE"]}, "key": "accent", "type": "color", "label": "Accent", "default": "#4fc3d9ff",
+      "section": "COLORS"},
+    {"for": {"kinds": ["BATTERY", "SIGNAL"]}, "group": "levelColors", "good": "#34d399ff", "warning": "#fbbf24ff",
+      "bad": "#f87171ff"},
+    {"key": "cardFill.direction", "type": "choice", "label": "Fills", "default": "To the right",
+      "options": ["Upwards", "To the right"], "section": "SCALE"},
+    {"key": "cardFill.strength", "type": "number", "label": "Fill opacity (%)", "default": 45, "min": 10,
+      "max": 100, "step": 5, "section": "COLORS"},
+    {"key": "cardFill.edge", "type": "number", "label": "Edge line width", "default": 0, "min": 0, "max": 12,
+      "step": 1, "section": "DETAILS"}
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "cardFill.labelSize"]},
+    {"when": {"any": ["$showLabel", "anyUnit"]}, "settings": ["labelColor"]}
+  ],
+  "content": {"part": "layers", "width": "$cardFill.width", "height": "$cardFill.height",
+    "parts": [
+      {"part": "panelFill", "upwards": {"$cardFill.direction": "Upwards"}, "softEnd": 20,
+        "color": [
+          {"for": {"kinds": ["BATTERY", "SIGNAL"]},
+            "is": {"of": "LEVEL", "opacity": {"setting": "$cardFill.strength", "times": 0.01}}},
+          {"is": {"color": "$accent", "opacity": {"setting": "$cardFill.strength", "times": 0.01}}}
+        ],
+        "edge": "$cardFill.edge",
+        "edgeColor": [{"for": {"kinds": ["BATTERY", "SIGNAL"]}, "is": {"of": "LEVEL"}}, {"is": "$accent"}]},
+      {"part": "column", "fill": true,
+        "parts": [
+          {"part": "text", "show": "LABEL", "when": "$showLabel", "fit": true, "gap": 10, "keepHeight": true,
+            "font": "$cardFill.font", "size": "$cardFill.labelSize", "spacing": 0.03, "color": "$labelColor"},
+          {"part": "text", "show": "VALUE", "grow": true, "vertical": "Bottom", "font": "$cardFill.font",
+            "size": "$cardFill.valueSize", "spacing": -0.03, "color": "$textColor", "fit": true, "leastHeight": 12,
+            "digitShift": 0.045, "reserve": "SCALE",
+            "unit": {"size": 0.48, "gap": {"setting": "$cardFill.valueSize", "times": 0.12}, "spacing": 0,
+              "joinDegrees": true, "reserved": false, "color": "$labelColor"}}
+        ]}
+    ]}
+}

@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "id": "cardTag",
+  "version": 1,
+  "name": "Tag card",
+  "category": "CARDS",
+  "kinds": ["STATE"],
+  "panel": {"shown": true, "color": "#e8f0f3eb", "round": false, "corners": 20, "padding": 20},
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "cardTag.width", "type": "number", "label": "Card width", "default": 200, "min": 120, "max": 900,
+      "step": 10, "section": "LAYOUT"},
+    {"key": "cardTag.height", "type": "number", "label": "Card height", "default": 96, "min": 60, "max": 400,
+      "step": 10, "section": "LAYOUT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#465663ff", "section": "COLORS"},
+    {"key": "cardTag.font", "type": "choice", "label": "Font", "default": "Outfit", "section": "TEXT"},
+    {"key": "cardTag.valueSize", "type": "number", "label": "Largest value size", "default": 40, "min": 16,
+      "max": 200, "step": 2, "section": "TEXT"},
+    {"key": "cardTag.labelSize", "type": "number", "label": "Label size", "default": 19, "min": 10, "max": 60,
+      "step": 1, "section": "TEXT"},
+    {"group": "stateColors", "neutral": "#4a5a68ff", "automatic": "#0d7f97ff", "good": "#15805dff",
+      "warning": "#b45f06ff", "bad": "#c0364cff"},
+    {"key": "cardTag.tagHeight", "type": "number", "label": "Tag height", "default": 62, "min": 30, "max": 200,
+      "step": 2, "section": "DETAILS"},
+    {"key": "cardTag.tagCorners", "type": "number", "label": "Tag corners", "default": 12, "min": 0, "max": 60,
+      "step": 2, "section": "DETAILS"}
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "cardTag.labelSize"]},
+    {"when": {"any": ["$showLabel", "anyUnit"]}, "settings": ["labelColor"]}
+  ],
+  "content": {"part": "layers", "width": "$cardTag.width", "height": "$cardTag.height",
+    "parts": [
+      {"part": "layers", "vertical": "Bottom", "width": "$cardTag.width",
+        "height": {"setting": "$cardTag.tagHeight", "atMost": "$cardTag.height"},
+        "parts": [
+          {"part": "rectangle", "corners": "$cardTag.tagCorners", "color": {"of": "STATE"}},
+          {"part": "text", "show": "VALUE", "align": "Center", "vertical": "Middle", "font": "$cardTag.font",
+            "size": "$cardTag.valueSize", "color": "$textColor", "room": {"setting": "$cardTag.width", "plus": -28}}
+        ]},
+      {"part": "text", "show": "LABEL", "when": "$showLabel", "fit": true, "keepHeight": true,
+        "font": "$cardTag.font", "size": "$cardTag.labelSize", "spacing": 0.03, "color": "$labelColor"}
+    ]}
+}

@@ -1,0 +1,67 @@
+{
+  "format": 1,
+  "id": "hudText",
+  "version": 1,
+  "name": "HUD text",
+  "category": "HUD",
+  "kinds": ["ATTITUDE", "RANGE", "STATE", "NUMBER", "POSITION"],
+  "panel": {"shown": false, "color": "#0f172a99", "round": false, "corners": 14, "padding": 16},
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#62f5a4ff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#b4f9d2ff", "section": "COLORS"},
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#62f5a4ff", "section": "COLORS"},
+    {"key": "hudText.font", "type": "choice", "label": "Font", "default": "B612", "section": "TEXT"},
+    {
+      "key": "hudText.valueSize", "type": "number", "label": "Value size", "default": 44, "min": 16, "max": 200,
+      "step": 2, "section": "TEXT"
+    },
+    {
+      "key": "hudText.labelSize", "type": "number", "label": "Label size", "default": 20, "min": 10, "max": 100,
+      "step": 2, "section": "TEXT"
+    },
+    {
+      "key": "align", "type": "choice", "label": "Align",
+      "default": [{"for": {"right": true}, "is": "Right"}, {"is": "Left"}], "options": ["Left", "Right"],
+      "section": "TEXT"
+    },
+    {
+      "key": "labelPosition", "type": "choice", "label": "Label position", "default": "Above",
+      "options": ["Above", "Below"], "section": "TEXT"
+    },
+    {
+      "key": "hudText.mark", "type": "choice", "label": "Mark", "default": "Line",
+      "options": ["None", "Line", "Icon"], "section": "DETAILS"
+    }
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "labelColor", "hudText.labelSize", "labelPosition"]},
+    {"when": {"not": {"$hudText.mark": "None"}}, "settings": ["accent"]},
+    {"when": {"any": ["$showLabel", {"$hudText.mark": "Line"}]}, "settings": ["align"]}
+  ],
+  "content": {
+    "part": "row", "gap": 14, "vertical": "Middle",
+    "reversed": {"all": [{"$hudText.mark": "Line"}, {"$align": "Right"}]},
+    "parts": [
+      {"part": "rectangle", "when": {"$hudText.mark": "Line"}, "width": 4, "line": 4, "color": "$accent"},
+      {
+        "part": "icon", "when": {"$hudText.mark": "Icon"}, "size": {"setting": "$hudText.valueSize", "times": 0.93},
+        "color": "$accent"
+      },
+      {
+        "part": "column", "gap": 12, "align": "$align", "reversed": {"$labelPosition": "Below"},
+        "parts": [
+          {
+            "part": "text", "show": "LABEL", "when": "$showLabel", "font": "Caption", "size": "$hudText.labelSize",
+            "color": "$labelColor"
+          },
+          {
+            "part": "text", "show": "VALUE", "font": "$hudText.font", "size": "$hudText.valueSize",
+            "color": "$textColor", "unit": {"size": 0.52, "gap": 7, "joinDegrees": true}
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "format": 1,
+  "id": "glassCoordinates",
+  "version": 1,
+  "name": "Two rows",
+  "category": "GLASS",
+  "kinds": ["POSITION"],
+  "panel": {"shown": true, "color": "#10151e99", "round": false, "corners": 28, "padding": 22},
+  "settings": [
+    {"group": "reading", "without": ["label"]},
+    {"key": "glassCoordinates.names", "type": "flag", "label": "Show LAT and LON", "default": true,
+      "section": "CONTENT"},
+    {"key": "glassCoordinates.icon", "type": "flag", "label": "Show icon", "default": true, "section": "CONTENT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffd9", "section": "COLORS"},
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#8ad4ffff", "section": "COLORS"},
+    {"key": "track", "type": "color", "label": "Unfilled part", "default": "#ffffff47", "section": "COLORS"},
+    {"key": "glassCoordinates.textSize", "type": "number", "label": "Text size", "default": 30, "min": 16, "max": 100,
+      "step": 2, "section": "TEXT"},
+    {"key": "glassCoordinates.rowGap", "type": "number", "label": "Row distance", "default": 30, "min": 10, "max": 100,
+      "step": 2, "section": "LAYOUT"},
+    {"key": "glassCoordinates.divider", "type": "flag", "label": "Line between the rows", "default": true,
+      "section": "DETAILS"},
+    {"key": "glassCoordinates.font", "type": "choice", "label": "Font", "default": "Inter", "section": "TEXT"},
+    {"group": "glass"}
+  ],
+  "applies": [
+    {"when": "$glassCoordinates.names", "settings": ["labelColor"]},
+    {"when": "$glassCoordinates.icon", "settings": ["accent"]},
+    {"when": "$glassCoordinates.divider", "settings": ["track"]}
+  ],
+  "content": {"part": "row", "vertical": "Middle",
+    "parts": [
+      {"part": "icon", "when": "$glassCoordinates.icon", "gap": 18, "size": 35.84, "color": "$accent",
+        "disc": {"size": 64, "color": {"color": "$accent", "opacity": 0.22}}},
+      {"part": "layers", "vertical": "Middle",
+        "parts": [
+          {"part": "column", "gap": "$glassCoordinates.rowGap",
+            "parts": [
+              {"part": "row", "height": {"capitalsOf": "$glassCoordinates.textSize", "font": "$glassCoordinates.font"},
+                "vertical": "Middle",
+                "parts": [
+                  {"part": "text", "show": "FIXED", "text": "LAT", "when": "$glassCoordinates.names", "gap": 18,
+                    "reservedText": "LON", "font": "Caption",
+                    "size": {"setting": "$glassCoordinates.textSize", "times": 0.62, "atLeast": 17},
+                    "color": "$labelColor"},
+                  {"part": "text", "show": "ANGLE", "angle": "LATITUDE", "grow": true, "align": "Right",
+                    "font": "$glassCoordinates.font", "size": "$glassCoordinates.textSize", "color": "$textColor"}
+                ]},
+              {"part": "row", "height": {"capitalsOf": "$glassCoordinates.textSize", "font": "$glassCoordinates.font"},
+                "vertical": "Middle",
+                "parts": [
+                  {"part": "text", "show": "FIXED", "text": "LON", "when": "$glassCoordinates.names", "gap": 18,
+                    "reservedText": "LON", "font": "Caption",
+                    "size": {"setting": "$glassCoordinates.textSize", "times": 0.62, "atLeast": 17},
+                    "color": "$labelColor"},
+                  {"part": "text", "show": "ANGLE", "angle": "LONGITUDE", "grow": true, "align": "Right",
+                    "font": "$glassCoordinates.font", "size": "$glassCoordinates.textSize", "color": "$textColor"}
+                ]}
+            ]},
+          {"part": "layers", "when": "$glassCoordinates.divider", "fill": true, "paddingX": -1, "vertical": "Middle",
+            "parts": [{"part": "rectangle", "height": 2, "corners": 1, "color": "$track"}]}
+        ]}
+    ]}
+}

@@ -1,11 +1,13 @@
 package com.nikipo.widgetoverlay.ui.page;
 
+import com.nikipo.widgetoverlay.overlay.editor.OverlayEditorView;
 import com.nikipo.widgetoverlay.project.ProjectManager;
 import com.nikipo.widgetoverlay.settings.RecentProjects;
 import com.nikipo.widgetoverlay.ui.Navigable;
 import com.nikipo.widgetoverlay.ui.ProjectSaver;
 import com.nikipo.widgetoverlay.ui.UIOrchestrator;
 import com.nikipo.widgetoverlay.ui.WizardStep;
+import com.nikipo.widgetoverlay.ui.control.Dialogs;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -15,6 +17,7 @@ import javafx.stage.Window;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import static com.nikipo.widgetoverlay.ui.control.FileDialogs.PROJECT;
 import static com.nikipo.widgetoverlay.ui.control.FileDialogs.chooseFile;
@@ -43,6 +46,7 @@ public class HomeController implements Navigable {
     @Override
     public void setOrchestrator(UIOrchestrator orchestrator) {
         this.orchestrator = orchestrator;
+        orchestrator.setWidgetStore(OverlayEditorView.widgetStore());
     }
 
     @FXML
@@ -83,12 +87,27 @@ public class HomeController implements Navigable {
 
     private void open(Path file) {
         orchestrator.runInBackground("Cannot open project",
-                () -> ProjectManager.getInstance().openProject(file),
+                () -> {
+                    // Right after the start they may not be there yet.
+                    OverlayEditorView.widgetStore().load();
+                    ProjectManager.getInstance().openProject(file);
+                },
                 () -> {
                     RecentProjects.getInstance().add(file);
                     orchestrator.show(orchestrator.canNavigateTo(WizardStep.OVERLAY)
                             ? WizardStep.OVERLAY : WizardStep.PROJECT);
+                    showMissingStyles();
                 });
+    }
+
+    private static void showMissingStyles() {
+        List<String> missing = OverlayEditorView.missingStyles(ProjectManager.getInstance().getCurrentProject());
+        if (!missing.isEmpty()) {
+            Dialogs.showError("Some widget styles are not installed", "This project uses styles that this app does not "
+                    + "have: " + String.join(", ", missing) + ". Another style is shown instead. Look for new widgets "
+                    + "with the bell at the top. If there is no bell, update the app. The project keeps its styles "
+                    + "until you choose others.");
+        }
     }
 
     private Window window() {

@@ -30,6 +30,16 @@ class SettingsTest {
     }
 
     @Test
+    void looksForUpdatesUntilTheUserTurnsItOff() {
+        Settings settings = new Settings(preferences);
+        assertTrue(settings.isLookForUpdates());
+
+        settings.lookForUpdatesProperty().set(false);
+
+        assertFalse(new Settings(preferences).isLookForUpdates(), "remembered for the next run");
+    }
+
+    @Test
     void remembersTheAlignmentAids() {
         Settings settings = new Settings(preferences);
         assertTrue(settings.snapToEdgesProperty().get());

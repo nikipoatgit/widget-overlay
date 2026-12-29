@@ -1,0 +1,61 @@
+{
+  "format": 1,
+  "id": "cockpitData",
+  "version": 1,
+  "name": "Data line",
+  "category": "COCKPIT",
+  "kinds": ["RANGE", "CLIMB", "BATTERY", "SIGNAL", "HEADING", "WIND_DIRECTION", "NUMBER", "STATE"],
+  "panel": {"shown": true, "color": "#0b121bb3", "round": false, "corners": 6, "padding": 12},
+  "settings": [
+    {"group": "reading"},
+    {"for": {"kinds": ["RANGE", "CLIMB", "BATTERY", "SIGNAL", "HEADING", "WIND_DIRECTION", "NUMBER"]},
+      "key": "cockpitData.showUnit", "type": "flag", "label": "Show unit", "default": true, "section": "CONTENT"},
+    {"for": {"kinds": ["RANGE", "CLIMB", "BATTERY", "SIGNAL", "HEADING", "WIND_DIRECTION", "NUMBER"]},
+      "key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"for": {"kinds": ["STATE"]}, "group": "stateColors", "neutral": "#f4f7faff", "automatic": "#7fdcefff",
+      "good": "#7ad69aff", "warning": "#f2b544ff", "bad": "#f28072ff"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffd0", "section": "COLORS"},
+    {"key": "cockpitData.width", "type": "number", "label": "Width",
+      "default": [{"for": {"kinds": ["NUMBER"]}, "is": 300}, {"is": 270}], "min": 120, "max": 1000, "step": 10,
+      "section": "LAYOUT"},
+    {"key": "cockpitData.font", "type": "choice", "label": "Font", "default": "B612", "section": "TEXT"},
+    {"key": "cockpitData.valueSize", "type": "number", "label": "Value size", "default": 30, "min": 16, "max": 80,
+      "step": 2, "section": "TEXT"},
+    {"key": "cockpitData.labelSize", "type": "number", "label": "Label size", "default": 20, "min": 12, "max": 50,
+      "step": 1, "section": "TEXT"},
+    {"key": "cockpitData.divider", "type": "flag", "label": "Line between", "default": true, "section": "DETAILS"}
+  ],
+  "applies": [
+    {"for": {"kinds": ["RANGE", "CLIMB", "BATTERY", "SIGNAL", "HEADING", "WIND_DIRECTION", "NUMBER"]},
+      "when": "unitSet", "settings": ["cockpitData.showUnit"]},
+    {"for": {"kinds": ["RANGE", "CLIMB", "BATTERY", "SIGNAL", "HEADING", "WIND_DIRECTION", "NUMBER"]},
+      "when": "$cockpitData.showUnit", "settings": ["unit"]}
+  ],
+  "content": {
+    "part": "layers", "width": "$cockpitData.width", "paddingY": 2, "vertical": "Middle",
+    "parts": [
+      {"part": "space", "textSize": "$cockpitData.valueSize", "font": "$cockpitData.font"},
+      {"part": "row", "slim": true, "width": "$cockpitData.width", "fill": true, "vertical": "Middle",
+        "parts": [
+          {"part": "text", "show": "LABEL",
+            "room": {"setting": "$cockpitData.width", "times": 0.5, "atMost": {"setting": "$cockpitData.width", "plus": -88}},
+            "font": "Caption", "size": "$cockpitData.labelSize", "color": "$labelColor"},
+          {"part": "space", "when": "labelFilled", "width": 14},
+          {"part": "layers", "when": {"all": ["$cockpitData.divider", "labelFilled"]}, "width": 14, "fill": true,
+            "paddingX": -1, "paddingY": -3,
+            "parts": [
+              {"part": "rectangle", "width": 2, "corners": 1, "color": {"color": "$labelColor", "opacity": 0.6}}
+            ]},
+          {"for": {"kinds": ["RANGE", "CLIMB", "BATTERY", "SIGNAL", "HEADING", "WIND_DIRECTION", "NUMBER"]},
+            "part": "text", "show": "VALUE", "grow": true, "fit": true, "align": "Right", "font": "$cockpitData.font",
+            "size": "$cockpitData.valueSize", "color": "$textColor",
+            "unit": {"when": "$cockpitData.showUnit", "font": "Caption", "ownSize": "$cockpitData.labelSize",
+              "labelRoom": {"setting": "$cockpitData.width", "times": 0.5,
+                "atMost": {"setting": "$cockpitData.width", "plus": -88}},
+              "share": 0.4, "gap": 5, "joinDegrees": true, "color": "$labelColor"}},
+          {"for": {"kinds": ["STATE"]}, "part": "text", "show": "VALUE", "grow": true, "fit": true, "align": "Right",
+            "font": "$cockpitData.font", "size": "$cockpitData.valueSize", "color": {"of": "STATE"}}
+        ]}
+    ]
+  }
+}

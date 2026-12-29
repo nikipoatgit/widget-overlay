@@ -1,0 +1,60 @@
+{
+  "format": 1,
+  "id": "glassCompass",
+  "version": 1,
+  "name": [{"for": {"kinds": ["WIND_DIRECTION"]}, "is": "Wind disc"}, {"is": "Compass disc"}],
+  "category": "GLASS",
+  "kinds": ["HEADING", "WIND_DIRECTION"],
+  "flip": false,
+  "panel": {"shown": true, "color": "#10151e99", "round": true, "corners": 0, "padding": 4},
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffd9", "section": "COLORS"},
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#8ad4ffff", "section": "COLORS"},
+    {"key": "glassCompass.north", "type": "color", "label": "North", "default": "#8ad4ffff", "section": "COLORS"},
+    {"key": "glassCompass.valueSize", "type": "number", "label": "Value size", "default": 38, "min": 16, "max": 80,
+      "step": 2, "section": "TEXT"},
+    {"key": "glassCompass.step", "type": "number", "label": "Mark every (°)", "default": 10, "min": 5, "max": 45,
+      "step": 5, "section": "SCALE"},
+    {"key": "glassCompass.letters", "type": "flag", "label": "N, E, S and W", "default": true, "section": "DETAILS"},
+    {"key": "glassCompass.font", "type": "choice", "label": "Font", "default": "Inter", "section": "TEXT"},
+    {"group": "glass"}
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label"]}
+  ],
+  "content": {"part": "group", "width": 232, "height": 232,
+    "parts": [
+      {"part": "compass", "x": 116, "y": 116, "by": "VALUE",
+        "turn": [{"for": {"kinds": ["WIND_DIRECTION"]}, "is": 0}, {"is": -1}], "withoutValue": 0.4,
+        "marks": [
+          {"every": "$glassCompass.step", "notMultipleOf": [90], "color": {"color": "$labelColor", "opacity": 0.7},
+            "line": {"from": 91, "to": 100, "width": 2.5}},
+          {"every": "$glassCompass.step", "multipleOf": [90], "notMultipleOf": [360], "color": "$textColor",
+            "line": {"from": 86, "to": 100, "width": 4}},
+          {"every": "$glassCompass.step", "multipleOf": [360], "color": "$glassCompass.north",
+            "line": {"from": 86, "to": 100, "width": 4}},
+          {"every": 90, "notMultipleOf": [360], "color": "$textColor", "when": "$glassCompass.letters",
+            "text": {"at": 69, "upright": true, "font": "$glassCompass.font", "size": 21}},
+          {"every": 90, "multipleOf": [360], "color": "$glassCompass.north", "when": "$glassCompass.letters",
+            "text": {"at": 69, "upright": true, "font": "$glassCompass.font", "size": 21}}
+        ]},
+      {"part": "turned", "when": {"value": "KNOWN"}, "x": 116, "y": 116, "by": "VALUE",
+        "times": [{"for": {"kinds": ["WIND_DIRECTION"]}, "is": 1}, {"is": 0}],
+        "content": {"part": "group",
+          "parts": [
+            {"part": "arc", "radius": 112, "start": -10, "sweep": 20, "width": 6, "round": true, "color": "$accent"},
+            {"part": "pointer", "y": -97, "size": 15, "angle": 180, "color": "$accent"}
+          ]}},
+      {"part": "text", "show": "VALUE", "when": "$showLabel", "x": 116, "y": 109, "align": "Center", "middle": true,
+        "font": "$glassCompass.font", "size": "$glassCompass.valueSize", "color": "$textColor", "room": 108,
+        "unit": {"size": 1}},
+      {"part": "text", "show": "VALUE", "when": {"not": "$showLabel"}, "x": 116, "y": 116, "align": "Center",
+        "middle": true, "font": "$glassCompass.font", "size": "$glassCompass.valueSize", "color": "$textColor",
+        "room": 108, "unit": {"size": 1}},
+      {"part": "text", "show": "LABEL", "when": "$showLabel", "x": 116, "y": 142, "align": "Center", "middle": true,
+        "font": "Caption", "size": 17, "room": 95, "color": "$labelColor"}
+    ]}
+}

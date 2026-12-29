@@ -65,6 +65,21 @@ On a Mac, use Cmd instead of Ctrl.
 Press **Export**. The settings fit most videos as they are. **Encode with** chooses between the graphics card, which is
 faster, and the processor.
 
+## New releases
+
+Each time the app starts, it asks GitHub once whether there is a new release. If there is one, a bell appears beside
+**Settings**. Click it to open the download page. Without internet, nothing appears.
+
+## New widgets
+
+The bell also tells when there are new or better widgets. Click **Download** to get them. You can use them at once, also in
+the project that is open. Nothing is downloaded without your click.
+
+If a project uses a widget style that you do not have, a message names it and another style is shown. Download the new
+widgets, or update the app, and the right style is back.
+
+To stop the app from asking for releases and widgets, turn off **Look for updates** in the settings.
+
 ## If something goes wrong
 
 Look at the [known issues](known-issues.md) first. Otherwise

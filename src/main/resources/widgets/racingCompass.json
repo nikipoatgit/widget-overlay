@@ -1,0 +1,106 @@
+{
+  "format": 1,
+  "id": "racingCompass",
+  "version": 1,
+  "name": "Half compass",
+  "category": "RACING",
+  "kinds": ["HEADING"],
+  "flip": false,
+  "panel": {"shown": false, "color": "#0f1218b3", "round": false, "corners": 6, "padding": 18},
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#ff7a1fff", "section": "COLORS"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffcc", "section": "COLORS"},
+    {
+      "key": "racingCompass.thickness", "type": "number", "label": "Ring width", "default": 12, "min": 4, "max": 30,
+      "step": 2, "section": "DETAILS"
+    },
+    {
+      "key": "racingCompass.segmentStep", "type": "number", "label": "Segment every (°)", "default": 5, "min": 3,
+      "max": 15, "step": 1, "section": "DETAILS"
+    },
+    {
+      "key": "racingCompass.letterSize", "type": "number", "label": "Direction size", "default": 25, "min": 14,
+      "max": 34, "step": 1, "section": "TEXT"
+    },
+    {"key": "racing.font", "type": "choice", "label": "Font", "default": "Condensed", "section": "TEXT"},
+    {
+      "key": "racingCompass.valueSize", "type": "number", "label": "Value size", "default": 64, "min": 20, "max": 100,
+      "step": 2, "section": "TEXT"
+    },
+    {
+      "key": "racing.labelSize", "type": "number", "label": "Label size", "default": 19, "min": 12, "max": 60,
+      "step": 1, "section": "TEXT"
+    },
+    {
+      "key": "racing.slant", "type": "number", "label": "Slant (°)", "default": 11, "min": 0, "max": 25, "step": 1,
+      "section": "LAYOUT"
+    }
+  ],
+  "applies": [{"when": "$showLabel", "settings": ["label", "racing.labelSize", "labelColor"]}],
+  "content": {
+    "part": "column",
+    "parts": [
+      {
+        "part": "group", "width": 272, "height": 156,
+        "parts": [
+          {
+            "part": "group", "x": 136, "y": 156,
+            "parts": [
+              {
+                "part": "compass", "by": "VALUE", "turn": -1, "end": 84, "withoutValue": 0.35,
+                "marks": [
+                  {
+                    "every": "$racingCompass.segmentStep", "color": "$textColor", "fade": {"over": 20},
+                    "segment": {
+                      "from": {"setting": "$racingCompass.thickness", "times": -1, "plus": 136}, "to": 136,
+                      "share": 0.7, "lag": 3
+                    }
+                  },
+                  {
+                    "when": {"value": "KNOWN"}, "every": 45, "color": "$accent", "fade": {"margin": 16, "over": 20},
+                    "text": {
+                      "at": {"setting": "$racingCompass.thickness", "times": -1, "plus": 115}, "upright": true,
+                      "font": "$racing.font", "size": "$racingCompass.letterSize"
+                    },
+                    "multipleOf": [360]
+                  },
+                  {
+                    "when": {"value": "KNOWN"}, "every": 45, "color": "$textColor", "fade": {"margin": 16, "over": 20},
+                    "text": {
+                      "at": {"setting": "$racingCompass.thickness", "times": -1, "plus": 115}, "upright": true,
+                      "font": "$racing.font", "size": "$racingCompass.letterSize"
+                    },
+                    "notMultipleOf": [360]
+                  }
+                ]
+              },
+              {"part": "pointer", "y": -140, "size": 15, "angle": 180, "color": "$accent"},
+              {
+                "part": "slanted", "angle": "$racing.slant", "y": -4,
+                "content": {
+                  "part": "group",
+                  "parts": [
+                    {
+                      "part": "text", "show": "VALUE", "font": "$racing.font", "size": "$racingCompass.valueSize",
+                      "color": "$textColor",
+                      "unit": {"size": 0.46, "gap": 7, "steadyGap": true, "joinDegrees": true, "reserved": false},
+                      "room": 170, "onlyDigits": true, "y": 0, "vertical": "Bottom", "align": "Center"
+                    }
+                  ]
+                }
+              },
+              {
+                "part": "text", "show": "LABEL", "when": "$showLabel", "font": "Caption", "size": "$racing.labelSize",
+                "color": "$labelColor", "y": 16, "align": "Center", "middle": true, "room": 272
+              }
+            ]
+          }
+        ]
+      },
+      {"part": "space", "when": "$showLabel", "width": 272, "height": 24}
+    ]
+  }
+}

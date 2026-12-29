@@ -41,6 +41,8 @@ enough. Then:
 |---|---|
 | Settings and recent projects | Never change `AppPreferences.PATH` or a key |
 | Style ids and property keys | Never rename. The name shown to users can change |
+| Files in `widgets` | Never change or delete one, see [Publish a widget](how-to.md#publish-a-widget) |
+| Folder `widgets` and the format of its `index.json` | Never move or change, because installed apps read them |
 | Windows upgrade id in `build.gradle.kts` | Never change, or the new version is installed beside the old one |
 | macOS package identifier, Linux package name | Never change, for the same reason |
 
@@ -103,4 +105,14 @@ repository.
 
 ## Updates
 
-The app does not look for updates. Users install a newer version over the old one and keep their settings and projects.
+The app asks GitHub for the latest release each time it starts, and shows a notice if its tag has a higher number than the
+app. So the notice appears as soon as a release is published. Drafts and pre-releases are not shown. The tag must look like
+`v1.2.0`, and the repository must keep its name, because installed apps ask at this address.
+
+The app only opens the download page. Users install a newer version over the old one and keep their settings and projects.
+
+Widgets need no release. Apps read the list in the folder `widgets` of the branch `main`. A widget with a higher `format`
+than the app knows is not offered, so publish the release first that can read it.
+
+The SHA-256 in the list finds damaged files. It does not protect users if somebody takes over the GitHub account, so
+protect the account with two-factor authentication.

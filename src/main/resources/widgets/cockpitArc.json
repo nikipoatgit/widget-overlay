@@ -1,0 +1,80 @@
+{
+  "format": 1,
+  "id": "cockpitArc",
+  "version": 1,
+  "name": "Heading arc",
+  "category": "COCKPIT",
+  "kinds": ["HEADING"],
+  "panel": {"shown": true, "color": "#0b121bb3", "round": true, "corners": 0, "padding": 0},
+  "panelArc": {"radius": "$cockpitArc.radius", "angle": "$cockpitArc.angle", "band": "$cockpitArc.band", "top": 52},
+  "flip": false,
+  "settings": [
+    {"group": "reading", "without": ["label"]},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffd0", "section": "COLORS"},
+    {"key": "cockpitArc.font", "type": "choice", "label": "Font", "default": "B612", "section": "TEXT"},
+    {"key": "cockpitArc.radius", "type": "number", "label": "Radius", "default": 300, "min": 150, "max": 800,
+      "step": 10, "section": "LAYOUT"},
+    {"key": "cockpitArc.angle", "type": "number", "label": "Visible angle (°)", "default": 100, "min": 40,
+      "max": 160, "step": 10, "section": "SCALE"},
+    {"key": "cockpitArc.band", "type": "number", "label": "Band height", "default": 58, "min": 46, "max": 90,
+      "step": 2, "section": "LAYOUT"},
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#6fd6ecff", "section": "COLORS"},
+    {"key": "cockpitArc.north", "type": "color", "label": "North", "default": "#f2a07cff", "section": "COLORS"},
+    {"key": "cockpitArc.box", "type": "color", "label": "Value box", "default": "#05090fe6", "section": "COLORS"},
+    {"key": "cockpitArc.valueSize", "type": "number", "label": "Value size", "default": 34, "min": 18, "max": 40,
+      "step": 2, "section": "TEXT"},
+    {"key": "cockpitArc.letterSize", "type": "number", "label": "Letter size", "default": 26, "min": 14, "max": 32,
+      "step": 1, "section": "TEXT"}
+  ],
+  "applies": [],
+  "content": {
+    "part": "column", "align": "Center",
+    "parts": [
+      {"part": "group", "width": 0, "height": 48, "gap": 4,
+        "parts": [
+          {"part": "rectangle", "align": "Center", "y": 0, "width": 116, "height": 48, "corners": 8,
+            "color": "$cockpitArc.box"},
+          {"part": "text", "show": "VALUE", "y": 24, "align": "Center", "middle": true, "font": "$cockpitArc.font",
+            "size": "$cockpitArc.valueSize", "color": "$textColor", "room": 76, "reserve": "DIGITS",
+            "unit": {"size": 1, "gap": 0, "fits": false}}
+        ]},
+      {"part": "arcBand", "radius": "$cockpitArc.radius", "angle": "$cockpitArc.angle", "band": "$cockpitArc.band",
+        "content": {"part": "group",
+          "parts": [
+            {"part": "compass", "turn": -1, "by": "VALUE", "end": {"setting": "$cockpitArc.angle", "times": 0.5},
+              "withoutValue": 0,
+              "marks": [
+                {"every": 5, "notMultipleOf": [10],
+                  "line": {"from": {"setting": "$cockpitArc.radius", "plus": -4},
+                    "to": {"setting": "$cockpitArc.radius", "plus": -11}, "width": 2},
+                  "color": "$labelColor",
+                  "fade": {"margin": 4, "over": {"setting": "$cockpitArc.angle", "times": 0.07}}},
+                {"every": 10,
+                  "line": {"from": {"setting": "$cockpitArc.radius", "plus": -4},
+                    "to": {"setting": "$cockpitArc.radius", "plus": -18}, "width": 3},
+                  "color": "$labelColor",
+                  "fade": {"margin": 4, "over": {"setting": "$cockpitArc.angle", "times": 0.07}}},
+                {"every": 30, "notMultipleOf": [45],
+                  "text": {"at": {"setting": "$cockpitArc.band", "times": -0.5, "plus": ["$cockpitArc.radius", -10]},
+                    "show": "TENS", "font": "$cockpitArc.font", "size": "$cockpitArc.letterSize"},
+                  "color": "$labelColor",
+                  "fade": {"margin": 4, "over": {"setting": "$cockpitArc.angle", "times": 0.07}}},
+                {"every": 45, "notMultipleOf": [360],
+                  "text": {"at": {"setting": "$cockpitArc.band", "times": -0.5, "plus": ["$cockpitArc.radius", -10]},
+                    "show": "NAME", "font": "$cockpitArc.font", "size": "$cockpitArc.letterSize"},
+                  "color": "$textColor",
+                  "fade": {"margin": 4, "over": {"setting": "$cockpitArc.angle", "times": 0.07}}},
+                {"every": 90, "multipleOf": [360],
+                  "text": {"at": {"setting": "$cockpitArc.band", "times": -0.5, "plus": ["$cockpitArc.radius", -10]},
+                    "show": "NAME", "font": "$cockpitArc.font", "size": "$cockpitArc.letterSize"},
+                  "color": "$cockpitArc.north",
+                  "fade": {"margin": 4, "over": {"setting": "$cockpitArc.angle", "times": 0.07}}}
+              ]},
+            {"part": "pointer", "when": {"value": "KNOWN"},
+              "y": {"setting": "$cockpitArc.radius", "times": -1, "plus": 14}, "size": 15, "angle": 180,
+              "color": "$accent"}
+          ]}}
+    ]
+  }
+}

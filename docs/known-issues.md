@@ -6,6 +6,11 @@ Checked on 2026-12-25. Remove entries as they are fixed.
   starts.
 - The export was tested with NVIDIA graphics, and with Intel graphics on Linux. AMD, Apple, and Intel on Windows are
   untested.
+- The app does not use the proxy settings of the system, so behind a proxy it does not notice new releases.
+- The download of widgets was only tested with a server on the same computer, not with the real folder on GitHub, because
+  that is not on `main` yet. The notice, the panel and the message about missing styles were not tried by hand.
+- A downloaded widget file that never finishes drawing is refused after 10 seconds, but keeps one processor core busy
+  until the app is closed.
 - HDR videos are exported as normal videos without tone mapping, so their colours look flat.
 - In a video with a gap of more than 10 seconds between two pictures, a jump into the gap shows the later picture.
 - AVI files that do not store the time of every picture can show a wrong one after a jump.

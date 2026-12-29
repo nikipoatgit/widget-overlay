@@ -1,0 +1,51 @@
+{
+  "format": 1,
+  "id": "minimalDots",
+  "version": 1,
+  "name": "Dots",
+  "category": "MINIMAL",
+  "kinds": ["BATTERY", "SIGNAL"],
+  "panel": {"shown": false, "color": "#0f172a99", "round": false, "corners": 14, "padding": 16},
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffe6", "section": "COLORS"},
+    {"key": "minimalDots.font", "type": "choice", "label": "Font", "default": "Inter", "section": "TEXT"},
+    {"key": "minimalDots.valueSize", "type": "number", "label": "Value size", "default": 60, "min": 20, "max": 200,
+      "step": 2, "section": "TEXT"},
+    {"key": "minimalDots.labelSize", "type": "number", "label": "Label size", "default": 18, "min": 10, "max": 80,
+      "step": 1, "section": "TEXT"},
+    {"for": {"unit": true}, "key": "minimalDots.unitPlace", "type": "choice", "label": "Unit position",
+      "default": "On the line", "options": ["Raised", "On the line"], "section": "TEXT"},
+    {"group": "limits"},
+    {"group": "levelColors", "good": "#ffffffff", "warning": "#ffd84dff", "bad": "#ff6b6bff"},
+    {"key": "minimalDots.align", "type": "choice", "label": "Align",
+      "default": [{"for": {"right": true}, "is": "Right"}, {"is": "Left"}], "options": ["Left", "Right"],
+      "section": "LAYOUT"},
+    {"key": "track", "type": "color", "label": "Unfilled part", "default": "#ffffff80", "section": "COLORS"},
+    {"key": "minimalDots.count", "type": "number", "label": "Number of dots", "default": 10, "min": 2, "max": 40,
+      "step": 1, "section": "SCALE"},
+    {"key": "minimalDots.dotSize", "type": "number", "label": "Dot size", "default": 12, "min": 4, "max": 60,
+      "step": 1, "section": "DETAILS"},
+    {"key": "minimalDots.space", "type": "number", "label": "Space between dots", "default": 10, "min": 0, "max": 60,
+      "step": 1, "section": "DETAILS"}
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "labelColor", "minimalDots.labelSize"]},
+    {"for": {"unit": true}, "when": "unitShown", "settings": ["minimalDots.unitPlace"]}
+  ],
+  "content": {"part": "column", "align": "$minimalDots.align", "gap": 18,
+    "parts": [
+      {"part": "text", "show": "LABEL", "when": "$showLabel", "gap": 13, "font": "$minimalDots.font",
+        "size": "$minimalDots.labelSize", "spacing": 0.05, "color": "$labelColor"},
+      {"part": "text", "show": "VALUE", "font": "$minimalDots.font", "size": "$minimalDots.valueSize",
+        "color": "$textColor", "sideSpace": {"setting": "$minimalDots.valueSize", "times": 0.045},
+        "unit": {"size": 0.42, "gap": {"setting": "$minimalDots.valueSize", "times": 0.09}, "joinDegrees": true,
+          "raised": [{"for": {"unit": true}, "is": {"$minimalDots.unitPlace": "Raised"}}, {"is": false}]}},
+      {"part": "segments", "height": "$minimalDots.dotSize", "count": "$minimalDots.count",
+        "cell": "$minimalDots.dotSize", "gap": "$minimalDots.space",
+        "corners": {"setting": "$minimalDots.dotSize", "times": 0.5}, "last": "WHOLE", "leastLit": 1,
+        "unlit": {"length": 0.55, "height": 0.55}, "color": {"of": "LEVEL"}, "track": "$track"}
+    ]}
+}

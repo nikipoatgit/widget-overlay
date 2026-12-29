@@ -1,0 +1,49 @@
+{
+  "format": 1,
+  "id": "icon",
+  "version": 1,
+  "name": "Text with icon",
+  "category": "MINIMAL",
+  "kinds": ["NUMBER", "RANGE", "CLIMB", "BATTERY", "SIGNAL", "HEADING", "WIND_DIRECTION", "STATE", "ATTITUDE", "POSITION"],
+  "panel": {"shown": false, "color": "#0f172a99", "round": false, "corners": 14, "padding": 16},
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffe6", "section": "COLORS"},
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#f2d3a2ff", "section": "COLORS"},
+    {"key": "icon.font", "type": "choice", "label": "Font", "default": "Inter", "section": "TEXT"},
+    {"key": "icon.valueSize", "type": "number", "label": "Value size", "default": 50, "min": 16, "max": 200,
+      "step": 2, "section": "TEXT"},
+    {"key": "icon.labelSize", "type": "number", "label": "Label size", "default": 20, "min": 10, "max": 100,
+      "step": 2, "section": "TEXT"},
+    {"key": "align", "type": "choice", "label": "Align",
+      "default": [{"for": {"right": true}, "is": "Right"}, {"is": "Left"}], "options": ["Left", "Right"],
+      "section": "TEXT"},
+    {"key": "labelPosition", "type": "choice", "label": "Label position", "default": "Above",
+      "options": ["Above", "Below"], "section": "TEXT"},
+    {"key": "icon.mark", "type": "choice", "label": "Mark", "default": "Icon", "options": ["None", "Line", "Icon"],
+      "section": "DETAILS"}
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "labelColor", "icon.labelSize", "labelPosition"]},
+    {"when": {"not": {"$icon.mark": "None"}}, "settings": ["accent"]},
+    {"when": {"any": ["$showLabel", {"$icon.mark": "Line"}]}, "settings": ["align"]}
+  ],
+  "content": {"part": "row", "gap": 14, "vertical": "Middle",
+    "reversed": {"all": [{"$align": "Right"}, {"$icon.mark": "Line"}]},
+    "parts": [
+      {"part": "rectangle", "when": {"$icon.mark": "Line"}, "width": 4, "corners": 2, "color": "$accent"},
+      {"part": "icon", "when": {"$icon.mark": "Icon"}, "size": {"setting": "$icon.valueSize", "times": 0.93},
+        "color": "$accent"},
+      {"part": "column", "align": "$align", "gap": 12,
+        "parts": [
+          {"part": "text", "show": "LABEL", "when": {"all": ["$showLabel", {"$labelPosition": "Above"}]},
+            "font": "Caption", "size": "$icon.labelSize", "color": "$labelColor"},
+          {"part": "text", "show": "VALUE", "font": "$icon.font", "size": "$icon.valueSize", "color": "$textColor",
+            "unit": {"size": 0.52, "gap": 7, "joinDegrees": true}},
+          {"part": "text", "show": "LABEL", "when": {"all": ["$showLabel", {"$labelPosition": "Below"}]},
+            "font": "Caption", "size": "$icon.labelSize", "color": "$labelColor"}
+        ]}
+    ]}
+}

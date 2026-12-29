@@ -1,0 +1,45 @@
+{
+  "format": 1,
+  "id": "glassBattery",
+  "version": 1,
+  "name": "Filled capsule",
+  "category": "GLASS",
+  "kinds": ["BATTERY"],
+  "panel": {"shown": true, "color": "#10151e99", "round": false, "corners": 40, "padding": 8},
+  "settings": [
+    {"group": "reading"},
+    {"group": "limits"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "glassBattery.width", "type": "number", "label": "Width", "default": 290, "min": 160, "max": 800,
+      "step": 10, "section": "LAYOUT"},
+    {"key": "glassBattery.height", "type": "number", "label": "Height", "default": 64, "min": 36, "max": 200,
+      "step": 2, "section": "LAYOUT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffd9", "section": "COLORS"},
+    {"key": "glassBattery.valueSize", "type": "number", "label": "Value size", "default": 38, "min": 16, "max": 120,
+      "step": 2, "section": "TEXT"},
+    {"key": "glassBattery.empty", "type": "color", "label": "Empty part", "default": "#0a0e1473", "section": "COLORS"},
+    {"key": "glassBattery.strength", "type": "number", "label": "Fill strength (%)", "default": 55, "min": 10,
+      "max": 100, "step": 5, "section": "DETAILS"},
+    {"group": "levelColors", "good": "#5fdca6ff", "warning": "#ffc65cff", "bad": "#ff8b7bff"},
+    {"key": "glassBattery.font", "type": "choice", "label": "Font", "default": "Inter", "section": "TEXT"},
+    {"group": "glass"}
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "labelColor"]}
+  ],
+  "content": {"part": "layers", "width": "$glassBattery.width", "height": "$glassBattery.height",
+    "parts": [
+      {"part": "bar", "corners": 1000, "softEnd": 22, "track": "$glassBattery.empty",
+        "color": {"of": "LEVEL", "opacity": {"setting": "$glassBattery.strength", "times": 0.01}}},
+      {"part": "row", "fill": true, "paddingX": 24, "gap": 16, "vertical": "Middle",
+        "parts": [
+          {"part": "text", "show": "VALUE", "room": {"setting": "$glassBattery.width", "times": 0.6, "plus": -28.8},
+            "font": "$glassBattery.font",
+            "size": {"setting": "$glassBattery.valueSize", "atMost": "$glassBattery.height"}, "color": "$textColor",
+            "unit": {"size": 0.52, "gapShare": 0.14, "joinDegrees": true}},
+          {"part": "text", "show": "LABEL", "when": "$showLabel", "grow": true, "fit": true, "align": "Right",
+            "font": "Caption", "size": 18, "color": "$labelColor"}
+        ]}
+    ]}
+}

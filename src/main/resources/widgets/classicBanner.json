@@ -1,0 +1,50 @@
+{
+  "format": 1,
+  "id": "classicBanner",
+  "version": 1,
+  "name": "Round flag",
+  "category": "CLASSIC",
+  "kinds": ["STATE"],
+  "panel": {"shown": true, "color": "#15171bdb", "round": true, "corners": 0, "padding": 0},
+  "flip": false,
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "classic.flagText", "type": "color", "label": "Text on the flag", "default": "#15171bff",
+      "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#f5f2ebcc", "section": "COLORS"},
+    {"group": "stateColors", "neutral": "#d9d4c8ff", "automatic": "#8fc1dbff", "good": "#6cc596ff",
+      "warning": "#f3c053ff", "bad": "#f47c66ff"},
+    {"key": "classic.font", "type": "choice", "label": "Font", "default": "Condensed", "section": "TEXT"},
+    {"key": "classicBanner.valueSize", "type": "number", "label": "Text size", "default": 36, "min": 16, "max": 100,
+      "step": 2, "section": "TEXT"},
+    {"key": "classic.labelSize", "type": "number", "label": "Label size", "default": 20, "min": 10, "max": 40,
+      "step": 1, "section": "TEXT"},
+    {"key": "classicBanner.icon", "type": "flag", "label": "Show icon", "default": true, "section": "CONTENT"},
+    {"key": "classicBanner.iconColor", "type": "color", "label": "Icon", "default": "#f5f2ebff", "section": "COLORS"},
+    {"key": "classicBanner.band", "type": "number", "label": "Flag height", "default": 48, "min": 24, "max": 90,
+      "step": 2, "section": "DETAILS"}
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "labelColor", "classic.labelSize"]},
+    {"when": "$classicBanner.icon", "settings": ["classicBanner.iconColor"]}
+  ],
+  "content": {
+    "part": "group",
+    "width": 156,
+    "height": 156,
+    "parts": [
+      {"part": "ellipse", "width": 156, "height": 156, "band": "$classicBanner.band",
+        "color": {"of": "STATE", "withoutValue": 0.3}},
+      {"part": "text", "show": "VALUE", "x": 78, "y": 78, "align": "Center", "middle": true, "font": "$classic.font",
+        "size": "$classicBanner.valueSize",
+        "color": {"when": {"value": "KNOWN"}, "color": "$classic.flagText", "otherwise": "$labelColor"}, "room": 132},
+      {"part": "text", "show": "LABEL", "when": "$showLabel", "x": 78,
+        "y": {"setting": "$classicBanner.band", "times": -0.25, "plus": 43}, "align": "Center", "middle": true,
+        "font": "$classic.font", "size": "$classic.labelSize", "spacing": 0.05, "color": "$labelColor", "room": 96},
+      {"part": "icon", "when": "$classicBanner.icon", "x": 63,
+        "y": {"setting": "$classicBanner.band", "times": 0.25, "plus": 98}, "size": 30,
+        "color": "$classicBanner.iconColor"}
+    ]
+  }
+}

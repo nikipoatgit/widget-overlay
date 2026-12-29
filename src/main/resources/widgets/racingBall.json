@@ -1,0 +1,83 @@
+{
+  "format": 1,
+  "id": "racingBall",
+  "version": 1,
+  "name": "Tilt target",
+  "category": "RACING",
+  "kinds": ["ATTITUDE"],
+  "panel": {"shown": true, "color": "#0f1218b3", "round": false, "corners": 6, "padding": 18},
+  "panelSlant": "$racing.slant",
+  "settings": [
+    {"key": "racingBall.numbers", "type": "flag", "label": "Show roll and pitch as numbers", "default": true,
+      "section": "CONTENT"},
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#ff7a1fff", "section": "COLORS"},
+    {"key": "track", "type": "color", "label": "Unfilled part", "default": "#ffffff47", "section": "COLORS"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffcc", "section": "COLORS"},
+    {"key": "racingBall.range", "type": "number", "label": "Outer ring (°)", "default": 40, "min": 10, "max": 90,
+      "step": 5, "section": "SCALE"},
+    {"key": "racingBall.ringNumber", "type": "flag", "label": "Show angle of the ring", "default": true,
+      "section": "SCALE"},
+    {"key": "racingBall.rings", "type": "number", "label": "Rings", "default": 2, "min": 1, "max": 5, "step": 1,
+      "section": "DETAILS"},
+    {"key": "racingBall.line", "type": "number", "label": "Ring line width", "default": 2.5, "min": 1, "max": 8,
+      "step": 0.5, "section": "DETAILS"},
+    {"key": "racingBall.dot", "type": "number", "label": "Dot size", "default": 24, "min": 8, "max": 60, "step": 2,
+      "section": "DETAILS"},
+    {"key": "racingBall.trail", "type": "flag", "label": "Line from the middle", "default": true,
+      "section": "DETAILS"},
+    {"key": "racing.labelSize", "type": "number", "label": "Label size", "default": 19, "min": 12, "max": 60,
+      "step": 1, "section": "TEXT"},
+    {"group": "attitudeAdjustments"},
+    {"key": "racing.font", "type": "choice", "label": "Font", "default": "Condensed", "section": "TEXT"},
+    {"key": "racing.slant", "type": "number", "label": "Slant (°)", "default": 11, "min": 0, "max": 25, "step": 1,
+      "section": "LAYOUT"}
+  ],
+  "applies": [
+    {"when": {"any": ["$racingBall.numbers", "$racingBall.ringNumber"]}, "settings": ["labelColor"]},
+    {"when": "$racingBall.numbers", "settings": ["racing.labelSize", "textColor", "racing.font"]}
+  ],
+  "content": {"part": "slanted", "angle": "$racing.slant",
+    "content": {"part": "group", "width": {"when": "$racingBall.numbers", "number": 314, "otherwise": 172}, "height": 172,
+      "parts": [
+        {"part": "slanted", "x": 86, "y": 86, "angle": {"setting": "$racing.slant", "times": -1},
+          "content": {"part": "layers", "upright": true,
+            "parts": [
+              {"part": "group",
+                "parts": [
+                  {"part": "rings", "count": "$racingBall.rings", "radius": 86, "width": "$racingBall.line",
+                    "cross": true, "color": "$track"},
+                  {"part": "text", "show": "NUMBER", "when": "$racingBall.ringNumber",
+                    "number": "$racingBall.range", "suffix": "°",
+                    "x": {"setting": "$racingBall.line", "times": -0.225, "plus": 38.7},
+                    "y": {"setting": "$racingBall.line", "times": 0.31, "plus": -53.32}, "align": "Center",
+                    "middle": true, "font": "Caption", "size": 17, "color": "$labelColor"},
+                  {"part": "moved", "across": {"by": "ROLL", "distance": 86, "per": "$racingBall.range"},
+                    "down": {"by": "PITCH", "distance": -86, "per": "$racingBall.range"},
+                    "within": {"setting": "$racingBall.dot", "times": -0.5, "plus": 86},
+                    "trail": {"when": "$racingBall.trail", "width": {"setting": "$racingBall.line", "times": 2},
+                      "color": "$accent"},
+                    "content": {"part": "group",
+                      "parts": [
+                        {"part": "ellipse", "align": "Center", "middle": true, "width": "$racingBall.dot",
+                          "height": "$racingBall.dot", "color": "$accent"}
+                      ]}}
+                ]}
+            ]}},
+        {"part": "column", "gap": 10, "x": 250.1, "y": 74, "vertical": "Bottom", "align": "Center",
+          "when": "$racingBall.numbers",
+          "parts": [
+            {"part": "text", "show": "FIXED", "text": "ROLL", "font": "Caption", "size": "$racing.labelSize",
+              "color": "$labelColor"},
+            {"part": "text", "show": "ANGLE", "angle": "BANK", "onlyDigits": true, "font": "$racing.font",
+              "size": 56, "color": "$textColor", "unit": {"size": 0.55, "gap": 0}}
+          ]},
+        {"part": "column", "gap": 10, "x": 250.1, "y": 98, "align": "Center", "when": "$racingBall.numbers",
+          "parts": [
+            {"part": "text", "show": "FIXED", "text": "PITCH", "font": "Caption", "size": "$racing.labelSize",
+              "color": "$labelColor"},
+            {"part": "text", "show": "ANGLE", "angle": "PITCH", "onlyDigits": true, "font": "$racing.font",
+              "size": 56, "color": "$textColor", "unit": {"size": 0.55, "gap": 0}}
+          ]}
+      ]}}
+}

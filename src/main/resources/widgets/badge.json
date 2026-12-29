@@ -1,0 +1,46 @@
+{
+  "format": 1,
+  "id": "badge",
+  "version": 1,
+  "name": "Side bar tag",
+  "category": "BROADCAST",
+  "kinds": ["STATE"],
+  "panel": {"shown": true, "color": "#0e131be0", "round": false, "corners": 0, "padding": 0},
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "badge.height", "type": "number", "label": "Height", "default": 100,
+      "min": 30, "max": 240, "step": 2, "section": "LAYOUT"},
+    {"key": "badge.width", "type": "number", "label": "Least width of the state", "default": 150,
+      "min": 0, "max": 800, "step": 10, "section": "LAYOUT"},
+    {"key": "badge.text", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#d3dae5ff", "section": "COLORS"},
+    {"group": "stateColors", "neutral": "#e2e8f0ff", "automatic": "#7ba7ffff", "good": "#3ddc97ff",
+      "warning": "#ffc233ff", "bad": "#ff7a70ff"},
+    {"key": "font", "type": "choice", "label": "Font", "default": "Saira", "section": "TEXT"},
+    {"key": "badge.valueSize", "type": "number", "label": "Value size", "default": 46,
+      "min": 16, "max": 200, "step": 2, "section": "TEXT"},
+    {"key": "badge.labelSize", "type": "number", "label": "Label size", "default": 25,
+      "min": 14, "max": 80, "step": 1, "section": "TEXT"},
+    {"key": "badge.bar", "type": "number", "label": "Side bar width", "default": 12,
+      "min": 2, "max": 80, "step": 2, "section": "DETAILS"}
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "labelColor", "badge.labelSize"]}
+  ],
+  "content": {
+    "part": "row",
+    "minHeight": "$badge.height",
+    "vertical": "Middle",
+    "parts": [
+      {"part": "rectangle", "width": "$badge.bar", "color": {"of": "STATE"}, "insidePanel": true},
+      {"part": "column", "minWidth": "$badge.width", "paddingX": 20,
+        "paddingY": {"when": "$showLabel", "number": 8, "otherwise": 14.5}, "parts": [
+        {"part": "text", "show": "LABEL", "when": "$showLabel", "gap": 13, "keepHeight": true, "font": "$font",
+          "size": "$badge.labelSize", "spacing": 0.03, "color": "$labelColor"},
+        {"part": "text", "show": "VALUE", "font": "$font", "size": "$badge.valueSize", "spacing": 0.03,
+          "color": "$badge.text"}
+      ]}
+    ]
+  }
+}

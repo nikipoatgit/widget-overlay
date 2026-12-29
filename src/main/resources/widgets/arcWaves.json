@@ -1,0 +1,61 @@
+{
+  "format": 1,
+  "id": "arcWaves",
+  "version": 1,
+  "name": "Signal waves",
+  "category": "ARC",
+  "kinds": ["SIGNAL"],
+  "panel": {"shown": false, "color": "#0f172a99", "round": false, "corners": 14, "padding": 16},
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#fffffff0", "section": "COLORS"},
+    {"key": "arcWaves.font", "type": "choice", "label": "Font", "default": "Outfit", "section": "TEXT"},
+    {"key": "arcWaves.valueSize", "type": "number", "label": "Value size", "default": 60, "min": 16, "max": 120,
+      "step": 2, "section": "TEXT"},
+    {"key": "arcWaves.labelSize", "type": "number", "label": "Label size", "default": 18, "min": 10, "max": 60,
+      "step": 1, "section": "TEXT"},
+    {"group": "limits"},
+    {"group": "levelColors", "good": "#34d399ff", "warning": "#fbbf24ff", "bad": "#f87171ff"},
+    {"key": "track", "type": "color", "label": "Unfilled part", "default": "#ffffff61", "section": "COLORS"},
+    {"key": "arcWaves.side", "type": "choice", "label": "Waves on the",
+      "default": [{"for": {"right": true}, "is": "Right"}, {"is": "Left"}], "options": ["Left", "Right"],
+      "section": "LAYOUT"},
+    {"key": "arcWaves.waves", "type": "number", "label": "Number of waves", "default": 4, "min": 2, "max": 6,
+      "step": 1, "section": "DETAILS"},
+    {"key": "arcWaves.thickness", "type": "number", "label": "Arc width", "default": 10, "min": 3, "max": 16,
+      "step": 1, "section": "DETAILS"},
+    {"key": "arcWaves.spread", "type": "number", "label": "Arc length (°)", "default": 90, "min": 40, "max": 150,
+      "step": 10, "section": "DETAILS"}
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "arcWaves.labelSize"]},
+    {"when": "$showLabel", "settings": ["labelColor"]}
+  ],
+  "content": {"part": "row", "height": 108, "gap": 24, "vertical": "Middle", "reversed": {"$arcWaves.side": "Right"},
+    "parts": [
+      {"part": "group",
+        "width": {"setting": {"arc": "WIDTH", "radius": {"setting": "$arcWaves.thickness", "times": -1, "plus": 108},
+            "sweep": "$arcWaves.spread"},
+          "plus": "$arcWaves.thickness"},
+        "height": 108,
+        "parts": [
+          {"part": "waves",
+            "x": {"setting": {"setting": {"arc": "WIDTH", "radius": {"setting": "$arcWaves.thickness", "times": -1, "plus": 108},
+                  "sweep": "$arcWaves.spread"},
+                "plus": "$arcWaves.thickness"},
+              "times": 0.5},
+            "y": {"setting": "$arcWaves.thickness", "times": -0.5, "plus": 108},
+            "radius": {"setting": "$arcWaves.thickness", "times": -1, "plus": 108}, "sweep": "$arcWaves.spread",
+            "count": "$arcWaves.waves", "width": "$arcWaves.thickness", "color": {"of": "LEVEL"}, "track": "$track"}
+        ]},
+      {"part": "column", "gap": 16, "align": "$arcWaves.side",
+        "parts": [
+          {"part": "text", "show": "LABEL", "when": "$showLabel", "font": "$arcWaves.font",
+            "size": "$arcWaves.labelSize", "spacing": 0.05, "color": "$labelColor"},
+          {"part": "text", "show": "VALUE", "font": "$arcWaves.font", "size": "$arcWaves.valueSize",
+            "color": "$textColor", "degrees": "JOINED", "unit": {"size": 0.42, "gap": 8}}
+        ]}
+    ]}
+}

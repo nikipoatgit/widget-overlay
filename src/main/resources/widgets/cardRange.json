@@ -1,0 +1,58 @@
+{
+  "format": 1,
+  "id": "cardRange",
+  "version": 1,
+  "name": "Range card",
+  "category": "CARDS",
+  "kinds": ["RANGE", "BATTERY", "SIGNAL"],
+  "panel": {"shown": true, "color": "#18222ee6", "round": false, "corners": 20, "padding": 20},
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "cardRange.width", "type": "number", "label": "Card width", "default": 200, "min": 120, "max": 900,
+      "step": 10, "section": "LAYOUT"},
+    {"key": "cardRange.height", "type": "number", "label": "Card height", "default": 96, "min": 60, "max": 400,
+      "step": 10, "section": "LAYOUT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#b4c0ccff", "section": "COLORS"},
+    {"key": "cardRange.font", "type": "choice", "label": "Font", "default": "Outfit", "section": "TEXT"},
+    {"key": "cardRange.valueSize", "type": "number", "label": "Largest value size", "default": 52, "min": 16,
+      "max": 200, "step": 2, "section": "TEXT"},
+    {"key": "cardRange.labelSize", "type": "number", "label": "Label size", "default": 19, "min": 10, "max": 60,
+      "step": 1, "section": "TEXT"},
+    {"group": "limits"},
+    {"for": {"kinds": ["RANGE"]}, "key": "accent", "type": "color", "label": "Accent", "default": "#4fc3d9ff",
+      "section": "COLORS"},
+    {"for": {"kinds": ["BATTERY", "SIGNAL"]}, "group": "levelColors", "good": "#34d399ff", "warning": "#fbbf24ff",
+      "bad": "#f87171ff"},
+    {"key": "track", "type": "color", "label": "Unfilled part", "default": "#ffffff40", "section": "COLORS"},
+    {"key": "cardRange.barHeight", "type": "number", "label": "Bar height", "default": 10, "min": 2, "max": 40,
+      "step": 1, "section": "DETAILS"},
+    {"key": "cardRange.barGap", "type": "number", "label": "Space above the bar", "default": 16, "min": 4,
+      "max": 60, "step": 2, "section": "DETAILS"},
+    {"key": "cardRange.parts", "type": "number", "label": "Bar parts",
+      "default": [{"for": {"kinds": ["BATTERY", "SIGNAL"]}, "is": 10}, {"is": 1}], "min": 1, "max": 20, "step": 1,
+      "section": "SCALE"}
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "cardRange.labelSize"]},
+    {"when": {"any": ["$showLabel", "anyUnit"]}, "settings": ["labelColor"]}
+  ],
+  "content": {"part": "column", "width": "$cardRange.width", "height": "$cardRange.height",
+    "parts": [
+      {"part": "column", "grow": true, "fill": true, "minHeight": 20, "gap": "$cardRange.barGap", "vertical": "Top",
+        "parts": [
+          {"part": "text", "show": "LABEL", "when": "$showLabel", "fit": true, "gap": 10, "keepHeight": true,
+            "font": "$cardRange.font", "size": "$cardRange.labelSize", "spacing": 0.03, "color": "$labelColor"},
+          {"part": "text", "show": "VALUE", "grow": true, "vertical": "Bottom", "font": "$cardRange.font",
+            "size": "$cardRange.valueSize", "spacing": -0.03, "color": "$textColor", "fit": true, "leastHeight": 12,
+            "digitShift": 0.045, "reserve": "SCALE",
+            "unit": {"size": 0.48, "gap": {"setting": "$cardRange.valueSize", "times": 0.12}, "spacing": 0,
+              "joinDegrees": true, "reserved": false, "color": "$labelColor"}}
+        ]},
+      {"part": "bar", "height": "$cardRange.barHeight", "fromZero": true, "corners": 20,
+        "cells": "$cardRange.parts", "cellGap": 5, "cellCorners": 3.5,
+        "color": [{"for": {"kinds": ["BATTERY", "SIGNAL"]}, "is": {"of": "LEVEL"}}, {"is": "$accent"}],
+        "track": "$track"}
+    ]}
+}

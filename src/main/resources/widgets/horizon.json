@@ -1,0 +1,61 @@
+{
+  "format": 1,
+  "id": "horizon",
+  "version": 1,
+  "name": "Horizon",
+  "category": "COCKPIT",
+  "kinds": ["ATTITUDE"],
+  "panel": {
+    "shown": true, "color": "#0b121bcc", "round": true, "corners": 0, "padding": 10,
+    "border": {"width": 0, "color": "#ffffffd0"}
+  },
+  "outline": {"form": "SQUARE", "radius": 28, "when": {"$shape": "Square"}},
+  "flip": false,
+  "settings": [
+    {
+      "key": "shape", "type": "choice", "label": "Shape", "default": "Round", "options": ["Round", "Square"],
+      "section": "DETAILS"
+    },
+    {"key": "sky", "type": "color", "label": "Sky", "default": "#4585b5ff", "section": "COLORS"},
+    {"key": "ground", "type": "color", "label": "Ground", "default": "#85634aff", "section": "COLORS"},
+    {"key": "lineColor", "type": "color", "label": "Lines", "default": "#ffffffff", "section": "COLORS"},
+    {
+      "key": "aircraftColor", "type": "color", "label": "Aircraft colour", "default": "#f7c14bff",
+      "section": "COLORS"
+    },
+    {"group": "attitude"}
+  ],
+  "applies": [],
+  "content": {
+    "part": "group", "width": 400, "height": 400,
+    "parts": [
+      {
+        "part": "group", "x": 200, "y": 200,
+        "parts": [
+          {
+            "part": "horizon", "width": 400, "height": 400, "round": {"$shape": "Round"}, "corners": 28,
+            "range": "$pitchRange", "sky": "$sky", "ground": "$ground", "empty": "#26303bdc", "darkerAt": 0.8,
+            "line": "$lineColor", "lineWidth": "$lineWidth",
+            "inside": {
+              "part": "pitchLines", "height": 400, "range": "$pitchRange", "length": 48,
+              "reach": {"when": "$rollScale", "number": 126, "otherwise": 200}, "numberSize": 20,
+              "color": "$lineColor"
+            }
+          },
+          {
+            "part": "rollScale", "when": "$rollScale", "radius": 188, "end": 60, "color": "$lineColor",
+            "pointer": "$lineColor"
+          },
+          {
+            "part": "aircraft", "width": 260, "lineWidth": {"setting": "$lineWidth", "times": 2},
+            "color": "$aircraftColor"
+          },
+          {
+            "part": "text", "show": "VALUE", "when": {"value": "MISSING"}, "y": 130, "align": "Center",
+            "middle": true, "font": "Modern", "size": 48, "color": "$lineColor"
+          }
+        ]
+      }
+    ]
+  }
+}

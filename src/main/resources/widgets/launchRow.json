@@ -1,0 +1,221 @@
+{
+  "format": 1,
+  "id": "launchRow",
+  "version": 1,
+  "name": "Launch data row",
+  "category": "LAUNCH",
+  "kinds": [
+    "NUMBER",
+    "RANGE",
+    "CLIMB",
+    "BATTERY",
+    "SIGNAL",
+    "HEADING",
+    "WIND_DIRECTION",
+    "STATE",
+    "ATTITUDE",
+    "POSITION"
+  ],
+  "panel": {"shown": true, "color": "#06080bb8", "round": false, "corners": 6, "padding": 14},
+  "settings": [
+    {"for": {"kinds": ["POSITION", "ATTITUDE"]}, "group": "reading", "without": ["label"]},
+    {
+      "for": {"kinds": ["NUMBER", "RANGE", "CLIMB", "BATTERY", "SIGNAL", "HEADING", "WIND_DIRECTION", "STATE"]},
+      "group": "reading"
+    },
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffc4", "section": "COLORS"},
+    {"key": "launchRow.font", "type": "choice", "label": "Font", "default": "Titillium", "section": "TEXT"},
+    {
+      "key": "launchRow.valueSize", "type": "number", "label": "Value size", "default": 32, "min": 16, "max": 120,
+      "step": 2, "section": "TEXT"
+    },
+    {
+      "key": "launchRow.labelSize", "type": "number", "label": "Label size", "default": 21, "min": 10, "max": 60,
+      "step": 1, "section": "TEXT"
+    },
+    {
+      "key": "launchRow.dotColor", "type": "color", "label": "Dotted line", "default": "#ffffff73",
+      "section": "COLORS"
+    },
+    {
+      "key": "launchRow.width", "type": "number", "label": "Width", "default": 380, "min": 160, "max": 1200,
+      "step": 20, "section": "LAYOUT"
+    },
+    {
+      "key": "launchRow.rowHeight", "type": "number", "label": "Row height", "default": 40, "min": 20, "max": 120,
+      "step": 2, "section": "LAYOUT"
+    },
+    {
+      "key": "launchRow.dots", "type": "flag", "label": "Show dotted line", "default": true, "section": "DETAILS"
+    },
+    {
+      "key": "launchRow.dotDistance", "type": "number", "label": "Dot distance", "default": 10, "min": 4, "max": 40,
+      "step": 1, "section": "DETAILS"
+    },
+    {
+      "key": "launchRow.dotSize", "type": "number", "label": "Dot size", "default": 3, "min": 1, "max": 10,
+      "step": 1, "section": "DETAILS"
+    }
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["launchRow.labelSize"]},
+    {
+      "for": {"kinds": ["NUMBER", "RANGE", "CLIMB", "BATTERY", "SIGNAL", "HEADING", "WIND_DIRECTION", "STATE"]},
+      "when": "$showLabel", "settings": ["label"]
+    },
+    {"when": {"any": ["$showLabel", "anyUnit"]}, "settings": ["labelColor"]},
+    {
+      "when": "$launchRow.dots", "settings": ["launchRow.dotColor", "launchRow.dotDistance", "launchRow.dotSize"]
+    }
+  ],
+  "content": [
+    {
+      "for": {"kinds": ["POSITION"]},
+      "is": {
+        "part": "column",
+        "parts": [
+          {
+            "part": "row", "width": "$launchRow.width", "height": "$launchRow.rowHeight", "vertical": "Middle",
+            "parts": [
+              {
+                "part": "text", "show": "FIXED", "when": "$showLabel", "font": "$launchRow.font",
+                "size": "$launchRow.labelSize", "spacing": 0.09, "color": "$labelColor", "gap": 12,
+                "room": {"setting": "$launchRow.width", "times": 0.55}, "text": "LATITUDE"
+              },
+              {
+                "part": "layers", "grow": true, "fill": true, "vertical": "Middle",
+                "parts": [
+                  {
+                    "part": "dottedLine", "when": "$launchRow.dots", "height": "$launchRow.dotSize",
+                    "size": "$launchRow.dotSize", "distance": "$launchRow.dotDistance", "after": 12,
+                    "color": "$launchRow.dotColor"
+                  }
+                ]
+              },
+              {
+                "part": "text", "show": "ANGLE", "font": "$launchRow.font", "size": "$launchRow.valueSize",
+                "color": "$textColor", "angle": "LATITUDE", "limited": true, "fit": true, "keepHeight": true,
+                "align": "Right"
+              }
+            ]
+          },
+          {
+            "part": "row", "width": "$launchRow.width", "height": "$launchRow.rowHeight", "vertical": "Middle",
+            "parts": [
+              {
+                "part": "text", "show": "FIXED", "when": "$showLabel", "font": "$launchRow.font",
+                "size": "$launchRow.labelSize", "spacing": 0.09, "color": "$labelColor", "gap": 12,
+                "room": {"setting": "$launchRow.width", "times": 0.55}, "text": "LONGITUDE"
+              },
+              {
+                "part": "layers", "grow": true, "fill": true, "vertical": "Middle",
+                "parts": [
+                  {
+                    "part": "dottedLine", "when": "$launchRow.dots", "height": "$launchRow.dotSize",
+                    "size": "$launchRow.dotSize", "distance": "$launchRow.dotDistance", "after": 12,
+                    "color": "$launchRow.dotColor"
+                  }
+                ]
+              },
+              {
+                "part": "text", "show": "ANGLE", "font": "$launchRow.font", "size": "$launchRow.valueSize",
+                "color": "$textColor", "angle": "LONGITUDE", "limited": true, "fit": true, "keepHeight": true,
+                "align": "Right"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "for": {"kinds": ["ATTITUDE"]},
+      "is": {
+        "part": "column",
+        "parts": [
+          {
+            "part": "row", "width": "$launchRow.width", "height": "$launchRow.rowHeight", "vertical": "Middle",
+            "parts": [
+              {
+                "part": "text", "show": "FIXED", "when": "$showLabel", "font": "$launchRow.font",
+                "size": "$launchRow.labelSize", "spacing": 0.09, "color": "$labelColor", "gap": 12,
+                "room": {"setting": "$launchRow.width", "times": 0.55}, "text": "ROLL"
+              },
+              {
+                "part": "layers", "grow": true, "fill": true, "vertical": "Middle",
+                "parts": [
+                  {
+                    "part": "dottedLine", "when": "$launchRow.dots", "height": "$launchRow.dotSize",
+                    "size": "$launchRow.dotSize", "distance": "$launchRow.dotDistance", "after": 12,
+                    "color": "$launchRow.dotColor"
+                  }
+                ]
+              },
+              {
+                "part": "text", "show": "ANGLE", "font": "$launchRow.font", "size": "$launchRow.valueSize",
+                "color": "$textColor", "angle": "ROLL", "decimals": "$decimals", "limited": true, "fit": true,
+                "keepHeight": true, "align": "Right"
+              }
+            ]
+          },
+          {
+            "part": "row", "width": "$launchRow.width", "height": "$launchRow.rowHeight", "vertical": "Middle",
+            "parts": [
+              {
+                "part": "text", "show": "FIXED", "when": "$showLabel", "font": "$launchRow.font",
+                "size": "$launchRow.labelSize", "spacing": 0.09, "color": "$labelColor", "gap": 12,
+                "room": {"setting": "$launchRow.width", "times": 0.55}, "text": "PITCH"
+              },
+              {
+                "part": "layers", "grow": true, "fill": true, "vertical": "Middle",
+                "parts": [
+                  {
+                    "part": "dottedLine", "when": "$launchRow.dots", "height": "$launchRow.dotSize",
+                    "size": "$launchRow.dotSize", "distance": "$launchRow.dotDistance", "after": 12,
+                    "color": "$launchRow.dotColor"
+                  }
+                ]
+              },
+              {
+                "part": "text", "show": "ANGLE", "font": "$launchRow.font", "size": "$launchRow.valueSize",
+                "color": "$textColor", "angle": "PITCH", "decimals": "$decimals", "limited": true, "fit": true,
+                "keepHeight": true, "align": "Right"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "is": {
+        "part": "row", "width": "$launchRow.width", "height": "$launchRow.rowHeight", "vertical": "Middle",
+        "parts": [
+          {
+            "part": "text", "show": "LABEL", "when": "$showLabel", "font": "$launchRow.font",
+            "size": "$launchRow.labelSize", "spacing": 0.09, "color": "$labelColor", "gap": 12,
+            "room": {"setting": "$launchRow.width", "times": 0.55}
+          },
+          {
+            "part": "layers", "grow": true, "fill": true, "vertical": "Middle",
+            "parts": [
+              {
+                "part": "dottedLine", "when": "$launchRow.dots", "height": "$launchRow.dotSize",
+                "size": "$launchRow.dotSize", "distance": "$launchRow.dotDistance", "after": 12,
+                "color": "$launchRow.dotColor"
+              }
+            ]
+          },
+          {
+            "part": "text", "show": "VALUE", "font": "$launchRow.font", "size": "$launchRow.valueSize",
+            "color": "$textColor", "limited": true, "fit": true, "keepHeight": true, "align": "Right",
+            "unit": {
+              "size": 0.56, "percent": 1.4, "gap": {"setting": "$launchRow.valueSize", "times": 0.16},
+              "joinDegrees": true, "reserved": false, "keepsSize": true, "color": "$labelColor"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

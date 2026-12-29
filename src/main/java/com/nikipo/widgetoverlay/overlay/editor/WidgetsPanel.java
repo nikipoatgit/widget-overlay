@@ -23,17 +23,19 @@ public final class WidgetsPanel extends ScrollPane {
 
     private static final String ALL = "All";
 
-    private final List<WidgetType> available;
+    private final Telemetry telemetry;
+    private final WidgetRegistry registry;
     private final BiConsumer<WidgetType, WidgetStyle> onAdd;
     private final ChoiceBox<Object> widgetFilter = new ChoiceBox<>();
     private final ChoiceBox<Object> styleFilter = new ChoiceBox<>();
     private final TilePane grid = new TilePane(8, 8);
 
     public WidgetsPanel(Telemetry telemetry, WidgetRegistry registry, BiConsumer<WidgetType, WidgetStyle> onAdd) {
-        this.available = registry.available(telemetry);
+        this.telemetry = telemetry;
+        this.registry = registry;
         this.onAdd = onAdd;
         widgetFilter.getItems().add(ALL);
-        available.forEach(type -> widgetFilter.getItems().add(type.name()));
+        registry.available(telemetry).forEach(type -> widgetFilter.getItems().add(type.name()));
         styleFilter.getItems().add(ALL);
         styleFilter.getItems().addAll((Object[]) StyleCategory.values());
         for (ChoiceBox<Object> filter : List.of(widgetFilter, styleFilter)) {
@@ -49,9 +51,9 @@ public final class WidgetsPanel extends ScrollPane {
         showCards();
     }
 
-    private void showCards() {
+    void showCards() {
         StyleCategory category = styleFilter.getValue() instanceof StyleCategory chosen ? chosen : null;
-        grid.getChildren().setAll(available.stream()
+        grid.getChildren().setAll(registry.available(telemetry).stream()
                 .filter(type -> ALL.equals(widgetFilter.getValue()) || type.name().equals(widgetFilter.getValue()))
                 .map(type -> createCard(type, type.firstStyle(category)))
                 .toList());

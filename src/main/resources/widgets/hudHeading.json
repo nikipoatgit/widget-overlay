@@ -1,0 +1,71 @@
+{
+  "format": 1,
+  "id": "hudHeading",
+  "version": 1,
+  "name": "Compass scale",
+  "category": "HUD",
+  "kinds": ["HEADING"],
+  "panel": {"shown": false, "color": "#0f172a99", "round": false, "corners": 14, "padding": 16},
+  "flip": false,
+  "settings": [
+    {"group": "reading", "without": ["label"]},
+    {"key": "hudHeading.value", "type": "flag", "label": "Show value", "default": true, "section": "CONTENT"},
+    {"key": "hudHeading.width", "type": "number", "label": "Width", "default": 660,
+      "min": 200, "max": 1800, "step": 20, "section": "LAYOUT"},
+    {"key": "hudColor", "type": "color", "label": "HUD colour", "default": "#62f5a4ff", "section": "COLORS"},
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "hudHeading.range", "type": "number", "label": "Visible range (°)", "default": 120,
+      "min": 30, "max": 360, "step": 10, "section": "SCALE"},
+    {"key": "hudHeading.step", "type": "number", "label": "Number every (°)", "default": 30,
+      "min": 10, "max": 90, "step": 5, "section": "SCALE"},
+    {"key": "hudHeading.font", "type": "choice", "label": "Font", "default": "B612", "section": "TEXT"},
+    {"key": "hudHeading.valueSize", "type": "number", "label": "Value size", "default": 40,
+      "min": 16, "max": 120, "step": 2, "section": "TEXT"},
+    {"key": "hudHeading.numberSize", "type": "number", "label": "Scale number size", "default": 25,
+      "min": 14, "max": 60, "step": 2, "section": "TEXT"},
+    {"key": "lineWidth", "type": "number", "label": "Line width", "default": 3,
+      "min": 1, "max": 12, "step": 1, "section": "DETAILS"}
+  ],
+  "applies": [
+    {"when": "$hudHeading.value", "settings": ["hudHeading.valueSize", "unit", "decimals"]}
+  ],
+  "content": {
+    "part": "column",
+    "align": "Center",
+    "parts": [
+      {"part": "layers", "width": "$hudHeading.width", "align": "Center", "vertical": "Middle", "gap": 12, "parts": [
+        {"part": "space", "height": {"capitalsOf": "$hudHeading.numberSize", "font": "$hudHeading.font"}},
+        {"part": "compassStrip", "width": "$hudHeading.width", "range": "$hudHeading.range",
+          "mainEvery": "$hudHeading.step", "leastDistance": {"setting": "$hudHeading.numberSize", "times": 2.4},
+          "marks": [
+            {"every": 5, "main": true, "color": "$hudColor", "fade": {"part": 0.3},
+              "text": {"at": 0, "font": "$hudHeading.font", "size": "$hudHeading.numberSize"}}
+          ]}
+      ]},
+      {"part": "layers", "width": "$hudHeading.width", "height": 20, "align": "Center", "vertical": "Bottom", "gap": 4,
+        "parts": [
+        {"part": "compassStrip", "width": "$hudHeading.width", "range": "$hudHeading.range",
+          "mainEvery": "$hudHeading.step", "leastDistance": {"setting": "$hudHeading.numberSize", "times": 2.4},
+          "marks": [
+            {"every": 5, "main": true, "color": "$hudColor", "fade": {"part": 0.3},
+              "line": {"from": 0, "to": 20, "width": "$lineWidth", "roundEnds": true}},
+            {"every": 10, "main": false, "color": "$hudColor", "fade": {"part": 0.3},
+              "line": {"from": 0, "to": 12, "width": "$lineWidth", "roundEnds": true}},
+            {"every": 5, "main": false, "notMultipleOf": [10], "color": "$hudColor", "fade": {"part": 0.3},
+              "line": {"from": 0, "to": 6, "width": "$lineWidth", "roundEnds": true}}
+          ]},
+        {"part": "line", "when": {"value": "MISSING"}, "align": "Left", "toX": "$hudHeading.width", "width": "$lineWidth",
+          "color": {"color": "$hudColor", "opacity": 0.4}}
+      ]},
+      {"part": "layers", "height": 14, "width": 17, "align": "Center", "gap": 8, "parts": [
+        {"part": "pointer", "size": 14, "angle": 0, "color": "$accent"}
+      ]},
+      {"part": "layers", "when": "$hudHeading.value", "paddingX": 13, "paddingY": 13,
+        "background": {"part": "openFrame", "arm": 10, "line": "$lineWidth", "color": "$hudColor"}, "parts": [
+        {"part": "text", "show": "VALUE", "font": "$hudHeading.font", "size": "$hudHeading.valueSize", "color": "$hudColor",
+          "reserve": "USUAL", "align": "Center",
+          "unit": {"size": 0.5, "least": 20, "gap": {"setting": "$hudHeading.valueSize", "times": 0.16}, "joinDegrees": true, "balanced": true}}
+      ]}
+    ]
+  }
+}

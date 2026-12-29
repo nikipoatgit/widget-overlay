@@ -21,6 +21,7 @@ public class MainApplication extends Application {
             window.show();
             // The test of the installers waits for this line, see src/packaging/smoke-test.sh.
             logger.info("The window is open");
+            window.lookForUpdates(getHostServices());
 
         } catch (IOException e) {
             logger.error("Failed to initialize main window.", e);

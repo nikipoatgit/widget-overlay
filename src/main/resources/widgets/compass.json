@@ -1,0 +1,41 @@
+{
+  "format": 1,
+  "id": "compass",
+  "version": 1,
+  "name": [{"for": {"kinds": ["HEADING"]}, "is": "Compass"}, {"is": "Wind compass"}],
+  "category": "COCKPIT",
+  "kinds": ["HEADING", "WIND_DIRECTION"],
+  "flip": false,
+  "panel": {"shown": true, "color": "#0b121bb3", "round": true, "corners": 0, "padding": 0},
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffd0", "section": "COLORS"},
+    {"key": "compass.font", "type": "choice", "label": "Font", "default": "B612", "section": "TEXT"},
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#6fd6ecff", "section": "COLORS"},
+    {"key": "compass.north", "type": "color", "label": "North", "default": "#f2a07cff", "section": "COLORS"},
+    {"key": "compass.valueSize", "type": "number", "label": "Value size", "default": 44, "min": 20, "max": 60, "step": 2, "section": "TEXT"},
+    {"key": "compass.letterSize", "type": "number", "label": "Letter size", "default": 26, "min": 16, "max": 34, "step": 1, "section": "TEXT"},
+    {"key": "compass.tickStep", "type": "number", "label": "Mark every (°)", "default": 10, "min": 5, "max": 45, "step": 5, "section": "SCALE"},
+    {"key": "compass.numbers", "type": "flag", "label": "Numbers between letters", "default": true, "section": "DETAILS"}
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label"]}
+  ],
+  "content": {
+    "part": "group", "width": 240, "height": 240,
+    "parts": [
+      {"part": "compass", "x": 120, "y": 120, "by": "VALUE", "turn": [{"for": {"kinds": ["HEADING"]}, "is": -1}, {"is": 0}], "withoutValue": 0.4, "marks": [
+        {"every": "$compass.tickStep", "multipleOf": [30], "line": {"from": 100, "to": 114, "width": 3}, "color": "$labelColor"},
+        {"every": "$compass.tickStep", "notMultipleOf": [30], "line": {"from": 106, "to": 114, "width": 2}, "color": "$labelColor"},
+        {"every": 90, "multipleOf": [360], "text": {"at": 83, "font": "$compass.font", "size": "$compass.letterSize", "upright": true}, "color": "$compass.north"},
+        {"every": 90, "notMultipleOf": [360], "text": {"at": 83, "font": "$compass.font", "size": "$compass.letterSize", "upright": true}, "color": "$textColor"},
+        {"every": 30, "when": "$compass.numbers", "notMultipleOf": [90], "text": {"at": 83, "font": "$compass.font", "size": {"setting": "$compass.letterSize", "times": 0.68}, "show": "TENS", "upright": true}, "color": "$labelColor"}]},
+      {"part": "turned", "when": {"value": "KNOWN"}, "x": 120, "y": 120, "by": "VALUE", "times": [{"for": {"kinds": ["HEADING"]}, "is": 0}, {"is": 1}], "content": {"part": "group", "parts": [{"part": "pointer", "y": -93, "size": 22, "angle": 180, "color": "$accent"}]}},
+      {"part": "text", "show": "VALUE", "when": {"all": ["$showLabel", "labelFilled"]}, "y": 115, "x": 120, "align": "Center", "middle": true, "font": "$compass.font", "size": "$compass.valueSize", "color": "$textColor", "room": 104, "reserve": "DIGITS", "unit": {"size": 1, "gap": 0, "fits": false}},
+      {"part": "text", "show": "VALUE", "when": {"not": {"all": ["$showLabel", "labelFilled"]}}, "y": 120, "x": 120, "align": "Center", "middle": true, "font": "$compass.font", "size": "$compass.valueSize", "color": "$textColor", "room": 104, "reserve": "DIGITS", "unit": {"size": 1, "gap": 0, "fits": false}},
+      {"part": "text", "show": "LABEL", "when": "$showLabel", "x": 120, "y": 149, "align": "Center", "middle": true, "font": "Caption", "size": 17, "color": "$labelColor", "room": 92}
+    ]
+  }
+}

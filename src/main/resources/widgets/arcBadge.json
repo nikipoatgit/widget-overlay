@@ -1,0 +1,61 @@
+{
+  "format": 1,
+  "id": "arcBadge",
+  "version": 1,
+  "name": "Arc icon",
+  "category": "ARC",
+  "kinds": ["NUMBER", "STATE", "POSITION"],
+  "panel": {"shown": false, "color": "#0f172a99", "round": false, "corners": 14, "padding": 16},
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#fffffff0", "section": "COLORS"},
+    {"key": "arcBadge.font", "type": "choice", "label": "Font", "default": "Outfit", "section": "TEXT"},
+    {"key": "arcBadge.valueSize", "type": "number", "label": "Value size",
+      "default": [{"for": {"kinds": ["POSITION"]}, "is": 36}, {"is": 48}], "min": 16, "max": 120, "step": 2,
+      "section": "TEXT"},
+    {"key": "arcBadge.labelSize", "type": "number", "label": "Label size", "default": 18, "min": 10, "max": 60,
+      "step": 1, "section": "TEXT"},
+    {"for": {"kinds": ["STATE"]}, "group": "stateColors", "neutral": "#ffffffff", "automatic": "#22d3eeff",
+      "good": "#34d399ff", "warning": "#fbbf24ff", "bad": "#f87171ff"},
+    {"for": {"kinds": ["NUMBER", "POSITION"]}, "key": "accent", "type": "color", "label": "Accent",
+      "default": "#22d3eeff", "section": "COLORS"},
+    {"key": "arcBadge.iconColor", "type": "color", "label": "Icon", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "arcBadge.side", "type": "choice", "label": "Icon on the",
+      "default": [{"for": {"right": true}, "is": "Right"}, {"is": "Left"}], "options": ["Left", "Right"],
+      "section": "LAYOUT"},
+    {"key": "arcBadge.ring", "type": "number", "label": "Arc size", "default": 76, "min": 40, "max": 160, "step": 4,
+      "section": "LAYOUT"},
+    {"key": "arcBadge.thickness", "type": "number", "label": "Arc width", "default": 6, "min": 2, "max": 16,
+      "step": 1, "section": "DETAILS"},
+    {"key": "arcBadge.sweep", "type": "number", "label": "Arc length (°)", "default": 270, "min": 90, "max": 360,
+      "step": 10, "section": "DETAILS"}
+  ],
+  "applies": [{"when": "$showLabel", "settings": ["label", "labelColor", "arcBadge.labelSize"]}],
+  "content": {"part": "row", "gap": 18, "vertical": "Middle", "reversed": {"$arcBadge.side": "Right"},
+    "parts": [
+      {"part": "group", "width": "$arcBadge.ring", "height": "$arcBadge.ring",
+        "parts": [
+          {"part": "arc", "x": {"setting": "$arcBadge.ring", "times": 0.5},
+            "y": {"setting": "$arcBadge.ring", "times": 0.5},
+            "radius": {"setting": "$arcBadge.ring", "times": 0.5, "plus": {"setting": "$arcBadge.thickness", "times": -0.5}},
+            "start": {"setting": "$arcBadge.sweep", "times": -0.5}, "sweep": "$arcBadge.sweep",
+            "width": "$arcBadge.thickness", "round": true,
+            "color": [
+              {"for": {"kinds": ["STATE"]}, "is": {"of": "STATE", "withoutValue": 0.4}},
+              {"is": {"color": "$accent", "withoutValue": 0.4}}
+            ]},
+          {"part": "icon", "x": {"setting": "$arcBadge.ring", "times": 0.25},
+            "y": {"setting": "$arcBadge.ring", "times": 0.25}, "size": {"setting": "$arcBadge.ring", "times": 0.5},
+            "color": "$arcBadge.iconColor"}
+        ]},
+      {"part": "column", "gap": 13, "align": "$arcBadge.side",
+        "parts": [
+          {"part": "text", "show": "LABEL", "when": "$showLabel", "font": "$arcBadge.font",
+            "size": "$arcBadge.labelSize", "spacing": 0.05, "color": "$labelColor"},
+          {"part": "text", "show": "VALUE", "font": "$arcBadge.font", "size": "$arcBadge.valueSize",
+            "color": "$textColor", "degrees": "JOINED", "unit": {"size": 0.42, "gap": 8}}
+        ]}
+    ]}
+}

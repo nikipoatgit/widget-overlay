@@ -1,0 +1,56 @@
+{
+  "format": 1,
+  "id": "classicHorizon",
+  "version": 1,
+  "name": "Open horizon",
+  "category": "CLASSIC",
+  "kinds": ["ATTITUDE"],
+  "panel": {"shown": false, "color": "#15171bdb", "round": true, "corners": 0, "padding": 20},
+  "flip": false,
+  "settings": [
+    {"key": "classicHorizon.numbers", "type": "flag", "label": "Show roll and pitch", "default": true,
+      "section": "CONTENT"},
+    {"key": "classicHorizon.shade", "type": "color", "label": "Ground shade", "default": "#15171b99",
+      "section": "COLORS"},
+    {"key": "lineColor", "type": "color", "label": "Lines", "default": "#f5f2ebff", "section": "COLORS"},
+    {"key": "aircraftColor", "type": "color", "label": "Aircraft and pointer", "default": "#ff8a4cff",
+      "section": "COLORS"},
+    {"key": "classicHorizon.window", "type": "color", "label": "Number windows", "default": "#15171bdb",
+      "section": "COLORS"},
+    {"key": "classic.font", "type": "choice", "label": "Font", "default": "Condensed", "section": "TEXT"},
+    {"group": "attitude"}
+  ],
+  "applies": [
+    {"when": "$classicHorizon.numbers", "settings": ["classicHorizon.window", "classic.font"]}
+  ],
+  "content": {"part": "group", "width": 460, "height": 470,
+    "parts": [
+      {"part": "group", "x": 230, "y": 226,
+        "parts": [
+          {"part": "horizon", "width": 356, "height": 356, "range": "$pitchRange",
+            "ground": "$classicHorizon.shade", "line": "$lineColor", "lineWidth": "$lineWidth", "cut": false},
+          {"part": "pitchLines", "height": 356, "range": "$pitchRange", "length": 46, "reach": 138,
+            "numberSize": 20, "color": "$lineColor"},
+          {"part": "arc", "when": "$rollScale", "radius": 220, "start": -60, "sweep": 120, "width": "$lineWidth",
+            "color": "$lineColor"},
+          {"part": "rollScale", "when": "$rollScale", "radius": 220, "end": 60, "color": "$lineColor",
+            "pointer": "$aircraftColor"},
+          {"part": "aircraft", "width": 184, "lineWidth": {"setting": "$lineWidth", "times": 2},
+            "color": {"color": "$aircraftColor", "withoutValue": 0.4}},
+          {"part": "rectangle", "when": "$classicHorizon.numbers", "x": -146, "y": 198, "width": 142, "height": 44,
+            "corners": 6, "color": "$classicHorizon.window"},
+          {"part": "text", "show": "FIXED", "text": "ROLL", "when": "$classicHorizon.numbers", "x": -132, "y": 220,
+            "middle": true, "font": "$classic.font", "size": 20, "spacing": 0.05, "color": "$lineColor"},
+          {"part": "text", "show": "ANGLE", "angle": "ROLL", "when": "$classicHorizon.numbers", "x": -18, "y": 220,
+            "align": "Right", "middle": true, "font": "$classic.font", "size": 32, "room": 72,
+            "color": "$lineColor"},
+          {"part": "rectangle", "when": "$classicHorizon.numbers", "x": 4, "y": 198, "width": 142, "height": 44,
+            "corners": 6, "color": "$classicHorizon.window"},
+          {"part": "text", "show": "FIXED", "text": "PITCH", "when": "$classicHorizon.numbers", "x": 18, "y": 220,
+            "middle": true, "font": "$classic.font", "size": 20, "spacing": 0.05, "color": "$lineColor"},
+          {"part": "text", "show": "ANGLE", "angle": "PITCH", "when": "$classicHorizon.numbers", "x": 132, "y": 220,
+            "align": "Right", "middle": true, "font": "$classic.font", "size": 32, "room": 72,
+            "color": "$lineColor"}
+        ]}
+    ]}
+}

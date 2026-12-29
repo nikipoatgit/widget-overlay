@@ -25,7 +25,7 @@ public final class Panel {
     private final ColorProperty borderColor;
 
     /** @param prefix makes the keys unique, because the background is what tells styles apart */
-    Panel(String prefix, PanelLook look) {
+    public Panel(String prefix, PanelLook look) {
         round = look.round();
         shown = new FlagProperty(prefix + "panel", "Show background", look.shown(), Section.BACKGROUND);
         color = new ColorProperty(prefix + "background", "Background", look.color(), Section.BACKGROUND);
@@ -53,7 +53,7 @@ public final class Panel {
         return property != borderColor || input.get(borderWidth) > 0;
     }
 
-    boolean shown(StyleInput input) {
+    public boolean shown(StyleInput input) {
         return input.get(shown);
     }
 
@@ -75,7 +75,7 @@ public final class Panel {
     }
 
     /** The outline of the background, in the middle of the border. */
-    Shape shape(StyleInput input, double width, double height) {
+    public Shape shape(StyleInput input, double width, double height) {
         double edge = input.get(borderWidth) / 2;
         double corner = Math.min(2 * input.get(corners), Math.min(width, height) - 2 * edge);
         return round ? new Ellipse2D.Double(edge, edge, width - 2 * edge, height - 2 * edge)

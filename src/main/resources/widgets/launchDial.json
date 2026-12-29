@@ -1,0 +1,123 @@
+{
+  "format": 1,
+  "id": "launchDial",
+  "version": 1,
+  "name": "Launch dial",
+  "category": "LAUNCH",
+  "kinds": ["RANGE", "BATTERY", "SIGNAL", "CLIMB"],
+  "panel": {"shown": true, "color": "#06080bb8", "round": true, "corners": 0, "padding": 6},
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffc4", "section": "COLORS"},
+    {"key": "launchDial.font", "type": "choice", "label": "Font", "default": "Titillium", "section": "TEXT"},
+    {
+      "key": "launchDial.valueSize", "type": "number", "label": "Value size", "default": 62, "min": 16, "max": 120,
+      "step": 2, "section": "TEXT"
+    },
+    {
+      "key": "launchDial.labelSize", "type": "number", "label": "Label size", "default": 21, "min": 10, "max": 60,
+      "step": 1, "section": "TEXT"
+    },
+    {"group": "limits"},
+    {
+      "for": {"kinds": ["BATTERY", "SIGNAL"]}, "group": "levelColors", "good": "#ffffffff", "warning": "#fbbf24ff",
+      "bad": "#f87171ff"
+    },
+    {
+      "for": {"kinds": ["RANGE", "CLIMB"]}, "key": "accent", "type": "color", "label": "Accent",
+      "default": "#ffffffff", "section": "COLORS"
+    },
+    {"key": "track", "type": "color", "label": "Unfilled part", "default": "#ffffff40", "section": "COLORS"},
+    {
+      "key": "launchDial.icon", "type": "flag", "label": "Show icon",
+      "default": [{"for": {"unit": true}, "is": false}, {"is": true}], "section": "CONTENT"
+    },
+    {
+      "key": "launchDial.ringWidth", "type": "number", "label": "Ring width", "default": 8, "min": 2, "max": 30,
+      "step": 1, "section": "DETAILS"
+    },
+    {
+      "key": "launchDial.sweep", "type": "number", "label": "Ring length (°)", "default": 260, "min": 90,
+      "max": 360, "step": 10, "section": "DETAILS"
+    },
+    {
+      "key": "launchDial.segments", "type": "number", "label": "Ring segments",
+      "default": [{"for": {"kinds": ["BATTERY", "SIGNAL"]}, "is": {"subject": "evenDivisions"}}, {"is": 1}],
+      "min": 1, "max": 20, "step": 1, "section": "DETAILS"
+    },
+    {
+      "key": "launchDial.innerRing", "type": "flag", "label": "Thin inner ring", "default": true,
+      "section": "DETAILS"
+    }
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "launchDial.labelSize"]},
+    {"when": {"any": ["$showLabel", "anyUnit", "$launchDial.icon"]}, "settings": ["labelColor"]}
+  ],
+  "content": {
+    "part": "group", "width": 208, "height": 208,
+    "scale": [{"for": {"kinds": ["BATTERY", "SIGNAL"]}, "is": 0.84}, {"is": 1}],
+    "parts": [
+      {
+        "part": "arcSegments", "x": 104, "y": 104,
+        "radius": {"setting": "$launchDial.ringWidth", "times": -0.5, "plus": 104},
+        "start": [
+          {"for": {"kinds": ["CLIMB"]}, "is": {"setting": "$launchDial.sweep", "times": -0.5, "plus": 270}},
+          {"is": {"setting": "$launchDial.sweep", "times": -0.5}}
+        ],
+        "sweep": "$launchDial.sweep", "width": "$launchDial.ringWidth", "count": "$launchDial.segments", "gap": 5,
+        "mostGap": 1, "wholeTrack": true,
+        "color": [{"for": {"kinds": ["BATTERY", "SIGNAL"]}, "is": {"of": "LEVEL"}}, {"is": "$accent"}],
+        "track": "$track", "fromZero": [{"for": {"kinds": ["CLIMB"]}, "is": true}, {"is": false}],
+        "zeroMark": [{"for": {"kinds": ["CLIMB"]}, "is": 5}, {"is": 0}]
+      },
+      {
+        "part": "ellipse", "when": "$launchDial.innerRing", "x": 104, "y": 104, "align": "Center", "middle": true,
+        "width": {"setting": "$launchDial.ringWidth", "times": -2, "plus": 196},
+        "height": {"setting": "$launchDial.ringWidth", "times": -2, "plus": 196}, "line": 2, "color": "$track"
+      },
+      {
+        "part": "column", "x": 104, "y": 110, "align": "Center", "middle": true, "height": 200, "gap": 14,
+        "parts": [
+          {
+            "part": "layers", "grow": true, "vertical": "Bottom",
+            "parts": [
+              {
+                "part": "wrappedLabel", "split": "MIDDLE", "sameSize": true, "lineHeight": 1.5,
+                "when": "$showLabel", "font": "$launchDial.font", "size": "$launchDial.labelSize", "spacing": 0.09,
+                "color": "$labelColor", "align": "Center",
+                "room": {"setting": "$launchDial.ringWidth", "times": -1.4, "plus": 135.8}
+              }
+            ]
+          },
+          {
+            "part": "text", "show": "VALUE", "font": "$launchDial.font", "size": "$launchDial.valueSize",
+            "color": "$textColor", "room": {"setting": "$launchDial.ringWidth", "times": -2, "plus": 172},
+            "reserve": "SCALE", "align": "Center"
+          },
+          {
+            "part": "group", "grow": true,
+            "parts": [
+              {
+                "part": "text", "show": "UNIT", "y": 6, "align": "Center", "middle": true,
+                "font": "$launchDial.font", "size": {"setting": "$launchDial.valueSize", "times": 0.4},
+                "percent": 1.4, "color": "$labelColor"
+              },
+              {
+                "part": "icon", "when": {"all": ["$launchDial.icon", {"not": "anyUnit"}]}, "y": 14,
+                "align": "Center", "middle": true, "size": 32, "color": "$labelColor"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "part": "icon", "when": {"all": ["$launchDial.icon", "anyUnit"]}, "x": 104,
+        "y": {"setting": "$launchDial.ringWidth", "times": -1, "plus": 185}, "align": "Center", "middle": true,
+        "size": 22.4, "color": "$labelColor"
+      }
+    ]
+  }
+}

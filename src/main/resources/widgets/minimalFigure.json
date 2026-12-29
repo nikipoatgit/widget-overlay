@@ -1,0 +1,52 @@
+{
+  "format": 1,
+  "id": "minimalFigure",
+  "version": 1,
+  "name": "Large number",
+  "category": "MINIMAL",
+  "kinds": ["NUMBER", "RANGE", "CLIMB", "HEADING", "WIND_DIRECTION"],
+  "panel": {"shown": false, "color": "#0f172a99", "round": false, "corners": 14, "padding": 16},
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffe6", "section": "COLORS"},
+    {"key": "minimalFigure.font", "type": "choice", "label": "Font", "default": "Inter", "section": "TEXT"},
+    {"key": "minimalFigure.valueSize", "type": "number", "label": "Value size",
+      "default": [{"for": {"manyDecimals": true}, "is": 48}, {"is": 84}],
+      "min": 20, "max": 200, "step": 2, "section": "TEXT"},
+    {"key": "minimalFigure.labelSize", "type": "number", "label": "Label size", "default": 18,
+      "min": 10, "max": 80, "step": 1, "section": "TEXT"},
+    {"for": {"unit": true}, "key": "minimalFigure.unitPlace", "type": "choice", "label": "Unit position",
+      "default": "Raised", "options": ["Raised", "On the line"], "section": "TEXT"},
+    {"key": "minimalFigure.align", "type": "choice", "label": "Align",
+      "default": [{"for": {"right": true}, "is": "Right"}, {"is": "Left"}],
+      "options": ["Left", "Right"], "section": "LAYOUT"},
+    {"key": "minimalFigure.line", "type": "flag", "label": "Show line", "default": true, "section": "CONTENT"},
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#f2d3a2ff", "section": "COLORS"},
+    {"key": "minimalFigure.lineLength", "type": "number", "label": "Line length", "default": 40,
+      "min": 4, "max": 600, "step": 4, "section": "DETAILS"},
+    {"key": "minimalFigure.lineWidth", "type": "number", "label": "Line thickness", "default": 5,
+      "min": 1, "max": 30, "step": 1, "section": "DETAILS"}
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "labelColor", "minimalFigure.labelSize"]},
+    {"when": "$minimalFigure.line", "settings": ["accent", "minimalFigure.lineLength", "minimalFigure.lineWidth"]},
+    {"for": {"unit": true}, "when": "unitShown", "settings": ["minimalFigure.unitPlace"]}
+  ],
+  "content": {
+    "part": "column",
+    "align": "$minimalFigure.align",
+    "parts": [
+      {"part": "rectangle", "when": "$minimalFigure.line", "gap": 18,
+        "width": "$minimalFigure.lineLength", "height": "$minimalFigure.lineWidth", "color": "$accent"},
+      {"part": "text", "show": "LABEL", "when": "$showLabel", "gap": 13,
+        "font": "$minimalFigure.font", "size": "$minimalFigure.labelSize", "spacing": 0.05, "color": "$labelColor"},
+      {"part": "text", "show": "VALUE",
+        "font": "$minimalFigure.font", "size": "$minimalFigure.valueSize", "color": "$textColor",
+        "sideSpace": {"setting": "$minimalFigure.valueSize", "times": 0.045},
+        "unit": {"size": 0.42, "gap": {"setting": "$minimalFigure.valueSize", "times": 0.09}, "joinDegrees": true,
+          "raised": [{"for": {"unit": true}, "is": {"$minimalFigure.unitPlace": "Raised"}}, {"is": true}]}}
+    ]
+  }
+}

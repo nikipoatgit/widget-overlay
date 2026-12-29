@@ -1,5 +1,7 @@
 package com.nikipo.widgetoverlay.overlay;
 
+import com.nikipo.widgetoverlay.overlay.model.OverlayDocument;
+import com.nikipo.widgetoverlay.overlay.model.WidgetInstance;
 import com.nikipo.widgetoverlay.overlay.style.AttitudeReading;
 import com.nikipo.widgetoverlay.overlay.style.Icon;
 import com.nikipo.widgetoverlay.overlay.style.MapReading;
@@ -17,6 +19,8 @@ import com.nikipo.widgetoverlay.overlay.style.classic.ClassicFamily;
 import com.nikipo.widgetoverlay.overlay.style.cockpit.CockpitFamily;
 import com.nikipo.widgetoverlay.overlay.style.glass.GlassFamily;
 import com.nikipo.widgetoverlay.overlay.style.hud.HudFamily;
+import com.nikipo.widgetoverlay.overlay.style.json.JsonStyles;
+import com.nikipo.widgetoverlay.overlay.style.json.StyleFile;
 import com.nikipo.widgetoverlay.overlay.style.launch.LaunchFamily;
 import com.nikipo.widgetoverlay.overlay.style.minimal.MinimalFamily;
 import com.nikipo.widgetoverlay.overlay.style.racing.RacingFamily;
@@ -24,12 +28,14 @@ import com.nikipo.widgetoverlay.overlay.widget.Attitude;
 import com.nikipo.widgetoverlay.overlay.widget.MapPosition;
 import com.nikipo.widgetoverlay.overlay.widget.Position;
 import com.nikipo.widgetoverlay.overlay.widget.WidgetPlacer;
+import com.nikipo.widgetoverlay.overlay.widget.WidgetStyle;
 import com.nikipo.widgetoverlay.overlay.widget.WidgetType;
 import com.nikipo.widgetoverlay.telemetry.Route;
 import com.nikipo.widgetoverlay.telemetry.Telemetry;
 import com.nikipo.widgetoverlay.telemetry.TelemetryCapability;
 import com.nikipo.widgetoverlay.telemetry.TimeSeries;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -48,6 +54,10 @@ import static com.nikipo.widgetoverlay.telemetry.TelemetryCapability.*;
  */
 public final class WidgetRegistry {
 
+    /** A widget with the styles that come with the app. */
+    private record BuiltIn(WidgetType type, Subject subject) {
+    }
+
     /** Distance from the edges of the video, as a position. */
     private static final double LEFT = 0.02;
     private static final double RIGHT = 0.98;
@@ -64,7 +74,7 @@ public final class WidgetRegistry {
             new ClassicFamily(), new HudFamily());
 
     /** In the order of the widget tray. */
-    private static final List<WidgetType> BUILT_IN = List.of(
+    private static final List<BuiltIn> BUILT_IN = List.of(
             widget(ROLL_PITCH, MIDDLE, MIDDLE, WidgetRegistry::rollAndPitch,
                     new Subject(Kind.ATTITUDE, new AttitudeReading(), Icon.ATTITUDE, false)),
             state(FLIGHT_MODE, LEFT, TOP, Icon.MODE, new StatusReading("MODE", StatusReading::flightMode),
@@ -104,12 +114,94 @@ public final class WidgetRegistry {
 
     private final Map<TelemetryCapability, WidgetType> types = new LinkedHashMap<>();
 
+    private final WidgetLibrary library;
+
     public WidgetRegistry() {
-        for (WidgetType type : BUILT_IN) {
-            if (types.put(type.capability(), type) != null) {
+        this(WidgetLibrary.getInstance());
+    }
+
+    WidgetRegistry(WidgetLibrary library) {
+        this.library = library;
+        refresh();
+    }
+
+    /** Takes over the widgets that were downloaded since. Until then nothing changes, not even during an export. */
+    public void refresh() {
+        types.clear();
+        for (BuiltIn widget : BUILT_IN) {
+            WidgetType type = widget.type();
+            if (types.put(type.capability(), new WidgetType(type.capability(), type.x(), type.y(), type.sampler(),
+                    withDownloaded(type.styles(), widget.subject()))) != null) {
                 throw new IllegalStateException("Duplicate widget for " + type.capability());
             }
         }
+    }
+
+    /** A newer version takes the place of the style, and a new style comes after the others of its category. */
+    private List<WidgetStyle> withDownloaded(List<WidgetStyle> builtIn, Subject subject) {
+        List<WidgetStyle> styles = new ArrayList<>(builtIn);
+        for (StyleFile file : library.widgets().values()) {
+            if (file.suits(subject)) {
+                WidgetStyle style = file.style(subject);
+                int same = -1;
+                int end = styles.size();
+                for (int i = 0; i < styles.size(); i++) {
+                    if (styles.get(i).id().equals(style.id())) {
+                        same = i;
+                    }
+                    if (styles.get(i).category() == style.category()) {
+                        end = i + 1;
+                    }
+                }
+                if (same >= 0) {
+                    styles.set(same, style);
+                } else {
+                    styles.add(end, style);
+                }
+            }
+        }
+        return List.copyOf(styles);
+    }
+
+    /** The version of the style that comes with the app, or 0 if there is none with this id. */
+    static int builtInVersion(String id) {
+        boolean exists = BUILT_IN.stream().flatMap(widget -> widget.type().styles().stream())
+                .anyMatch(style -> style.id().equals(id));
+        return exists ? Math.max(1, JsonStyles.version(id)) : 0;
+    }
+
+    /** Draws a widget file for everything it suits. */
+    static void tryOut(StyleFile file) {
+        for (BuiltIn widget : BUILT_IN) {
+            if (file.suits(widget.subject())) {
+                file.tryOut(widget.subject(), usualValue(widget.subject()));
+            }
+        }
+    }
+
+    private static Object usualValue(Subject subject) {
+        return switch (subject.kind()) {
+            case STATE -> "AUTO";
+            case ATTITUDE -> new Attitude(12, -4);
+            case POSITION -> new Position(47.4, 8.5);
+            case MAP -> {
+                Telemetry flight = new Telemetry();
+                for (int i = 0; i < 4; i++) {
+                    flight.add(LATITUDE, flight.latitude, i, 47.4 + i * 0.01);
+                    flight.add(LONGITUDE, flight.longitude, i, 8.5 + i * i * 0.01);
+                }
+                yield mapPosition(flight, 2);
+            }
+            default -> subject.kind().hasScale() ? subject.min() + 0.7 * (subject.max() - subject.min()) : 47.4;
+        };
+    }
+
+    /** The ids of the styles in a project that are not installed. Its widgets are shown in the standard style. */
+    public List<String> missingStyles(OverlayDocument overlay) {
+        return overlay.getWidgets().stream()
+                .filter(widget -> widget.getStyle() != null && get(widget.getCapability()).styles().stream()
+                        .noneMatch(style -> style.id().equals(widget.getStyle())))
+                .map(WidgetInstance::getStyle).distinct().toList();
     }
 
     public WidgetType get(TelemetryCapability capability) {
@@ -127,56 +219,59 @@ public final class WidgetRegistry {
                 .toList();
     }
 
-    private static WidgetType widget(TelemetryCapability capability, double x, double y,
-                                     BiFunction<Telemetry, Long, Object> sampler, Subject subject) {
-        return new WidgetType(capability, x, y, sampler,
-                FAMILIES.stream().flatMap(family -> family.styles(subject).stream()).toList());
+    private static BuiltIn widget(TelemetryCapability capability, double x, double y,
+                                  BiFunction<Telemetry, Long, Object> sampler, Subject subject) {
+        return new BuiltIn(new WidgetType(capability, x, y, sampler,
+                FAMILIES.stream().flatMap(family -> family.styles(subject).stream())
+                        // Styles that already have a widget file are drawn from it.
+                        .map(style -> JsonStyles.find(style.id(), subject).orElse(style)).toList()),
+                subject);
     }
 
-    private static WidgetType speed(TelemetryCapability capability, String label, double y,
-                                    Function<Telemetry, TimeSeries<?, ?>> channel) {
+    private static BuiltIn speed(TelemetryCapability capability, String label, double y,
+                                 Function<Telemetry, TimeSeries<?, ?>> channel) {
         return scaled(capability, LEFT, y, Kind.RANGE, Icon.SPEED, new NumberReading(label, "m/s", 1),
                 0, 40, 10, channel);
     }
 
-    private static WidgetType height(TelemetryCapability capability, String label, double y,
-                                     Function<Telemetry, TimeSeries<?, ?>> channel) {
+    private static BuiltIn height(TelemetryCapability capability, String label, double y,
+                                  Function<Telemetry, TimeSeries<?, ?>> channel) {
         return scaled(capability, RIGHT, y, Kind.RANGE, Icon.ALTITUDE, new NumberReading(label, "m", 1),
                 0, 200, 20, channel);
     }
 
-    private static WidgetType climb(TelemetryCapability capability, String label,
-                                    Function<Telemetry, TimeSeries<?, ?>> channel) {
+    private static BuiltIn climb(TelemetryCapability capability, String label,
+                                 Function<Telemetry, TimeSeries<?, ?>> channel) {
         return scaled(capability, RIGHT, CLIMB_Y, Kind.CLIMB, Icon.CLIMB, new NumberReading(label, "m/s", 1),
                 -10, 10, 5, channel);
     }
 
-    private static WidgetType battery(TelemetryCapability capability, NumberReading reading, double empty,
-                                      double full, double step, Function<Telemetry, TimeSeries<?, ?>> channel) {
+    private static BuiltIn battery(TelemetryCapability capability, NumberReading reading, double empty,
+                                   double full, double step, Function<Telemetry, TimeSeries<?, ?>> channel) {
         return scaled(capability, LEFT, BOTTOM, Kind.BATTERY, Icon.BATTERY, reading, empty, full, step, channel);
     }
 
-    private static WidgetType direction(TelemetryCapability capability, double x, double y, Kind kind, Icon icon,
-                                        String label, Function<Telemetry, TimeSeries<?, ?>> channel) {
+    private static BuiltIn direction(TelemetryCapability capability, double x, double y, Kind kind, Icon icon,
+                                     String label, Function<Telemetry, TimeSeries<?, ?>> channel) {
         return widget(capability, x, y, single(channel),
                 new Subject(kind, new NumberReading(label, "°", 0, true), icon, false));
     }
 
     /** A number with usual limits. */
-    private static WidgetType scaled(TelemetryCapability capability, double x, double y, Kind kind, Icon icon,
-                                     NumberReading reading, double min, double max, double step,
-                                     Function<Telemetry, TimeSeries<?, ?>> channel) {
+    private static BuiltIn scaled(TelemetryCapability capability, double x, double y, Kind kind, Icon icon,
+                                  NumberReading reading, double min, double max, double step,
+                                  Function<Telemetry, TimeSeries<?, ?>> channel) {
         return widget(capability, x, y, single(channel),
                 new Subject(kind, reading, icon, onRight(x), min, max, step));
     }
 
-    private static WidgetType number(TelemetryCapability capability, double x, double y, Icon icon,
-                                     NumberReading reading, BiFunction<Telemetry, Long, Object> sampler) {
+    private static BuiltIn number(TelemetryCapability capability, double x, double y, Icon icon,
+                                  NumberReading reading, BiFunction<Telemetry, Long, Object> sampler) {
         return widget(capability, x, y, sampler, new Subject(Kind.NUMBER, reading, icon, onRight(x)));
     }
 
-    private static WidgetType state(TelemetryCapability capability, double x, double y, Icon icon,
-                                    StatusReading reading, BiFunction<Telemetry, Long, Object> sampler) {
+    private static BuiltIn state(TelemetryCapability capability, double x, double y, Icon icon,
+                                 StatusReading reading, BiFunction<Telemetry, Long, Object> sampler) {
         return widget(capability, x, y, sampler, new Subject(Kind.STATE, reading, icon, onRight(x)));
     }
 

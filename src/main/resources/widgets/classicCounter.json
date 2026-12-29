@@ -1,0 +1,53 @@
+{
+  "format": 1,
+  "id": "classicCounter",
+  "version": 1,
+  "name": "Counter",
+  "category": "CLASSIC",
+  "kinds": ["NUMBER", "POSITION"],
+  "panel": {"shown": true, "color": "#15171bdb", "round": false, "corners": 12, "padding": 12},
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#f5f2ebff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#f5f2ebcc", "section": "COLORS"},
+    {"key": "classicCounter.cell", "type": "color", "label": "Cells", "default": "#000000a6", "section": "COLORS"},
+    {"key": "classic.font", "type": "choice", "label": "Font", "default": "Condensed", "section": "TEXT"},
+    {"key": "classicCounter.valueSize", "type": "number", "label": "Digit size",
+      "default": [{"for": {"kinds": ["POSITION"]}, "is": 30}, {"is": 44}], "min": 16, "max": 100, "step": 2,
+      "section": "TEXT"},
+    {"key": "classic.labelSize", "type": "number", "label": "Label size", "default": 20, "min": 10, "max": 40,
+      "step": 1, "section": "TEXT"},
+    {"key": "classicCounter.cells", "type": "number", "label": "Fewest cells",
+      "default": [{"for": {"kinds": ["POSITION"]}, "is": 10}, {"is": 4}], "min": 1, "max": 14, "step": 1,
+      "section": "DETAILS"},
+    {"key": "classicCounter.gap", "type": "number", "label": "Gap between cells", "default": 3, "min": 0, "max": 16,
+      "step": 1, "section": "DETAILS"}
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label"]}
+  ],
+  "content": {
+    "part": "column",
+    "gap": 8,
+    "parts": [
+      {"part": "text", "show": "LABEL", "when": "$showLabel", "gap": 11, "shiftX": 1, "font": "$classic.font",
+        "size": "$classic.labelSize", "spacing": 0.05, "color": "$labelColor"},
+      {"for": {"kinds": ["NUMBER"]}, "part": "characterCells", "font": "$classic.font",
+        "size": "$classicCounter.valueSize", "color": "$textColor", "fewest": "$classicCounter.cells",
+        "height": {"setting": "$classicCounter.valueSize", "times": 1.2}, "cellGap": "$classicCounter.gap",
+        "corners": 6, "cell": "$classicCounter.cell",
+        "unit": {"font": "$classic.font", "spacing": 0.05, "size": "$classic.labelSize", "gap": 7, "color": "$labelColor"}},
+      {"for": {"kinds": ["POSITION"]}, "part": "characterCells", "show": "LATITUDE", "font": "$classic.font",
+        "size": "$classicCounter.valueSize", "color": "$textColor", "fewest": "$classicCounter.cells",
+        "height": {"setting": "$classicCounter.valueSize", "times": 1.2}, "cellGap": "$classicCounter.gap",
+        "corners": 6, "cell": "$classicCounter.cell",
+        "unit": {"font": "$classic.font", "spacing": 0.05, "size": "$classic.labelSize", "gap": 7, "color": "$labelColor"}},
+      {"for": {"kinds": ["POSITION"]}, "part": "characterCells", "show": "LONGITUDE", "font": "$classic.font",
+        "size": "$classicCounter.valueSize", "color": "$textColor", "fewest": "$classicCounter.cells",
+        "height": {"setting": "$classicCounter.valueSize", "times": 1.2}, "cellGap": "$classicCounter.gap",
+        "corners": 6, "cell": "$classicCounter.cell",
+        "unit": {"font": "$classic.font", "spacing": 0.05, "size": "$classic.labelSize", "gap": 7, "color": "$labelColor"}}
+    ]
+  }
+}

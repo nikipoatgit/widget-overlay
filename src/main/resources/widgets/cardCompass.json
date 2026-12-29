@@ -1,0 +1,115 @@
+{
+  "format": 1,
+  "id": "cardCompass",
+  "version": 1,
+  "name": "Compass card",
+  "category": "CARDS",
+  "kinds": ["HEADING", "WIND_DIRECTION"],
+  "panel": {"shown": true, "color": "#18222ee6", "round": false, "corners": 20, "padding": 20},
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "cardCompass.width", "type": "number", "label": "Card width", "default": 240, "min": 120, "max": 900,
+      "step": 10, "section": "LAYOUT"},
+    {"key": "cardCompass.height", "type": "number", "label": "Card height", "default": 96, "min": 60, "max": 400,
+      "step": 10, "section": "LAYOUT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#b4c0ccff", "section": "COLORS"},
+    {"key": "cardCompass.font", "type": "choice", "label": "Font", "default": "Outfit", "section": "TEXT"},
+    {"key": "cardCompass.valueSize", "type": "number", "label": "Largest value size", "default": 56, "min": 16,
+      "max": 200, "step": 2, "section": "TEXT"},
+    {"key": "cardCompass.labelSize", "type": "number", "label": "Label size", "default": 19, "min": 10, "max": 60,
+      "step": 1, "section": "TEXT"},
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#4fc3d9ff", "section": "COLORS"},
+    {"key": "track", "type": "color", "label": "Unfilled part", "default": "#ffffff40", "section": "COLORS"},
+    {"key": "cardCompass.name", "type": "flag", "label": "Direction name", "default": true, "section": "CONTENT"},
+    {"key": "cardCompass.marks", "type": "flag", "label": "Direction marks", "default": true, "section": "DETAILS"},
+    {"key": "cardCompass.dialSize", "type": "number", "label": "Dial size", "default": 96, "min": 50, "max": 300,
+      "step": 2, "section": "DETAILS"},
+    {"key": "cardCompass.ringWidth", "type": "number", "label": "Ring width", "default": 8, "min": 2, "max": 24,
+      "step": 1, "section": "DETAILS"}
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "cardCompass.labelSize"]},
+    {"when": {"any": ["$showLabel", "anyUnit"]}, "settings": ["labelColor"]}
+  ],
+  "content": {"part": "row", "width": "$cardCompass.width", "height": "$cardCompass.height", "gap": 16,
+    "parts": [
+      {"part": "column", "grow": true, "fill": true,
+        "parts": [
+          {"part": "text", "show": "LABEL", "when": "$showLabel", "fit": true, "gap": 10, "keepHeight": true,
+            "font": "$cardCompass.font", "size": "$cardCompass.labelSize", "spacing": 0.03, "color": "$labelColor"},
+          {"part": "text", "show": "VALUE", "grow": true, "vertical": "Bottom", "font": "$cardCompass.font",
+            "size": "$cardCompass.valueSize", "spacing": -0.03, "color": "$textColor", "fit": true,
+            "leastHeight": 12, "digitShift": 0.045, "reserve": "CIRCLE",
+            "unit": {"size": 0.48, "gap": {"setting": "$cardCompass.valueSize", "times": 0.12}, "spacing": 0,
+              "joinDegrees": true, "reserved": false, "color": "$labelColor"}}
+        ]},
+      {"part": "layers", "upright": true, "vertical": "Middle", "align": "Center",
+        "width": {"setting": "$cardCompass.dialSize",
+          "atMost": {"setting": "$cardCompass.height", "atMost": {"setting": "$cardCompass.width", "plus": -56}}},
+        "height": {"setting": "$cardCompass.dialSize",
+          "atMost": {"setting": "$cardCompass.height", "atMost": {"setting": "$cardCompass.width", "plus": -56}}},
+        "parts": [
+          {"part": "ellipse", "line": "$cardCompass.ringWidth", "color": "$track"},
+          {"part": "turned", "vertical": "Middle", "by": "VALUE",
+            "times": [{"for": {"kinds": ["HEADING"]}, "is": -1}, {"is": 0}],
+            "content": {"part": "group",
+              "parts": [
+                {"part": "compass", "when": "$cardCompass.marks", "turn": 0,
+                  "marks": [
+                    {"every": 90, "notMultipleOf": [360], "color": "$textColor",
+                      "line": {"from": {"setting": {"setting": "$cardCompass.dialSize",
+                            "atMost": {"setting": "$cardCompass.height",
+                              "atMost": {"setting": "$cardCompass.width", "plus": -56}}},
+                          "times": 0.5, "plus": {"setting": "$cardCompass.ringWidth", "times": -1}},
+                        "to": {"setting": {"setting": "$cardCompass.dialSize",
+                            "atMost": {"setting": "$cardCompass.height",
+                              "atMost": {"setting": "$cardCompass.width", "plus": -56}}},
+                          "times": 0.5},
+                        "width": 3}}
+                  ]},
+                {"part": "arc", "when": [{"for": {"kinds": ["HEADING"]}, "is": {"value": "KNOWN"}}, {"is": true}],
+                  "radius": {"setting": {"setting": "$cardCompass.dialSize",
+                      "atMost": {"setting": "$cardCompass.height", "atMost": {"setting": "$cardCompass.width", "plus": -56}}},
+                    "times": 0.5, "plus": {"setting": "$cardCompass.ringWidth", "times": -0.5}},
+                  "start": -13, "sweep": 26, "width": "$cardCompass.ringWidth", "color": "$accent"}
+              ]}},
+          {"part": "turned", "vertical": "Middle", "when": {"value": "KNOWN"}, "by": "VALUE",
+            "times": [{"for": {"kinds": ["HEADING"]}, "is": 0}, {"is": 1}],
+            "content": {"part": "group",
+              "parts": [
+                {"part": "pointer",
+                  "y": [
+                    {"for": {"kinds": ["HEADING"]},
+                      "is": {"setting": {"setting": "$cardCompass.dialSize",
+                          "atMost": {"setting": "$cardCompass.height",
+                            "atMost": {"setting": "$cardCompass.width", "plus": -56}}},
+                        "times": -0.5, "plus": [{"setting": "$cardCompass.ringWidth", "times": 1}, 3]}},
+                    {"is": {"setting": {"setting": "$cardCompass.dialSize",
+                          "atMost": {"setting": "$cardCompass.height",
+                            "atMost": {"setting": "$cardCompass.width", "plus": -56}}},
+                        "times": -0.33, "plus": [{"setting": "$cardCompass.ringWidth", "times": 0.66}, 3]}}
+                  ],
+                  "size": {"setting": {"setting": "$cardCompass.dialSize",
+                      "atMost": {"setting": "$cardCompass.height", "atMost": {"setting": "$cardCompass.width", "plus": -56}}},
+                    "times": 0.17, "plus": {"setting": "$cardCompass.ringWidth", "times": -0.34}},
+                  "angle": [{"for": {"kinds": ["HEADING"]}, "is": 0}, {"is": 180}], "color": "$textColor"}
+              ]}},
+          {"part": "turned", "vertical": "Middle", "when": {"all": ["$cardCompass.name", {"value": "KNOWN"}]},
+            "by": "VALUE", "times": [{"for": {"kinds": ["HEADING"]}, "is": 0}, {"is": 1}],
+            "distance": {"setting": {"setting": "$cardCompass.dialSize",
+                "atMost": {"setting": "$cardCompass.height", "atMost": {"setting": "$cardCompass.width", "plus": -56}}},
+              "times": -0.11, "plus": {"setting": "$cardCompass.ringWidth", "times": 0.22}},
+            "content": {"part": "group",
+              "parts": [
+                {"part": "text", "show": "ANGLE", "angle": "DIRECTION", "align": "Center", "middle": true,
+                  "font": "$cardCompass.font",
+                  "size": {"setting": {"setting": "$cardCompass.dialSize",
+                      "atMost": {"setting": "$cardCompass.height", "atMost": {"setting": "$cardCompass.width", "plus": -56}}},
+                    "times": 0.31, "plus": {"setting": "$cardCompass.ringWidth", "times": -0.62}},
+                  "color": "$textColor"}
+              ]}}
+        ]}
+    ]}
+}

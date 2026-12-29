@@ -1,0 +1,51 @@
+{
+  "format": 1,
+  "id": "cockpitVsi",
+  "version": 1,
+  "name": "Vertical speed needle",
+  "category": "COCKPIT",
+  "kinds": ["CLIMB"],
+  "panel": {"shown": true, "color": "#0b121bb3", "round": false, "corners": 8, "padding": 0},
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffd0", "section": "COLORS"},
+    {"key": "cockpitVsi.font", "type": "choice", "label": "Font", "default": "B612", "section": "TEXT"},
+    {"key": "cockpitVsi.range", "type": "number", "label": "Range (±)", "default": 10, "min": 1, "max": 1000,
+      "step": 1, "followsUnit": true, "section": "SCALE"},
+    {"key": "cockpitVsi.curve", "type": "number", "label": "More room for small values (%)", "default": 40, "min": 0,
+      "max": 70, "step": 5, "section": "SCALE"},
+    {"key": "cockpitVsi.height", "type": "number", "label": "Height", "default": 310, "min": 160, "max": 900,
+      "step": 10, "section": "LAYOUT"},
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#6fd6ecff", "section": "COLORS"},
+    {"key": "cockpitVsi.needleWidth", "type": "number", "label": "Needle width", "default": 5, "min": 2, "max": 12,
+      "step": 1, "section": "DETAILS"},
+    {"key": "cockpitVsi.valueSize", "type": "number", "label": "Value size", "default": 32, "min": 16, "max": 38,
+      "step": 2, "section": "TEXT"},
+    {"key": "cockpitVsi.numbers", "type": "flag", "label": "Scale numbers", "default": true, "section": "DETAILS"}
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label"]}
+  ],
+  "content": {
+    "part": "group", "width": 144, "height": "$cockpitVsi.height",
+    "parts": [
+      {"part": "text", "show": "LABEL", "when": "$showLabel", "x": 72, "y": 19, "align": "Center", "middle": true,
+        "room": 132, "font": "Caption", "size": 19, "color": "$labelColor"},
+      {"part": "text", "show": "VALUE", "x": 72, "y": {"setting": "$cockpitVsi.height", "plus": -47},
+        "align": "Center", "middle": true, "room": 120, "reserve": "DIGITS", "font": "$cockpitVsi.font",
+        "size": "$cockpitVsi.valueSize", "color": "$textColor"},
+      {"part": "text", "show": "UNIT", "x": 72, "y": {"setting": "$cockpitVsi.height", "plus": -17},
+        "align": "Center", "middle": true, "room": 120, "font": "Caption", "size": 19, "color": "$labelColor"},
+      {"part": "ruler", "x": 58, "y": 46, "upright": true, "length": {"setting": "$cockpitVsi.height", "plus": -124},
+        "around": "$cockpitVsi.range", "curve": "$cockpitVsi.curve", "at": [0.1, 0.2, 0.5, 1], "zero": true,
+        "mainFrom": 0.5, "main": {"from": -10, "to": 6, "width": 3}, "small": {"from": -4, "to": 6, "width": 2},
+        "color": "$textColor",
+        "numbers": {"when": "$cockpitVsi.numbers", "at": -17, "font": "$cockpitVsi.font", "size": 18, "color": "$textColor"}},
+      {"part": "swingNeedle", "y": 46, "length": {"setting": "$cockpitVsi.height", "plus": -124},
+        "around": "$cockpitVsi.range", "curve": "$cockpitVsi.curve", "from": 70, "to": 138, "pivot": 189,
+        "width": "$cockpitVsi.needleWidth", "color": "$accent"}
+    ]
+  }
+}

@@ -1,0 +1,133 @@
+{
+  "format": 1,
+  "id": "hud",
+  "version": 1,
+  "name": "HUD lines",
+  "category": "HUD",
+  "kinds": ["ATTITUDE"],
+  "panel": {"shown": false, "color": "#0f172a99", "round": false, "corners": 14, "padding": 16},
+  "flip": false,
+  "settings": [
+    {
+      "key": "hudWidth", "type": "number", "label": "Width", "default": 1000, "min": 300, "max": 1900, "step": 20,
+      "section": "LAYOUT"
+    },
+    {
+      "key": "hudHeight", "type": "number", "label": "Height", "default": 660, "min": 200, "max": 1050, "step": 20,
+      "section": "LAYOUT"
+    },
+    {"key": "hudColor", "type": "color", "label": "HUD colour", "default": "#62f5a4ff", "section": "COLORS"},
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#ffffffff", "section": "COLORS"},
+    {
+      "key": "hudGap", "type": "number", "label": "Centre gap", "default": 110, "min": 0, "max": 300, "step": 10,
+      "section": "DETAILS"
+    },
+    {
+      "key": "hud.rung", "type": "number", "label": "Pitch line length", "default": 80, "min": 30, "max": 300,
+      "step": 10, "section": "DETAILS"
+    },
+    {
+      "key": "hud.aircraft", "type": "choice", "label": "Aircraft symbol", "default": "Circle with wings",
+      "options": ["Circle with wings", "Wings", "Cross"], "section": "DETAILS"
+    },
+    {"key": "hud.font", "type": "choice", "label": "Font", "default": "B612", "section": "TEXT"},
+    {
+      "key": "hud.numberSize", "type": "number", "label": "Pitch number size", "default": 24, "min": 14, "max": 60,
+      "step": 2, "section": "TEXT"
+    },
+    {"group": "attitude"}
+  ],
+  "applies": [{"when": "$pitchNumbers", "settings": ["hud.font", "hud.numberSize"]}],
+  "content": {
+    "part": "group", "width": "$hudWidth", "height": "$hudHeight",
+    "parts": [
+      {
+        "part": "group", "x": {"setting": "$hudWidth", "times": 0.5}, "y": {"setting": "$hudHeight", "times": 0.5},
+        "parts": [
+          {
+            "part": "horizonLine", "height": "$hudHeight", "range": "$pitchRange",
+            "reachX": {"setting": "$hudWidth", "times": 0.5, "plus": -10},
+            "reachY": {
+              "setting": "$hudHeight", "times": 0.5, "plus": {"when": "$rollScale", "number": -74, "otherwise": 0}
+            },
+            "gap": "$hudGap", "balanced": true, "lineWidth": "$lineWidth", "color": "$hudColor"
+          },
+          {
+            "part": "line",
+            "when": {
+              "all": [
+                {"value": "MISSING"},
+                {"$hudGap": {"below": {"setting": "$hudWidth", "times": 0.5, "plus": -10}}}
+              ]
+            },
+            "x": {"setting": "$hudWidth", "times": -0.5, "plus": 10}, "y": 0,
+            "toX": {"setting": "$hudWidth", "times": 0.5, "plus": [-10, {"setting": "$hudGap", "times": -1}]},
+            "toY": 0, "width": "$lineWidth", "color": {"color": "$hudColor", "withoutValue": 0.4}
+          },
+          {
+            "part": "line",
+            "when": {
+              "all": [
+                {"value": "MISSING"},
+                {"$hudGap": {"below": {"setting": "$hudWidth", "times": 0.5, "plus": -10}}}
+              ]
+            },
+            "x": "$hudGap", "y": 0,
+            "toX": {"setting": "$hudWidth", "times": 0.5, "plus": [-10, {"setting": "$hudGap", "times": -1}]},
+            "toY": 0, "width": "$lineWidth", "color": {"color": "$hudColor", "withoutValue": 0.4}
+          },
+          {
+            "part": "pitchLadder", "height": "$hudHeight", "range": "$pitchRange", "gap": "$hudGap",
+            "length": "$hud.rung",
+            "reach": {
+              "setting": {
+                "setting": "$hudHeight", "times": 0.5, "plus": {"when": "$rollScale", "number": -74, "otherwise": 0}
+              },
+              "times": 1, "plus": -14
+            },
+            "fade": 40, "font": "$hud.font", "numberSize": "$hud.numberSize",
+            "color": {"color": "$hudColor", "withoutValue": 0.4}
+          },
+          {
+            "part": "rollScale", "when": "$rollScale", "radius": {"setting": "$hudHeight", "times": 0.5, "plus": -4},
+            "end": 45, "color": {"color": "$hudColor", "withoutValue": 0.4}, "pointer": "$accent"
+          },
+          {
+            "part": "aircraft", "when": {"$hud.aircraft": "Wings"}, "width": 140,
+            "lineWidth": {"setting": "$lineWidth", "times": 1, "plus": 1}, "color": "$accent"
+          },
+          {
+            "part": "line", "when": {"$hud.aircraft": "Cross"}, "x": -26, "y": 0, "toX": 52, "toY": 0,
+            "width": {"setting": "$lineWidth", "times": 1, "plus": 1}, "color": "$accent"
+          },
+          {
+            "part": "line", "when": {"$hud.aircraft": "Cross"}, "x": 0, "y": -26, "toX": 0, "toY": 52,
+            "width": {"setting": "$lineWidth", "times": 1, "plus": 1}, "color": "$accent"
+          },
+          {
+            "part": "ellipse", "when": {"$hud.aircraft": "Circle with wings"}, "align": "Center", "middle": true,
+            "width": {"setting": "$lineWidth", "times": 1, "plus": 27},
+            "height": {"setting": "$lineWidth", "times": 1, "plus": 27},
+            "line": {"setting": "$lineWidth", "times": 1, "plus": 1}, "color": "$accent"
+          },
+          {
+            "part": "line", "when": {"$hud.aircraft": "Circle with wings"}, "x": -50, "y": 0, "toX": 37, "toY": 0,
+            "width": {"setting": "$lineWidth", "times": 1, "plus": 1}, "color": "$accent"
+          },
+          {
+            "part": "line", "when": {"$hud.aircraft": "Circle with wings"}, "x": 13, "y": 0, "toX": 37, "toY": 0,
+            "width": {"setting": "$lineWidth", "times": 1, "plus": 1}, "color": "$accent"
+          },
+          {
+            "part": "line", "when": {"$hud.aircraft": "Circle with wings"}, "x": 0, "y": -30, "toX": 0, "toY": 17,
+            "width": {"setting": "$lineWidth", "times": 1, "plus": 1}, "color": "$accent"
+          },
+          {
+            "part": "text", "show": "VALUE", "when": {"value": "MISSING"}, "y": 64, "align": "Center", "middle": true,
+            "font": "B612", "size": 52, "color": "$hudColor"
+          }
+        ]
+      }
+    ]
+  }
+}

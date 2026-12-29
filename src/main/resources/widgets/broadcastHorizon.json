@@ -1,0 +1,235 @@
+{
+  "format": 1,
+  "id": "broadcastHorizon",
+  "version": 1,
+  "name": "Open horizon",
+  "category": "BROADCAST",
+  "kinds": ["ATTITUDE"],
+  "panel": {"shown": false, "color": "#0f172a99", "round": false, "corners": 14, "padding": 16},
+  "flip": false,
+  "settings": [
+    {
+      "key": "broadcastHorizon.width", "type": "number", "label": "Width", "default": 620, "min": 400, "max": 1400,
+      "step": 20, "section": "LAYOUT"
+    },
+    {
+      "key": "broadcastHorizon.lines", "type": "color", "label": "Horizon and scale", "default": "#ffffffff",
+      "section": "COLORS"
+    },
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#1f5bffff", "section": "COLORS"},
+    {
+      "key": "broadcastHorizon.showTag", "type": "flag", "label": "Bank and pitch tag", "default": true,
+      "section": "CONTENT"
+    },
+    {"key": "broadcastHorizon.tag", "type": "color", "label": "Tag", "default": "#0e131be0", "section": "COLORS"},
+    {"key": "broadcast.bankBar", "type": "color", "label": "Bank bar", "default": "#7ba7ffff", "section": "COLORS"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "broadcastHorizon.font", "type": "choice", "label": "Font", "default": "Saira", "section": "TEXT"},
+    {
+      "key": "broadcastHorizon.valueSize", "type": "number", "label": "Value size", "default": 40, "min": 16,
+      "max": 200, "step": 2, "section": "TEXT"
+    },
+    {
+      "key": "broadcastHorizon.horizonWidth", "type": "number", "label": "Horizon line width", "default": 7, "min": 2,
+      "max": 24, "step": 1, "section": "DETAILS"
+    },
+    {"group": "attitude"}
+  ],
+  "applies": [
+    {"when": "$rollScale", "settings": ["broadcast.bankBar"]},
+    {"when": {"any": ["$broadcastHorizon.showTag", "$rollScale"]}, "settings": ["broadcastHorizon.tag"]},
+    {
+      "when": "$broadcastHorizon.showTag",
+      "settings": ["textColor", "broadcastHorizon.font", "broadcastHorizon.valueSize"]
+    }
+  ],
+  "content": {
+    "part": "column",
+    "width": {
+      "setting": "$broadcastHorizon.width",
+      "atLeast": {
+        "setting": {
+          "widthOf": "FIXED", "text": "180° R", "font": "$broadcastHorizon.font",
+          "size": "$broadcastHorizon.valueSize"
+        },
+        "times": 2, "plus": 72
+      }
+    },
+    "align": "Center",
+    "parts": [
+      {
+        "part": "group", "height": 380,
+        "parts": [
+          {
+            "part": "group", "y": 190,
+            "parts": [
+              {
+                "part": "pitchLines", "height": 380, "range": "$pitchRange", "length": 100, "gap": 40, "reach": 110,
+                "numberSize": 22, "color": "$broadcastHorizon.lines"
+              },
+              {
+                "part": "horizonLine", "height": 380, "range": "$pitchRange",
+                "reachX": {
+                  "setting": {
+                    "setting": "$broadcastHorizon.width",
+                    "atLeast": {
+                      "setting": {
+                        "widthOf": "FIXED", "text": "180° R", "font": "$broadcastHorizon.font",
+                        "size": "$broadcastHorizon.valueSize"
+                      },
+                      "times": 2, "plus": 72
+                    }
+                  },
+                  "times": 0.5, "plus": -10
+                },
+                "reachY": 178, "strip": true, "gap": 40, "balanced": true, "flat": true,
+                "lineWidth": "$broadcastHorizon.horizonWidth", "color": "$broadcastHorizon.lines"
+              },
+              {"part": "rectangle", "x": -240, "y": -7, "width": 84, "height": 14, "color": "$accent"},
+              {"part": "rectangle", "x": 156, "y": -7, "width": 84, "height": 14, "color": "$accent"},
+              {"part": "rectangle", "x": -7, "y": -7, "width": 14, "height": 14, "color": "$accent"}
+            ]
+          }
+        ]
+      },
+      {
+        "part": "column", "when": {"any": ["$broadcastHorizon.showTag", "$rollScale"]},
+        "background": {"part": "rectangle", "color": "$broadcastHorizon.tag"},
+        "width": {
+          "setting": {
+            "widthOf": "FIXED", "text": "180° R", "font": "$broadcastHorizon.font",
+            "size": "$broadcastHorizon.valueSize"
+          },
+          "times": 2, "plus": 72
+        },
+        "parts": [
+          {
+            "part": "layers", "when": "$broadcastHorizon.showTag",
+            "width": {
+              "setting": {
+                "widthOf": "FIXED", "text": "180° R", "font": "$broadcastHorizon.font",
+                "size": "$broadcastHorizon.valueSize"
+              },
+              "times": 2, "plus": 72
+            },
+            "minHeight": 54, "paddingY": 8, "align": "Center", "vertical": "Middle",
+            "parts": [
+              {
+                "part": "layers", "fill": true, "paddingY": 6, "align": "Center",
+                "parts": [{"part": "rectangle", "width": 2, "color": {"color": "$textColor", "opacity": 0.4}}]
+              },
+              {
+                "part": "row",
+                "parts": [
+                  {
+                    "part": "column",
+                    "width": {
+                      "setting": {
+                        "setting": {
+                          "widthOf": "FIXED", "text": "180° R", "font": "$broadcastHorizon.font",
+                          "size": "$broadcastHorizon.valueSize"
+                        },
+                        "times": 2, "plus": 72
+                      },
+                      "times": 0.5
+                    },
+                    "align": "Center",
+                    "parts": [
+                      {
+                        "part": "text", "show": "FIXED", "text": "BANK", "gap": 9, "font": "Caption", "size": 17,
+                        "color": {"color": "$textColor", "opacity": 0.8}
+                      },
+                      {
+                        "part": "text", "show": "ANGLE", "angle": "BANK", "font": "$broadcastHorizon.font",
+                        "size": "$broadcastHorizon.valueSize", "color": "$textColor"
+                      }
+                    ]
+                  },
+                  {
+                    "part": "column",
+                    "width": {
+                      "setting": {
+                        "setting": {
+                          "widthOf": "FIXED", "text": "180° R", "font": "$broadcastHorizon.font",
+                          "size": "$broadcastHorizon.valueSize"
+                        },
+                        "times": 2, "plus": 72
+                      },
+                      "times": 0.5
+                    },
+                    "align": "Center",
+                    "parts": [
+                      {
+                        "part": "text", "show": "FIXED", "text": "PITCH", "gap": 9, "font": "Caption", "size": 17,
+                        "color": {"color": "$textColor", "opacity": 0.8}
+                      },
+                      {
+                        "part": "text", "show": "ANGLE", "angle": "PITCH", "font": "$broadcastHorizon.font",
+                        "size": "$broadcastHorizon.valueSize", "color": "$textColor"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "part": "column", "when": "$rollScale",
+            "width": {
+              "setting": {
+                "widthOf": "FIXED", "text": "180° R", "font": "$broadcastHorizon.font",
+                "size": "$broadcastHorizon.valueSize"
+              },
+              "times": 2, "plus": 72
+            },
+            "height": 32,
+            "parts": [
+              {
+                "part": "layers",
+                "width": {
+                  "setting": {
+                    "widthOf": "FIXED", "text": "180° R", "font": "$broadcastHorizon.font",
+                    "size": "$broadcastHorizon.valueSize"
+                  },
+                  "times": 2, "plus": 72
+                },
+                "height": 28, "align": "Center", "vertical": "Middle",
+                "parts": [
+                  {
+                    "part": "bar",
+                    "width": {
+                      "setting": {
+                        "setting": {
+                          "widthOf": "FIXED", "text": "180° R", "font": "$broadcastHorizon.font",
+                          "size": "$broadcastHorizon.valueSize"
+                        },
+                        "times": 2, "plus": 72
+                      },
+                      "times": 1, "plus": -36
+                    },
+                    "height": 10, "by": "ROLL", "range": 120, "color": "$broadcast.bankBar"
+                  },
+                  {
+                    "part": "degreeMarks",
+                    "length": {
+                      "setting": {
+                        "setting": {
+                          "widthOf": "FIXED", "text": "180° R", "font": "$broadcastHorizon.font",
+                          "size": "$broadcastHorizon.valueSize"
+                        },
+                        "times": 2, "plus": 72
+                      },
+                      "times": 1, "plus": -36
+                    },
+                    "range": 120, "every": 15, "size": 8, "middleSize": 18, "width": 3,
+                    "color": "$broadcastHorizon.lines"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

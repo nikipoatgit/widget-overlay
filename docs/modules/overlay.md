@@ -4,11 +4,12 @@ The largest module: what widgets are, how they are drawn, and the editor.
 
 | Package | Content |
 |---|---|
-| `overlay` | `WidgetRegistry`, the list of all widgets, and `OverlayPainter`, which draws them for the export |
+| `overlay` | `WidgetRegistry`, the list of all widgets, `WidgetLibrary`, the downloaded ones, and `OverlayPainter`, which draws them for the export |
 | `overlay.model` | What is saved: `OverlayDocument`, `WidgetInstance`, `UnitSystem` |
 | `overlay.widget` | What a widget and a style are, `WidgetRenderer`, `Placement` |
 | `overlay.style` | What all styles share |
 | `overlay.style.glass`, `.minimal`, `.arc`, `.cards`, `.launch`, `.broadcast`, `.racing`, `.cockpit`, `.classic`, `.hud` | The styles of one category each |
+| `overlay.style.json` | Styles that are described by a widget file |
 | `overlay.editor` | The editor page and its undo commands |
 
 ## Widgets and styles
@@ -47,6 +48,27 @@ classDiagram
 - `WidgetInstance.properties` holds only what the user changed. Styles that use the same key share the value when the
   user switches between them. Use another key where that makes no sense.
 - `NaN` and `null` mean "no value". Show `--`, and never something that looks real, such as a needle at zero.
+
+## Widget files
+
+A widget file describes one style as JSON. `StyleFile` reads it and refuses everything it does not know.
+
+| Field | Meaning |
+|---|---|
+| `format` | What the app must understand, now 1. `StyleFile.FORMAT` rises when older apps cannot read new files any more |
+| `id` | The style id, which is also the name of the file. It never changes |
+| `version` | Rises with every change of a published file |
+| `kinds` | The kinds of value that the style suits |
+
+- The files that come with the app are in `resources/widgets`. Downloaded ones are in `.widget-overlay/widgets` in the
+  home folder, as `id.json`.
+- `WidgetLibrary` checks a file before it is saved and each time it is loaded. It builds the style and draws it with and
+  without a value for everything it suits. A bad file is skipped with a WARN in the log, and the built-in style is used.
+- A downloaded file counts only if its version is higher than the built-in one. It takes the place of that style. A new id
+  comes after the other styles of its category.
+- `StyleFile` limits the depth and the number of parts. A check that takes longer than 10 seconds fails.
+- A `WidgetRegistry` changes only with `refresh`. The editor calls it after a download. An export keeps its widgets.
+- A project may use a style that is not installed. The standard style is shown, and the project keeps the id.
 
 ## Drawing
 

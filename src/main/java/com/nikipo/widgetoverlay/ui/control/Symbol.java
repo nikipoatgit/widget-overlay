@@ -20,6 +20,7 @@ public enum Symbol {
     SNAP_WIDGETS("M0 0 V14 M3 1.5 H14 V5.5 H3 Z M3 8.5 H10 V12.5 H3 Z", false),
     SNAP_GRID("M4.5 0 V14 M9.5 0 V14 M0 4.5 H14 M0 9.5 H14", false),
     SNAP_RIGHT_ANGLES("M0 0 V13 H13 M0 7 H6 V13", false),
+    BELL("M2 11 V6.5 A5 5 0 0 1 12 6.5 V11 L13.5 12.5 H0.5 Z M5.5 15 H8.5", false),
     SHOW_GRID("M0 7 Q8 -3 16 7 Q8 17 0 7 Z M5.5 7 A2.5 2.5 0 1 0 10.5 7 A2.5 2.5 0 1 0 5.5 7 Z", false);
 
     private final String path;

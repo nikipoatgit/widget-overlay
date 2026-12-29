@@ -1,6 +1,8 @@
 package com.nikipo.widgetoverlay.ui;
 
+import com.nikipo.widgetoverlay.overlay.widget.WidgetStore;
 import com.nikipo.widgetoverlay.util.AppVersion;
+import javafx.application.HostServices;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.Parent;
@@ -37,6 +39,14 @@ public class MainLayoutController {
         navigationBar.setDisable(loading);
         pageArea.setDisable(loading);
         loadingPane.setVisible(loading);
+    }
+
+    void setWidgetStore(WidgetStore store) {
+        navigationBarController.setWidgetStore(store);
+    }
+
+    public void lookForUpdates(HostServices browser) {
+        navigationBarController.lookForUpdates(browser);
     }
 
     public void saveProject() {

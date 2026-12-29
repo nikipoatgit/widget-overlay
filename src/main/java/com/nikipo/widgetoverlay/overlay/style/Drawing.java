@@ -7,6 +7,8 @@ import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
+import java.awt.LinearGradientPaint;
+import java.awt.Paint;
 import java.awt.Rectangle;
 import java.awt.Shape;
 import java.awt.geom.AffineTransform;
@@ -97,6 +99,16 @@ public final class Drawing {
     /** The same colour with another opacity, from 0 to 1, on top of its own. */
     public static Color faded(Color color, double opacity) {
         return new Color(color.getRed(), color.getGreen(), color.getBlue(), (int) (color.getAlpha() * opacity));
+    }
+
+    /** The colour for a level line whose ends disappear on this part of its length, less than 0.5. */
+    public static Paint fadingEnds(Color color, double from, double to, double part) {
+        if (part <= 0 || to <= from) {
+            return color;
+        }
+        Color clear = faded(color, 0);
+        return new LinearGradientPaint((float) from, 0, (float) to, 0,
+                new float[]{0, (float) part, (float) (1 - part), 1}, new Color[]{clear, color, color, clear});
     }
 
     /** A triangle whose tip is at a point. At 0 degrees it points up, at 90 to the right. */

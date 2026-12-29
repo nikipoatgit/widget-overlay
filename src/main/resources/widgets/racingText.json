@@ -1,0 +1,76 @@
+{
+  "format": 1,
+  "id": "racingText",
+  "version": 1,
+  "name": "Plate",
+  "category": "RACING",
+  "kinds": ["RANGE", "CLIMB", "BATTERY", "SIGNAL", "HEADING", "WIND_DIRECTION", "ATTITUDE", "NUMBER", "POSITION"],
+  "panel": {"shown": true, "color": "#0f1218b3", "round": false, "corners": 6, "padding": 18},
+  "panelSlant": "$racing.slant",
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffcc", "section": "COLORS"},
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#ff7a1fff", "section": "COLORS"},
+    {"key": "racingText.font", "type": "choice", "label": "Font", "default": "Condensed", "section": "TEXT"},
+    {
+      "key": "racingText.valueSize", "type": "number", "label": "Value size",
+      "default": [{"for": {"kinds": ["POSITION"]}, "is": 42}, {"is": 62}], "min": 16, "max": 200, "step": 2,
+      "section": "TEXT"
+    },
+    {
+      "key": "racingText.labelSize", "type": "number", "label": "Label size", "default": 19, "min": 10, "max": 100,
+      "step": 2, "section": "TEXT"
+    },
+    {
+      "key": "align", "type": "choice", "label": "Align",
+      "default": [{"for": {"right": true}, "is": "Right"}, {"is": "Left"}], "options": ["Left", "Right"],
+      "section": "TEXT"
+    },
+    {
+      "key": "labelPosition", "type": "choice", "label": "Label position", "default": "Above",
+      "options": ["Above", "Below"], "section": "TEXT"
+    },
+    {
+      "key": "racingText.mark", "type": "choice", "label": "Mark", "default": "Line",
+      "options": ["None", "Line", "Icon"], "section": "DETAILS"
+    },
+    {
+      "key": "racing.slant", "type": "number", "label": "Slant (°)", "default": 11, "min": 0, "max": 25, "step": 1,
+      "section": "LAYOUT"
+    }
+  ],
+  "applies": [
+    {"when": {"not": {"$racingText.mark": "None"}}, "settings": ["accent"]},
+    {"when": {"any": ["$showLabel", {"$racingText.mark": "Line"}]}, "settings": ["align"]},
+    {"when": "$showLabel", "settings": ["label", "labelColor", "racingText.labelSize", "labelPosition"]}
+  ],
+  "content": {
+    "part": "slanted", "angle": "$racing.slant",
+    "content": {
+      "part": "row", "gap": 14, "vertical": "Middle",
+      "reversed": {"all": [{"$align": "Right"}, {"$racingText.mark": "Line"}]},
+      "parts": [
+        {"part": "rectangle", "when": {"$racingText.mark": "Line"}, "width": 4, "line": 4, "color": "$accent"},
+        {
+          "part": "icon", "when": {"$racingText.mark": "Icon"},
+          "size": {"setting": "$racingText.valueSize", "times": 0.93}, "color": "$accent"
+        },
+        {
+          "part": "column", "align": "$align", "reversed": {"$labelPosition": "Below"},
+          "parts": [
+            {
+              "part": "text", "show": "LABEL", "when": "$showLabel", "gap": 12, "font": "Caption",
+              "size": "$racingText.labelSize", "color": "$labelColor"
+            },
+            {
+              "part": "text", "show": "VALUE", "font": "$racingText.font", "size": "$racingText.valueSize",
+              "color": "$textColor", "unit": {"size": 0.52, "gap": 7, "joinDegrees": true}
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

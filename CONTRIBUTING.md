@@ -22,7 +22,7 @@ green on Linux, Windows and macOS.
 | Delete code that is not used any more | Comment it out |
 | Test everything that is not user interface | Change a parser without a test |
 | Put code in the package where it [belongs](docs/architecture.md#packages) | Loosen `ArchitectureTest` to get it past |
-| Show users a clear message when a file is bad | Add security measures. This is a simple app that runs on one computer |
+| Show users a clear message when a file is bad | Add security measures. This is a simple app that runs on one computer. The exception is what it [loads from the internet](docs/modules/ui.md#notices) |
 | Explain in a comment why something is unusual | Describe in a comment what the code already says |
 | Do slow work with `runInBackground` | Block the JavaFX thread |
 | Update the documentation with the code | Rename style ids, property keys or saved enum values |
@@ -40,7 +40,8 @@ White, flat and quiet, as simple as the tools of Google and Apple. When unsure, 
 - Controls are flat and grey, without borders. Space or thin lines separate areas, never boxes inside boxes.
 - No gradients and no decoration.
 - Prefer a good default to another option.
-- The navigation bar has only text, and no toggles. General preferences belong in the settings dialog. The alignment aids
+- The navigation bar has only text, and no toggles. The only icon is the bell, which is there only while there is a notice.
+  General preferences belong in the settings dialog. The alignment aids
   are above the video, because they are needed often.
 - The selected widget has no border or mark on the video. The inspector shows what is selected.
 - The widget tray shows names only. Pictures of styles are in the gallery.

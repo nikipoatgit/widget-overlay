@@ -1,0 +1,73 @@
+{
+  "format": 1,
+  "id": "launchStateDisc",
+  "version": 1,
+  "name": "Launch status disc",
+  "category": "LAUNCH",
+  "kinds": ["STATE"],
+  "panel": {"shown": true, "color": "#06080bb8", "round": true, "corners": 0, "padding": 6},
+  "flip": false,
+  "settings": [
+    {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffc4", "section": "COLORS"},
+    {
+      "key": "launchStateDisc.font", "type": "choice", "label": "Font", "default": "Titillium", "section": "TEXT"
+    },
+    {
+      "key": "launchStateDisc.valueSize", "type": "number", "label": "Value size", "default": 42, "min": 16,
+      "max": 120, "step": 2, "section": "TEXT"
+    },
+    {
+      "key": "launchStateDisc.labelSize", "type": "number", "label": "Label size", "default": 18, "min": 10,
+      "max": 60, "step": 1, "section": "TEXT"
+    },
+    {
+      "group": "stateColors", "neutral": "#ffffffff", "automatic": "#ffffffff", "good": "#ffffffff",
+      "warning": "#fbbf24ff", "bad": "#f87171ff"
+    },
+    {
+      "key": "launchStateDisc.ringWidth", "type": "number", "label": "Ring width", "default": 6, "min": 1,
+      "max": 24, "step": 1, "section": "DETAILS"
+    },
+    {
+      "key": "launchStateDisc.iconSize", "type": "number", "label": "Icon size", "default": 30, "min": 0, "max": 60,
+      "step": 2, "section": "DETAILS"
+    }
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "launchStateDisc.labelSize"]},
+    {"when": {"any": ["$showLabel", {"$launchStateDisc.iconSize": {"above": 0}}]}, "settings": ["labelColor"]}
+  ],
+  "content": {
+    "part": "group", "width": 174, "height": 174,
+    "parts": [
+      {
+        "part": "arc", "when": {"value": "KNOWN"}, "x": 87, "y": 87,
+        "radius": {"setting": "$launchStateDisc.ringWidth", "times": -0.5, "plus": 87}, "start": 0, "sweep": 360,
+        "width": "$launchStateDisc.ringWidth", "color": {"of": "STATE"}
+      },
+      {
+        "part": "arc", "when": {"value": "MISSING"}, "x": 87, "y": 87,
+        "radius": {"setting": "$launchStateDisc.ringWidth", "times": -0.5, "plus": 87}, "start": 0, "sweep": 360,
+        "width": "$launchStateDisc.ringWidth", "color": {"color": "$labelColor", "opacity": 0.5}
+      },
+      {
+        "part": "text", "show": "VALUE", "font": "$launchStateDisc.font", "size": "$launchStateDisc.valueSize",
+        "color": "$textColor", "x": 87, "y": 89, "align": "Center", "middle": true,
+        "room": {"setting": "$launchStateDisc.ringWidth", "times": -2, "plus": 152}
+      },
+      {
+        "part": "wrappedLabel", "split": "MIDDLE", "sameSize": true, "lineHeight": 1.5, "when": "$showLabel",
+        "font": "$launchStateDisc.font", "size": "$launchStateDisc.labelSize", "spacing": 0.09,
+        "color": "$labelColor", "x": 87, "y": 59, "align": "Center", "vertical": "Bottom",
+        "room": {"setting": "$launchStateDisc.ringWidth", "times": -1.4, "plus": 121.8}
+      },
+      {
+        "part": "icon", "x": 87, "y": 133, "align": "Center", "middle": true, "size": "$launchStateDisc.iconSize",
+        "color": "$labelColor"
+      }
+    ]
+  }
+}

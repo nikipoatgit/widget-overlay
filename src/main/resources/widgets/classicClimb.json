@@ -1,0 +1,72 @@
+{
+  "format": 1,
+  "id": "classicClimb",
+  "version": 1,
+  "name": "Climb dial",
+  "category": "CLASSIC",
+  "kinds": ["CLIMB"],
+  "panel": {"shown": true, "color": "#15171bdb", "round": true, "corners": 0, "padding": 8},
+  "settings": [
+    {"group": "reading"},
+    {"key": "classic.showValue", "type": "flag", "label": "Show number", "default": true, "section": "CONTENT"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#f5f2ebff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#f5f2ebcc", "section": "COLORS"},
+    {"key": "accent", "type": "color", "label": "Needle", "default": "#ff8a4cff", "section": "COLORS"},
+    {"key": "classic.window", "type": "color", "label": "Number window", "default": "#00000080", "section": "COLORS"},
+    {"key": "classic.scale", "type": "color", "label": "Scale", "default": "#f5f2ebff", "section": "COLORS"},
+    {"group": "limits"},
+    {"key": "classic.step", "type": "number", "label": "Number every", "default": {"subject": "dialStep"}, "min": 0.1,
+      "max": 10000, "step": 1, "followsUnit": true, "section": "SCALE"},
+    {"key": "classic.smallTicks", "type": "number", "label": "Parts between numbers", "default": 5, "min": 1,
+      "max": 10, "step": 1, "section": "SCALE"},
+    {"key": "classic.tickWidth", "type": "number", "label": "Tick width", "default": 3, "min": 1, "max": 10,
+      "step": 1, "section": "SCALE"},
+    {"key": "classic.numbers", "type": "flag", "label": "Scale numbers", "default": true, "section": "SCALE"},
+    {"key": "classic.numberSize", "type": "number", "label": "Scale number size", "default": 21, "min": 12, "max": 40,
+      "step": 1, "section": "TEXT"},
+    {"key": "classicClimb.marks", "type": "flag", "label": "Up and down marks", "default": true, "section": "DETAILS"},
+    {"key": "classic.font", "type": "choice", "label": "Font", "default": "Condensed", "section": "TEXT"},
+    {"key": "classicClimb.valueSize", "type": "number", "label": "Number size", "default": 36, "min": 16, "max": 80,
+      "step": 2, "section": "TEXT"},
+    {"key": "classic.labelSize", "type": "number", "label": "Label size", "default": 20, "min": 10, "max": 40,
+      "step": 1, "section": "TEXT"},
+    {"key": "classic.needleWidth", "type": "number", "label": "Needle width", "default": 9, "min": 3, "max": 24,
+      "step": 1, "section": "DETAILS"}
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label"]},
+    {"when": "$classic.showValue", "settings": ["textColor", "classic.window", "classicClimb.valueSize", "decimals"]},
+    {"when": "$classic.numbers", "settings": ["classic.numberSize"]}
+  ],
+  "content": {
+    "part": "group",
+    "width": 224,
+    "height": 224,
+    "parts": [
+      {"part": "dialScale", "x": 112, "y": 112, "radius": 112, "start": 120, "sweep": 300, "color": "$classic.scale",
+        "step": "$classic.step", "divisions": "$classic.smallTicks", "tickWidth": "$classic.tickWidth",
+        "numbers": "$classic.numbers", "numberSize": "$classic.numberSize", "font": "$classic.font", "signs": false},
+      {"part": "pointer", "when": "$classicClimb.marks", "x": 62, "y": 82, "size": 13, "angle": 0,
+        "color": "$labelColor"},
+      {"part": "pointer", "when": "$classicClimb.marks", "x": 62, "y": 142, "size": 13, "angle": 180,
+        "color": "$labelColor"},
+      {"part": "text", "show": "UNIT", "x": 146, "y": 78, "align": "Center", "middle": true, "font": "$classic.font",
+        "size": "$classic.labelSize", "spacing": 0.05, "color": "$labelColor", "room": 44},
+      {"part": "wrappedLabel", "when": "$showLabel", "x": 150, "y": 150, "align": "Center", "middle": true,
+        "font": "$classic.font", "size": "$classic.labelSize", "spacing": 0.05, "color": "$labelColor", "room": 42,
+        "split": "FIRST", "lineHeight": 1},
+      {"part": "layers", "when": "$classic.showValue", "x": 216, "y": 112, "align": "Right", "middle": true,
+        "parts": [
+          {"part": "text", "show": "VALUE", "align": "Center", "font": "$classic.font",
+            "size": "$classicClimb.valueSize", "color": "$textColor", "room": 80, "reserve": "SCALE",
+            "box": {"color": "$classic.window", "corners": 6,
+              "paddingX": {"setting": "$classicClimb.valueSize", "times": 0.22},
+              "paddingY": {"setting": "$classicClimb.valueSize", "times": 0.187}}}
+        ]},
+      {"part": "needle", "x": 112, "y": 112, "start": 120, "sweep": 300,
+        "from": {"setting": "$classic.needleWidth", "times": -1.6}, "to": 104, "width": "$classic.needleWidth",
+        "hub": {"setting": "$classic.needleWidth", "times": 0.8, "plus": 3}, "color": "$accent"}
+    ]
+  }
+}

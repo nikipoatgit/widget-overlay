@@ -16,7 +16,7 @@ Set by the project owner; follow them in all new work.
 - **Use SOLID principles and reuse code:** one clear responsibility per class; extend or share existing classes instead of copying logic.
 - **Keep the structure minimal:** few packages, readable code, only what is needed now. No placeholder classes, unused options, or speculative layers; delete code that becomes unused.
 - **GitHub workflows run only by hand:** every file in `.github/workflows` has `workflow_dispatch` as its only trigger. Never add a trigger for pushes, tags, pull requests or schedules; the owner starts them.
-- **Do not add security hardening:** this is a simple local desktop app. Clear error messages for bad files are enough.
+- **Do not add security hardening:** this is a simple local desktop app. Clear error messages for bad files are enough. The one exception is anything the app loads from the internet, such as widgets and the release check: keep its checks and limits.
 
 ## Documentation
 

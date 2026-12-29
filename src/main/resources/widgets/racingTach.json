@@ -1,0 +1,112 @@
+{
+  "format": 1,
+  "id": "racingTach",
+  "version": 1,
+  "name": "Rev counter",
+  "category": "RACING",
+  "kinds": ["RANGE"],
+  "panel": {"shown": true, "color": "#0f1218b3", "round": true, "corners": 0, "padding": 10},
+  "settings": [
+    {"group": "reading"},
+    {"group": "limits"},
+    {
+      "key": "racing.limitAt", "type": "number", "label": "Limit zone from (% of scale)", "default": 100, "min": 0,
+      "max": 100, "step": 5, "section": "SCALE"
+    },
+    {"key": "racing.limitColor", "type": "color", "label": "Limit zone", "default": "#ff4040ff", "section": "COLORS"},
+    {"key": "racing.scaleNumbers", "type": "flag", "label": "Show scale numbers", "default": true, "section": "SCALE"},
+    {
+      "key": "racing.divisions", "type": "number", "label": "Scale divisions", "default": {"subject": "fewDivisions"},
+      "min": 1, "max": 20, "step": 1, "section": "SCALE"
+    },
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#ff7a1fff", "section": "COLORS"},
+    {"key": "track", "type": "color", "label": "Unfilled part", "default": "#ffffff47", "section": "COLORS"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffcc", "section": "COLORS"},
+    {
+      "key": "racingTach.segments", "type": "number", "label": "Segments", "default": 40, "min": 10, "max": 90,
+      "step": 5, "section": "DETAILS"
+    },
+    {
+      "key": "racingTach.thickness", "type": "number", "label": "Ring width", "default": 22, "min": 6, "max": 40,
+      "step": 2, "section": "DETAILS"
+    },
+    {
+      "key": "racingTach.growing", "type": "flag", "label": "Ring grows towards the end", "default": true,
+      "section": "DETAILS"
+    },
+    {"key": "racing.font", "type": "choice", "label": "Font", "default": "Condensed", "section": "TEXT"},
+    {
+      "key": "racingTach.valueSize", "type": "number", "label": "Value size", "default": 76, "min": 30, "max": 120,
+      "step": 2, "section": "TEXT"
+    },
+    {
+      "key": "racing.labelSize", "type": "number", "label": "Label size", "default": 19, "min": 12, "max": 60,
+      "step": 1, "section": "TEXT"
+    },
+    {
+      "key": "racing.slant", "type": "number", "label": "Slant (°)", "default": 11, "min": 0, "max": 25, "step": 1,
+      "section": "LAYOUT"
+    }
+  ],
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "racing.labelSize"]},
+    {"when": {"$racing.limitAt": {"below": 100}}, "settings": ["racing.limitColor"]},
+    {"when": "$racing.scaleNumbers", "settings": ["racing.divisions"]}
+  ],
+  "content": {
+    "part": "column",
+    "parts": [
+      {
+        "part": "group", "width": 232, "height": 232,
+        "parts": [
+          {
+            "part": "group", "x": 116, "y": 116,
+            "parts": [
+              {
+                "part": "ringSegments", "radius": 116, "width": "$racingTach.thickness",
+                "count": "$racingTach.segments", "start": -135, "sweep": 225, "share": 0.7, "lag": 3, "first": 0.35,
+                "rising": "$racingTach.growing", "growth": "FROM_ZERO", "fromZero": true, "color": "$accent",
+                "track": "$track", "zone": {"from": "$racing.limitAt", "color": "$racing.limitColor"}
+              },
+              {
+                "part": "dialNumbers", "when": "$racing.scaleNumbers",
+                "radius": {"setting": "$racingTach.thickness", "times": -1, "plus": 99}, "start": -135, "sweep": 225,
+                "divisions": "$racing.divisions", "font": "Caption", "size": 17, "color": "$labelColor"
+              },
+              {
+                "part": "slanted", "angle": "$racing.slant", "x": -146, "y": 72, "vertical": "Bottom",
+                "content": {
+                  "part": "row", "width": 228, "align": "Right",
+                  "parts": [
+                    {
+                      "part": "text", "show": "VALUE", "font": "$racing.font", "size": "$racingTach.valueSize",
+                      "color": "$textColor", "reserve": "SCALE", "room": 128, "align": "Right", "keepHeight": false
+                    }
+                  ]
+                }
+              },
+              {
+                "part": "slanted", "angle": "$racing.slant", "y": 72,
+                "content": {
+                  "part": "group",
+                  "parts": [
+                    {
+                      "part": "text", "show": "UNIT", "font": "$racing.font", "size": 26, "color": "$textColor",
+                      "y": 27, "vertical": "Bottom", "x": 82, "align": "Right"
+                    }
+                  ]
+                }
+              },
+              {
+                "part": "text", "show": "LABEL", "when": "$showLabel", "font": "Caption", "size": "$racing.labelSize",
+                "color": "$labelColor", "y": -29, "align": "Center", "middle": true, "room": 118
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
