@@ -12,6 +12,7 @@ What changed for users, the newest version first. [Releasing](docs/releasing.md)
 - New widgets: throttle, battery used, power, G-force, vibration, angle of attack, sideslip, GPS accuracy, height above
   ground, load and temperature of the autopilot, messages of the autopilot, RC sticks, RC channels, servo outputs, control
   surfaces, and direction and distance of the waypoint
+- Maps can show the waypoints of a mission, and horizons the roll and pitch that the autopilot wants
 - Airspeed, wind and climb rate also work for planes without an airspeed sensor. Estimated values are marked with "EST."
 - The list of widgets also shows, in grey, those for which the log has no data
 - A message names the widget styles of a project that are not installed. The project keeps them

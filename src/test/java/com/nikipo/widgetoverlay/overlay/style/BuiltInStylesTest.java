@@ -100,7 +100,7 @@ class BuiltInStylesTest {
             double angle = Math.pow(i / 300.0, 1.3) * 2 * Math.PI;
             telemetry.addPosition(i * 1_000_000L, 1 + 0.002 * Math.sin(angle), 1 + 0.003 * Math.cos(angle));
         }
-        telemetry.setWaypoints(List.of(new Waypoint(1, 1.001, 1.001), new Waypoint(2, 1.003, 1.004)));
+        telemetry.setWaypoints(List.of(new Waypoint(1, 1.0005, 1.0025), new Waypoint(2, 1.003, 1.004)));
         return telemetry;
     }
 
