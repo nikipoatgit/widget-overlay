@@ -18,7 +18,10 @@ import javafx.scene.layout.VBox;
 import java.util.List;
 import java.util.function.BiConsumer;
 
-/** The widgets that can be added. The style filter decides which style a new widget gets. */
+/**
+ * All widgets. Those whose data is missing in the log come last and cannot be added. The style filter decides which
+ * style a new widget gets.
+ */
 public final class WidgetsPanel extends ScrollPane {
 
     private static final String ALL = "All";
@@ -53,10 +56,19 @@ public final class WidgetsPanel extends ScrollPane {
 
     void showCards() {
         StyleCategory category = styleFilter.getValue() instanceof StyleCategory chosen ? chosen : null;
-        grid.getChildren().setAll(registry.available(telemetry).stream()
-                .filter(type -> ALL.equals(widgetFilter.getValue()) || type.name().equals(widgetFilter.getValue()))
-                .map(type -> createCard(type, type.firstStyle(category)))
-                .toList());
+        grid.getChildren().clear();
+        addCards(registry.available(telemetry), category, true);
+        addCards(registry.unavailable(telemetry), category, false);
+    }
+
+    private void addCards(List<WidgetType> types, StyleCategory category, boolean available) {
+        for (WidgetType type : types) {
+            if (ALL.equals(widgetFilter.getValue()) || type.name().equals(widgetFilter.getValue())) {
+                Button card = createCard(type, type.firstStyle(category));
+                card.setDisable(!available);
+                grid.getChildren().add(card);
+            }
+        }
     }
 
     private Button createCard(WidgetType type, WidgetStyle style) {

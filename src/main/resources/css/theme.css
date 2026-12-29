@@ -641,6 +641,17 @@
     -fx-font-size: 11px;
 }
 
+/* The log has no data for these. They step back, but stay readable. */
+.widget-card:disabled {
+    -fx-opacity: 0.7;
+}
+
+.widget-card:disabled .label {
+    -fx-opacity: 1;
+    -fx-text-fill: -secondary-text;
+    -fx-font-weight: normal;
+}
+
 .layer-row {
     -fx-background-radius: 6;
     -fx-padding: 1 4 1 12;

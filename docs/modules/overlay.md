@@ -124,6 +124,7 @@ classDiagram
 - `LogTimeline` only shows the sync. The offset that `SyncPanel` shows is that of the trimmed video, as the bars are.
 - The document lives as long as the project, but every visit builds a new editor. Listen to the document only through
   weak listeners, and keep the listener itself in a field.
+- `WidgetsPanel` lists all widgets. Those without data in the log come last, grey, and cannot be added.
 - `InspectorPanel` groups the settings of a style by `Section`, and `PropertyRow` builds the control. A new setting needs
   no code in the editor, only a new *kind* of setting does.
 - `Snapper` finds the line at which a dragged widget stops. It lines up what the user sees

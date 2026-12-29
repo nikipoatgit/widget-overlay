@@ -36,7 +36,7 @@ Offset and speed are in `LogSync`. With `LogSync.NONE`, the log and the video fi
 ## Values
 
 - Parsers store a value with `Telemetry.add(capability, series, timeUs, value)`. This also marks the capability as
-  available, and only available capabilities are offered as widgets. Null is skipped.
+  available, and only widgets of available capabilities can be added. Null is skipped.
 - Positions go through `Telemetry.addPosition`. `POSITION` and `MAP` come from latitude and longitude.
 - Values are metric. `UnitSystem` converts them just before drawing.
 - Angles take the shortest way between two samples. `ANGLE` gives 0 to 360, for headings. `SIGNED_ANGLE` gives -180 to

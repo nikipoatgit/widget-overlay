@@ -18,7 +18,7 @@ Press **Next**.
 
 ## 2. Choose the log
 
-Only data that the log contains is offered as a widget.
+Widgets whose data is missing in the log are grey and cannot be added.
 
 Every program writes `.csv` files differently, so the app asks which column holds which value and in which unit. It fills
 in its best guess. Compare the examples on the right, in metric units, with what you know about the flight, correct what

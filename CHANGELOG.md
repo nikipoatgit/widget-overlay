@@ -9,6 +9,7 @@ What changed for users, the newest version first. [Releasing](docs/releasing.md)
 - The log can run faster or slower than the video, for example for slow motion
 - A bell beside **Settings** tells when a new release is available. **Look for updates** in the settings turns this off
 - New and better widgets can be downloaded with the bell and used at once, without a new release
+- The list of widgets also shows, in grey, those for which the log has no data
 - A message names the widget styles of a project that are not installed. The project keeps them
 
 ## 1.0.0 (2026-12-25)

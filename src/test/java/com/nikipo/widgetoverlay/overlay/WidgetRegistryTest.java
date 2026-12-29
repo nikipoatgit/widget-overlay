@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 class WidgetRegistryTest {
@@ -33,11 +34,13 @@ class WidgetRegistryTest {
     }
 
     @Test
-    void offersOnlyWidgetsWithData() {
+    void separatesWidgetsWithAndWithoutData() {
         Telemetry telemetry = new Telemetry();
         telemetry.add(TelemetryCapability.ALTITUDE, telemetry.altitude, 0, 120f);
 
         assertEquals(List.of(registry.get(TelemetryCapability.ALTITUDE)), registry.available(telemetry));
+        assertEquals(TelemetryCapability.values().length - 1, registry.unavailable(telemetry).size());
+        assertFalse(registry.unavailable(telemetry).contains(registry.get(TelemetryCapability.ALTITUDE)));
         assertEquals(120.0, registry.get(TelemetryCapability.ALTITUDE).sample(telemetry, 0));
     }
 

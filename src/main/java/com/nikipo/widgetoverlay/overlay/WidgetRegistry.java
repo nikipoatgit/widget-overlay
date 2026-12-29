@@ -189,10 +189,17 @@ public final class WidgetRegistry {
         return type;
     }
 
-    /** Only widgets whose data exists in the log, so the palette has no empty entries. */
+    /** The widgets whose data exists in the log. */
     public List<WidgetType> available(Telemetry telemetry) {
         return types.values().stream()
                 .filter(type -> telemetry.hasCapability(type.capability()))
+                .toList();
+    }
+
+    /** The widgets that would stay empty, because the log does not have their data. */
+    public List<WidgetType> unavailable(Telemetry telemetry) {
+        return types.values().stream()
+                .filter(type -> !telemetry.hasCapability(type.capability()))
                 .toList();
     }
 
