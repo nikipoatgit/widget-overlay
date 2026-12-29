@@ -9,11 +9,325 @@
   "flip": false,
   "settings": [
     {"group": "reading"},
-    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#b4f9d2ff", "section": "COLORS"}
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": false, "section": "CONTENT"},
+    {"key": "sticks.mode", "type": "choice", "label": "Transmitter mode", "default": "Mode 2",
+      "options": ["Mode 1", "Mode 2", "Mode 3", "Mode 4"], "section": "CONTENT"},
+    {"key": "hudSticks.names", "type": "flag", "label": "Show names", "default": true, "section": "CONTENT"},
+    {"key": "hudSticks.size", "type": "number", "label": "Stick size", "default": 160, "min": 100, "max": 600,
+      "step": 10, "section": "LAYOUT"},
+    {"key": "hudSticks.gap", "type": "number", "label": "Space between the sticks", "default": 44, "min": 0,
+      "max": 1600, "step": 4, "section": "LAYOUT"},
+    {"key": "hudColor", "type": "color", "label": "HUD colour", "default": "#62f5a4ff", "section": "COLORS"},
+    {"key": "hudSticks.lines", "type": "color", "label": "Scales", "default": "#62f5a480", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#b4f9d2ff", "section": "COLORS"},
+    {"key": "hudSticks.font", "type": "choice", "label": "Font", "default": "B612", "section": "TEXT"},
+    {"key": "hudSticks.labelSize", "type": "number", "label": "Label size", "default": 16, "min": 8, "max": 60,
+      "step": 1, "section": "TEXT"},
+    {"key": "hudSticks.dotSize", "type": "number", "label": "Mark size", "default": 22, "min": 8, "max": 60,
+      "step": 2, "section": "DETAILS"},
+    {"key": "lineWidth", "type": "number", "label": "Line width", "default": 3, "min": 1, "max": 12, "step": 1,
+      "section": "DETAILS"},
+    {"key": "hudSticks.ticks", "type": "flag", "label": "Scale marks", "default": true, "section": "DETAILS"},
+    {"key": "hudSticks.bars", "type": "flag", "label": "Bars along the scales", "default": true,
+      "section": "DETAILS"}
   ],
-  "applies": [],
-  "content": {"part": "column", "gap": 12,
+  "applies": [
+    {"when": "$showLabel", "settings": ["label"]},
+    {"when": {"any": ["$showLabel", "$hudSticks.names"]},
+      "settings": ["labelColor", "hudSticks.labelSize", "hudSticks.font"]}
+  ],
+  "content": {"part": "column", "align": "Center", "gap": 18,
     "parts": [
-      {"part": "text", "show": "LABEL", "font": "Caption", "size": 20, "color": "$labelColor"}
+      {"part": "text", "show": "LABEL", "when": "$showLabel", "font": "$hudSticks.font",
+        "size": "$hudSticks.labelSize", "spacing": 0.05, "color": "$labelColor"},
+      {"part": "row", "gap": "$hudSticks.gap",
+        "parts": [
+          {"part": "column", "align": "Center", "gap": "$hudSticks.gap",
+            "parts": [
+              {"part": "text", "show": "FIXED", "text": "THR",
+                "when": {"all": ["$hudSticks.names", {"any": [{"$sticks.mode": "Mode 2"}, {"$sticks.mode": "Mode 4"}]}]},
+                "font": "$hudSticks.font", "size": "$hudSticks.labelSize", "color": "$labelColor", "gap": 6},
+              {"part": "text", "show": "FIXED", "text": "PIT",
+                "when": {"all": ["$hudSticks.names", {"any": [{"$sticks.mode": "Mode 1"}, {"$sticks.mode": "Mode 3"}]}]},
+                "font": "$hudSticks.font", "size": "$hudSticks.labelSize", "color": "$labelColor", "gap": 6},
+              {"part": "group", "width": "$hudSticks.size", "height": "$hudSticks.size",
+                "parts": [
+                  {"part": "group", "x": {"setting": "$hudSticks.size", "times": 0.5},
+                    "y": {"setting": "$hudSticks.size", "times": 0.5},
+                    "parts": [
+                      {"part": "polyline", "when": {"all": [{"value": "KNOWN"}, {"not": "$hudSticks.ticks"}]},
+                        "lines": [
+                          {"points": [
+                              {"setting": "$hudSticks.size", "times": -0.5,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": 0.5}},
+                              0,
+                              {"setting": "$hudSticks.size", "times": 0.5,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": -0.5}},
+                              0
+                            ]},
+                          {"points": [
+                              0,
+                              {"setting": "$hudSticks.size", "times": -0.5,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": 0.5}},
+                              0,
+                              {"setting": "$hudSticks.size", "times": 0.5,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": -0.5}}
+                            ]}
+                        ],
+                        "width": "$lineWidth", "color": "$hudSticks.lines"},
+                      {"part": "polyline", "when": {"all": [{"value": "KNOWN"}, "$hudSticks.ticks"]},
+                        "lines": [
+                          {"points": [
+                              {"setting": "$hudSticks.size", "times": -0.5,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": 0.5}},
+                              0,
+                              {"setting": "$hudSticks.size", "times": 0.5,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": -0.5}},
+                              0
+                            ]},
+                          {"points": [
+                              0,
+                              {"setting": "$hudSticks.size", "times": -0.5,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": 0.5}},
+                              0,
+                              {"setting": "$hudSticks.size", "times": 0.5,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": -0.5}}
+                            ]},
+                          {"points": [
+                              {"setting": "$hudSticks.size", "times": -0.5,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": 0.5}},
+                              -7,
+                              {"setting": "$hudSticks.size", "times": -0.5,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": 0.5}},
+                              7
+                            ]},
+                          {"points": [
+                              -7,
+                              {"setting": "$hudSticks.size", "times": -0.5,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": 0.5}},
+                              7,
+                              {"setting": "$hudSticks.size", "times": -0.5,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": 0.5}}
+                            ]},
+                          {"points": [
+                              {"setting": "$hudSticks.size", "times": -0.25,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": 0.25}},
+                              -4,
+                              {"setting": "$hudSticks.size", "times": -0.25,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": 0.25}},
+                              4
+                            ]},
+                          {"points": [
+                              -4,
+                              {"setting": "$hudSticks.size", "times": -0.25,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": 0.25}},
+                              4,
+                              {"setting": "$hudSticks.size", "times": -0.25,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": 0.25}}
+                            ]},
+                          {"points": [
+                              {"setting": "$hudSticks.size", "times": 0.25,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": -0.25}},
+                              -4,
+                              {"setting": "$hudSticks.size", "times": 0.25,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": -0.25}},
+                              4
+                            ]},
+                          {"points": [
+                              -4,
+                              {"setting": "$hudSticks.size", "times": 0.25,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": -0.25}},
+                              4,
+                              {"setting": "$hudSticks.size", "times": 0.25,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": -0.25}}
+                            ]},
+                          {"points": [
+                              {"setting": "$hudSticks.size", "times": 0.5,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": -0.5}},
+                              -7,
+                              {"setting": "$hudSticks.size", "times": 0.5,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": -0.5}},
+                              7
+                            ]},
+                          {"points": [
+                              -7,
+                              {"setting": "$hudSticks.size", "times": 0.5,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": -0.5}},
+                              7,
+                              {"setting": "$hudSticks.size", "times": 0.5,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": -0.5}}
+                            ]}
+                        ],
+                        "width": "$lineWidth", "color": "$hudSticks.lines"},
+                      {"part": "text", "show": "VALUE", "when": {"value": "MISSING"}, "align": "Center",
+                        "middle": true, "font": "$hudSticks.font",
+                        "size": {"setting": "$hudSticks.size", "times": 0.2}, "color": "$hudColor"},
+                      {"part": "stick", "side": "Left", "mode": "$sticks.mode",
+                        "reach": {"setting": "$hudSticks.size", "times": 0.5,
+                          "plus": {"setting": "$hudSticks.dotSize", "times": -0.5}},
+                        "line": {"when": "$hudSticks.bars", "width": {"setting": "$lineWidth", "plus": 2},
+                          "color": "$hudColor", "alongAxes": true},
+                        "content": {"part": "group",
+                          "parts": [
+                            {"part": "ellipse", "align": "Center", "middle": true, "width": "$hudSticks.dotSize",
+                              "height": "$hudSticks.dotSize", "line": "$lineWidth", "color": "$hudColor"},
+                            {"part": "ellipse", "align": "Center", "middle": true,
+                              "width": {"setting": "$lineWidth", "plus": 1},
+                              "height": {"setting": "$lineWidth", "plus": 1}, "color": "$hudColor"}
+                          ]}}
+                    ]}
+                ],
+                "gap": 6},
+              {"part": "text", "show": "FIXED", "text": "YAW",
+                "when": {"all": ["$hudSticks.names", {"any": [{"$sticks.mode": "Mode 1"}, {"$sticks.mode": "Mode 2"}]}]},
+                "font": "$hudSticks.font", "size": "$hudSticks.labelSize", "color": "$labelColor"},
+              {"part": "text", "show": "FIXED", "text": "ROL",
+                "when": {"all": ["$hudSticks.names", {"any": [{"$sticks.mode": "Mode 3"}, {"$sticks.mode": "Mode 4"}]}]},
+                "font": "$hudSticks.font", "size": "$hudSticks.labelSize", "color": "$labelColor"}
+            ]},
+          {"part": "column", "align": "Center", "gap": "$hudSticks.gap",
+            "parts": [
+              {"part": "text", "show": "FIXED", "text": "THR",
+                "when": {"all": ["$hudSticks.names", {"any": [{"$sticks.mode": "Mode 1"}, {"$sticks.mode": "Mode 3"}]}]},
+                "font": "$hudSticks.font", "size": "$hudSticks.labelSize", "color": "$labelColor", "gap": 6},
+              {"part": "text", "show": "FIXED", "text": "PIT",
+                "when": {"all": ["$hudSticks.names", {"any": [{"$sticks.mode": "Mode 2"}, {"$sticks.mode": "Mode 4"}]}]},
+                "font": "$hudSticks.font", "size": "$hudSticks.labelSize", "color": "$labelColor", "gap": 6},
+              {"part": "group", "width": "$hudSticks.size", "height": "$hudSticks.size",
+                "parts": [
+                  {"part": "group", "x": {"setting": "$hudSticks.size", "times": 0.5},
+                    "y": {"setting": "$hudSticks.size", "times": 0.5},
+                    "parts": [
+                      {"part": "polyline", "when": {"all": [{"value": "KNOWN"}, {"not": "$hudSticks.ticks"}]},
+                        "lines": [
+                          {"points": [
+                              {"setting": "$hudSticks.size", "times": -0.5,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": 0.5}},
+                              0,
+                              {"setting": "$hudSticks.size", "times": 0.5,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": -0.5}},
+                              0
+                            ]},
+                          {"points": [
+                              0,
+                              {"setting": "$hudSticks.size", "times": -0.5,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": 0.5}},
+                              0,
+                              {"setting": "$hudSticks.size", "times": 0.5,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": -0.5}}
+                            ]}
+                        ],
+                        "width": "$lineWidth", "color": "$hudSticks.lines"},
+                      {"part": "polyline", "when": {"all": [{"value": "KNOWN"}, "$hudSticks.ticks"]},
+                        "lines": [
+                          {"points": [
+                              {"setting": "$hudSticks.size", "times": -0.5,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": 0.5}},
+                              0,
+                              {"setting": "$hudSticks.size", "times": 0.5,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": -0.5}},
+                              0
+                            ]},
+                          {"points": [
+                              0,
+                              {"setting": "$hudSticks.size", "times": -0.5,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": 0.5}},
+                              0,
+                              {"setting": "$hudSticks.size", "times": 0.5,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": -0.5}}
+                            ]},
+                          {"points": [
+                              {"setting": "$hudSticks.size", "times": -0.5,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": 0.5}},
+                              -7,
+                              {"setting": "$hudSticks.size", "times": -0.5,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": 0.5}},
+                              7
+                            ]},
+                          {"points": [
+                              -7,
+                              {"setting": "$hudSticks.size", "times": -0.5,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": 0.5}},
+                              7,
+                              {"setting": "$hudSticks.size", "times": -0.5,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": 0.5}}
+                            ]},
+                          {"points": [
+                              {"setting": "$hudSticks.size", "times": -0.25,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": 0.25}},
+                              -4,
+                              {"setting": "$hudSticks.size", "times": -0.25,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": 0.25}},
+                              4
+                            ]},
+                          {"points": [
+                              -4,
+                              {"setting": "$hudSticks.size", "times": -0.25,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": 0.25}},
+                              4,
+                              {"setting": "$hudSticks.size", "times": -0.25,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": 0.25}}
+                            ]},
+                          {"points": [
+                              {"setting": "$hudSticks.size", "times": 0.25,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": -0.25}},
+                              -4,
+                              {"setting": "$hudSticks.size", "times": 0.25,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": -0.25}},
+                              4
+                            ]},
+                          {"points": [
+                              -4,
+                              {"setting": "$hudSticks.size", "times": 0.25,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": -0.25}},
+                              4,
+                              {"setting": "$hudSticks.size", "times": 0.25,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": -0.25}}
+                            ]},
+                          {"points": [
+                              {"setting": "$hudSticks.size", "times": 0.5,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": -0.5}},
+                              -7,
+                              {"setting": "$hudSticks.size", "times": 0.5,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": -0.5}},
+                              7
+                            ]},
+                          {"points": [
+                              -7,
+                              {"setting": "$hudSticks.size", "times": 0.5,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": -0.5}},
+                              7,
+                              {"setting": "$hudSticks.size", "times": 0.5,
+                                "plus": {"setting": "$hudSticks.dotSize", "times": -0.5}}
+                            ]}
+                        ],
+                        "width": "$lineWidth", "color": "$hudSticks.lines"},
+                      {"part": "text", "show": "VALUE", "when": {"value": "MISSING"}, "align": "Center",
+                        "middle": true, "font": "$hudSticks.font",
+                        "size": {"setting": "$hudSticks.size", "times": 0.2}, "color": "$hudColor"},
+                      {"part": "stick", "side": "Right", "mode": "$sticks.mode",
+                        "reach": {"setting": "$hudSticks.size", "times": 0.5,
+                          "plus": {"setting": "$hudSticks.dotSize", "times": -0.5}},
+                        "line": {"when": "$hudSticks.bars", "width": {"setting": "$lineWidth", "plus": 2},
+                          "color": "$hudColor", "alongAxes": true},
+                        "content": {"part": "group",
+                          "parts": [
+                            {"part": "ellipse", "align": "Center", "middle": true, "width": "$hudSticks.dotSize",
+                              "height": "$hudSticks.dotSize", "line": "$lineWidth", "color": "$hudColor"},
+                            {"part": "ellipse", "align": "Center", "middle": true,
+                              "width": {"setting": "$lineWidth", "plus": 1},
+                              "height": {"setting": "$lineWidth", "plus": 1}, "color": "$hudColor"}
+                          ]}}
+                    ]}
+                ],
+                "gap": 6},
+              {"part": "text", "show": "FIXED", "text": "YAW",
+                "when": {"all": ["$hudSticks.names", {"any": [{"$sticks.mode": "Mode 3"}, {"$sticks.mode": "Mode 4"}]}]},
+                "font": "$hudSticks.font", "size": "$hudSticks.labelSize", "color": "$labelColor"},
+              {"part": "text", "show": "FIXED", "text": "ROL",
+                "when": {"all": ["$hudSticks.names", {"any": [{"$sticks.mode": "Mode 1"}, {"$sticks.mode": "Mode 2"}]}]},
+                "font": "$hudSticks.font", "size": "$hudSticks.labelSize", "color": "$labelColor"}
+            ]}
+        ]}
     ]}
 }

@@ -5,16 +5,173 @@
   "name": "Sticks",
   "category": "GLASS",
   "kinds": ["STICKS"],
-  "panel": {"shown": true, "color": "#10151e99", "round": false, "corners": 24, "padding": 18},
+  "panel": {"shown": true, "color": "#10151e99", "round": false, "corners": 36, "padding": 20},
   "flip": false,
   "settings": [
     {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": false, "section": "CONTENT"},
+    {"key": "sticks.mode", "type": "choice", "label": "Transmitter mode", "default": "Mode 2",
+      "options": ["Mode 1", "Mode 2", "Mode 3", "Mode 4"], "section": "CONTENT"},
+    {"key": "glassSticks.names", "type": "flag", "label": "Show names", "default": true, "section": "CONTENT"},
+    {"key": "glassSticks.size", "type": "number", "label": "Stick size", "default": 170, "min": 100, "max": 600,
+      "step": 10, "section": "LAYOUT"},
+    {"key": "glassSticks.gap", "type": "number", "label": "Space between the sticks", "default": 20, "min": 0,
+      "max": 400, "step": 4, "section": "LAYOUT"},
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#8ad4ffff", "section": "COLORS"},
+    {"key": "glassSticks.field", "type": "color", "label": "Field", "default": "#ffffff1a", "section": "COLORS"},
+    {"key": "glassSticks.lines", "type": "color", "label": "Lines", "default": "#ffffff40", "section": "COLORS"},
     {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffd9", "section": "COLORS"},
+    {"key": "glassSticks.font", "type": "choice", "label": "Font", "default": "Inter", "section": "TEXT"},
+    {"key": "glassSticks.labelSize", "type": "number", "label": "Label size", "default": 14, "min": 8, "max": 60,
+      "step": 1, "section": "TEXT"},
+    {"key": "glassSticks.dotSize", "type": "number", "label": "Dot size", "default": 24, "min": 6, "max": 60,
+      "step": 2, "section": "DETAILS"},
+    {"key": "glassSticks.lineWidth", "type": "number", "label": "Line width", "default": 2, "min": 1, "max": 12,
+      "step": 1, "section": "DETAILS"},
+    {"key": "glassSticks.fieldCorners", "type": "number", "label": "Field corners", "default": 18, "min": 0,
+      "max": 40, "step": 2, "section": "DETAILS"},
+    {"key": "glassSticks.glow", "type": "flag", "label": "Glow", "default": true, "section": "DETAILS"},
+    {"key": "glassSticks.trail", "type": "flag", "label": "Line to the middle", "default": true,
+      "section": "DETAILS"},
     {"group": "glass"}
   ],
-  "applies": [],
-  "content": {"part": "column", "gap": 12,
+  "applies": [
+    {"when": "$showLabel", "settings": ["label"]},
+    {"when": {"any": ["$showLabel", "$glassSticks.names"]},
+      "settings": ["labelColor", "glassSticks.labelSize", "glassSticks.font"]}
+  ],
+  "content": {"part": "column", "align": "Center", "gap": 18,
     "parts": [
-      {"part": "text", "show": "LABEL", "font": "Caption", "size": 20, "color": "$labelColor"}
+      {"part": "text", "show": "LABEL", "when": "$showLabel", "font": "$glassSticks.font",
+        "size": "$glassSticks.labelSize", "spacing": 0.05, "color": "$labelColor"},
+      {"part": "row", "gap": "$glassSticks.gap",
+        "parts": [
+          {"part": "column", "align": "Center", "gap": "$glassSticks.gap",
+            "parts": [
+              {"part": "group", "width": "$glassSticks.size", "height": "$glassSticks.size",
+                "parts": [
+                  {"part": "rectangle", "width": "$glassSticks.size", "height": "$glassSticks.size",
+                    "corners": "$glassSticks.fieldCorners", "color": "$glassSticks.field"},
+                  {"part": "group", "x": {"setting": "$glassSticks.size", "times": 0.5},
+                    "y": {"setting": "$glassSticks.size", "times": 0.5},
+                    "parts": [
+                      {"part": "polyline", "when": {"value": "KNOWN"},
+                        "lines": [
+                          {"points": [
+                              {"setting": "$glassSticks.size", "times": -0.5, "plus": 16},
+                              0,
+                              {"setting": "$glassSticks.size", "times": 0.5, "plus": -16},
+                              0
+                            ]},
+                          {"points": [
+                              0,
+                              {"setting": "$glassSticks.size", "times": -0.5, "plus": 16},
+                              0,
+                              {"setting": "$glassSticks.size", "times": 0.5, "plus": -16}
+                            ]}
+                        ],
+                        "width": "$glassSticks.lineWidth", "color": "$glassSticks.lines"},
+                      {"part": "text", "show": "VALUE", "when": {"value": "MISSING"}, "align": "Center",
+                        "middle": true, "font": "$glassSticks.font",
+                        "size": {"setting": "$glassSticks.size", "times": 0.2}, "color": "$labelColor"},
+                      {"part": "stick", "side": "Left", "mode": "$sticks.mode",
+                        "reach": {"setting": "$glassSticks.size", "times": 0.5,
+                          "plus": [{"setting": "$glassSticks.dotSize", "times": -0.5}, -12]},
+                        "line": {"when": "$glassSticks.trail", "width": {"setting": "$glassSticks.lineWidth", "plus": 1},
+                          "color": {"color": "$accent", "opacity": 0.5}},
+                        "content": {"part": "group",
+                          "parts": [
+                            {"part": "ellipse", "when": "$glassSticks.glow", "align": "Center", "middle": true,
+                              "width": {"setting": "$glassSticks.dotSize", "times": 1.8},
+                              "height": {"setting": "$glassSticks.dotSize", "times": 1.8},
+                              "color": {"color": "$accent", "opacity": 0.25}},
+                            {"part": "ellipse", "align": "Center", "middle": true,
+                              "width": "$glassSticks.dotSize", "height": "$glassSticks.dotSize",
+                              "color": "$accent"}
+                          ]}}
+                    ]}
+                ],
+                "gap": 12},
+              {"part": "text", "show": "FIXED", "text": "PITCH · YAW",
+                "when": {"all": ["$glassSticks.names", {"$sticks.mode": "Mode 1"}]}, "font": "$glassSticks.font",
+                "size": "$glassSticks.labelSize", "spacing": 0.05, "room": "$glassSticks.size",
+                "color": "$labelColor"},
+              {"part": "text", "show": "FIXED", "text": "THROTTLE · YAW",
+                "when": {"all": ["$glassSticks.names", {"$sticks.mode": "Mode 2"}]}, "font": "$glassSticks.font",
+                "size": "$glassSticks.labelSize", "spacing": 0.05, "room": "$glassSticks.size",
+                "color": "$labelColor"},
+              {"part": "text", "show": "FIXED", "text": "PITCH · ROLL",
+                "when": {"all": ["$glassSticks.names", {"$sticks.mode": "Mode 3"}]}, "font": "$glassSticks.font",
+                "size": "$glassSticks.labelSize", "spacing": 0.05, "room": "$glassSticks.size",
+                "color": "$labelColor"},
+              {"part": "text", "show": "FIXED", "text": "THROTTLE · ROLL",
+                "when": {"all": ["$glassSticks.names", {"$sticks.mode": "Mode 4"}]}, "font": "$glassSticks.font",
+                "size": "$glassSticks.labelSize", "spacing": 0.05, "room": "$glassSticks.size",
+                "color": "$labelColor"}
+            ]},
+          {"part": "column", "align": "Center", "gap": "$glassSticks.gap",
+            "parts": [
+              {"part": "group", "width": "$glassSticks.size", "height": "$glassSticks.size",
+                "parts": [
+                  {"part": "rectangle", "width": "$glassSticks.size", "height": "$glassSticks.size",
+                    "corners": "$glassSticks.fieldCorners", "color": "$glassSticks.field"},
+                  {"part": "group", "x": {"setting": "$glassSticks.size", "times": 0.5},
+                    "y": {"setting": "$glassSticks.size", "times": 0.5},
+                    "parts": [
+                      {"part": "polyline", "when": {"value": "KNOWN"},
+                        "lines": [
+                          {"points": [
+                              {"setting": "$glassSticks.size", "times": -0.5, "plus": 16},
+                              0,
+                              {"setting": "$glassSticks.size", "times": 0.5, "plus": -16},
+                              0
+                            ]},
+                          {"points": [
+                              0,
+                              {"setting": "$glassSticks.size", "times": -0.5, "plus": 16},
+                              0,
+                              {"setting": "$glassSticks.size", "times": 0.5, "plus": -16}
+                            ]}
+                        ],
+                        "width": "$glassSticks.lineWidth", "color": "$glassSticks.lines"},
+                      {"part": "text", "show": "VALUE", "when": {"value": "MISSING"}, "align": "Center",
+                        "middle": true, "font": "$glassSticks.font",
+                        "size": {"setting": "$glassSticks.size", "times": 0.2}, "color": "$labelColor"},
+                      {"part": "stick", "side": "Right", "mode": "$sticks.mode",
+                        "reach": {"setting": "$glassSticks.size", "times": 0.5,
+                          "plus": [{"setting": "$glassSticks.dotSize", "times": -0.5}, -12]},
+                        "line": {"when": "$glassSticks.trail", "width": {"setting": "$glassSticks.lineWidth", "plus": 1},
+                          "color": {"color": "$accent", "opacity": 0.5}},
+                        "content": {"part": "group",
+                          "parts": [
+                            {"part": "ellipse", "when": "$glassSticks.glow", "align": "Center", "middle": true,
+                              "width": {"setting": "$glassSticks.dotSize", "times": 1.8},
+                              "height": {"setting": "$glassSticks.dotSize", "times": 1.8},
+                              "color": {"color": "$accent", "opacity": 0.25}},
+                            {"part": "ellipse", "align": "Center", "middle": true,
+                              "width": "$glassSticks.dotSize", "height": "$glassSticks.dotSize",
+                              "color": "$accent"}
+                          ]}}
+                    ]}
+                ],
+                "gap": 12},
+              {"part": "text", "show": "FIXED", "text": "THROTTLE · ROLL",
+                "when": {"all": ["$glassSticks.names", {"$sticks.mode": "Mode 1"}]}, "font": "$glassSticks.font",
+                "size": "$glassSticks.labelSize", "spacing": 0.05, "room": "$glassSticks.size",
+                "color": "$labelColor"},
+              {"part": "text", "show": "FIXED", "text": "PITCH · ROLL",
+                "when": {"all": ["$glassSticks.names", {"$sticks.mode": "Mode 2"}]}, "font": "$glassSticks.font",
+                "size": "$glassSticks.labelSize", "spacing": 0.05, "room": "$glassSticks.size",
+                "color": "$labelColor"},
+              {"part": "text", "show": "FIXED", "text": "THROTTLE · YAW",
+                "when": {"all": ["$glassSticks.names", {"$sticks.mode": "Mode 3"}]}, "font": "$glassSticks.font",
+                "size": "$glassSticks.labelSize", "spacing": 0.05, "room": "$glassSticks.size",
+                "color": "$labelColor"},
+              {"part": "text", "show": "FIXED", "text": "PITCH · YAW",
+                "when": {"all": ["$glassSticks.names", {"$sticks.mode": "Mode 4"}]}, "font": "$glassSticks.font",
+                "size": "$glassSticks.labelSize", "spacing": 0.05, "room": "$glassSticks.size",
+                "color": "$labelColor"}
+            ]}
+        ]}
     ]}
 }
