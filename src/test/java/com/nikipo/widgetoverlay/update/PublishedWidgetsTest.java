@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class PublishedWidgetsTest {
 
     private static final Path FOLDER = Path.of("widgets");
+    private static final Path BUILT_IN = Path.of("src", "main", "resources", "widgets");
 
     @TempDir
     private Path temporary;
@@ -45,6 +46,25 @@ class PublishedWidgetsTest {
                 assertEquals(widget.path(field), entry.path(field), id + ": " + field);
             }
             new WidgetLibrary(temporary).save(id, version, content);
+        }
+    }
+
+    /** Otherwise the next release would bring an old widget, and every new user would have to download the better one. */
+    @Test
+    void theAppBringsTheNewestVersionOfItsWidgets() throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        for (JsonNode entry : mapper.readTree(FOLDER.resolve("index.json").toFile()).path("widgets")) {
+            Path file = BUILT_IN.resolve(entry.path("id").asText() + ".json");
+            if (Files.exists(file)) {
+                JsonNode builtIn = mapper.readTree(file.toFile());
+                int published = entry.path("version").asInt();
+                assertTrue(builtIn.path("version").asInt() >= published,
+                        "Copy version " + published + " to " + file);
+                if (builtIn.path("version").asInt() == published) {
+                    assertEquals(mapper.readTree(FOLDER.resolve(entry.path("file").asText()).toFile()), builtIn,
+                            file + " differs from the published file with the same version");
+                }
+            }
         }
     }
 }

@@ -53,7 +53,8 @@ published as soon as it is merged.
 
    `name`, `format` and `kinds` are the same as in the file.
 5. Run `./gradlew test --tests '*PublishedWidgetsTest'`. It checks every entry and draws every widget.
-6. Copy a better version to `resources/widgets` too, so that the next release brings it.
+6. Copy a better version of a built-in widget to `resources/widgets/<id>.json` too, so that the next release brings it.
+   `PublishedWidgetsTest` fails if you forget it.
 
 ## Add a setting to a style
 
