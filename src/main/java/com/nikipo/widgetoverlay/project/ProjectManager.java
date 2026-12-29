@@ -2,6 +2,7 @@ package com.nikipo.widgetoverlay.project;
 
 import com.nikipo.widgetoverlay.media.VideoEngine;
 import com.nikipo.widgetoverlay.media.VideoInfo;
+import com.nikipo.widgetoverlay.overlay.model.LogSync;
 import com.nikipo.widgetoverlay.overlay.model.OverlayDocument;
 import com.nikipo.widgetoverlay.telemetry.parser.CsvMapping;
 import com.nikipo.widgetoverlay.telemetry.parser.ParserException;
@@ -55,7 +56,7 @@ public final class ProjectManager {
             project = new Project(file);
         } else {
             project.setVideoFile(file);
-            project.getOverlay().setSyncOffsetMs(0);
+            project.getOverlay().setSync(LogSync.NONE);
         }
         VideoInfo info = new VideoInfo(engine.getDuration());
         info.setRotationDegrees(engine.getRotationDegrees());
@@ -66,7 +67,7 @@ public final class ProjectManager {
     /** @param mapping the columns of a CSV file, null for other formats */
     public void loadTelemetry(Path file, CsvMapping mapping) throws IOException, ParserException {
         loadTelemetry(currentProject, file, mapping);
-        currentProject.getOverlay().setSyncOffsetMs(0);
+        currentProject.getOverlay().setSync(LogSync.NONE);
     }
 
     public void openProject(Path file) throws IOException, ParserException {
@@ -94,9 +95,10 @@ public final class ProjectManager {
     /** Version 1 counted the sync offset from the autopilot's boot, not from the start of the log. */
     private static void upgrade(Project project) {
         OverlayDocument overlay = project.getOverlay();
-        if (project.getVersion() < 2 && project.getTelemetry() != null && overlay.getSyncOffsetMs() != 0) {
-            overlay.setSyncOffsetMs(overlay.getSyncOffsetMs()
-                    - project.getTelemetry().getStartTimeUs() / 1000);
+        double offset = overlay.getSync().offsetSeconds();
+        if (project.getVersion() < 2 && project.getTelemetry() != null && offset != 0) {
+            overlay.setSync(overlay.getSync()
+                    .matching(offset - project.getTelemetry().getStartTimeUs() / 1_000_000.0, 0));
         }
         project.setVersion(Project.CURRENT_VERSION);
     }

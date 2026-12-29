@@ -16,4 +16,6 @@ Checked on 2026-12-25. Remove entries as they are fixed.
 - A `.tlog` whose ground station clock jumped during the recording can have a wrong length.
 - The guesses for CSV columns were made from the usual names of other programs, not from their real files.
 - The default range of the voltage widget (9.9 to 12.6 V) fits a 3S battery. The number of cells is not detected.
+- The times of **Takeoff**, **Landing**, **Starts moving** and **Throttle up** in **Sync** can be wrong by a second or more,
+  because they come from a quick change of height, speed and throttle. `.csv` logs have no **Throttle up**.
 - `BinParser` assumes that RSSI is a fraction from 0 to 1. The sample log has no RSSI, so this is unverified.

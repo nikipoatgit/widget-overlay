@@ -3,6 +3,7 @@ package com.nikipo.widgetoverlay.project;
 import com.nikipo.widgetoverlay.export.model.ExportSettings;
 import com.nikipo.widgetoverlay.export.model.VideoCodec;
 import com.nikipo.widgetoverlay.media.VideoInfo;
+import com.nikipo.widgetoverlay.overlay.model.LogSync;
 import com.nikipo.widgetoverlay.overlay.model.UnitSystem;
 import com.nikipo.widgetoverlay.overlay.model.WidgetInstance;
 import com.nikipo.widgetoverlay.telemetry.TelemetryCapability;
@@ -47,7 +48,8 @@ class ProjectStoreTest {
         widget.setProperty("size", 150.0);
         widget.setProperty("background", "#11223344");
         project.getOverlay().addTop(widget);
-        project.getOverlay().setSyncOffsetMs(438_000);
+        LogSync sync = new LogSync(438, 1.25);
+        project.getOverlay().setSync(sync);
         project.getOverlay().setUnitSystem(UnitSystem.IMPERIAL);
         project.getExport().setResolution(ExportSettings.Resolution.UHD);
         project.getExport().setCodec(VideoCodec.H265);
@@ -66,7 +68,7 @@ class ProjectStoreTest {
         assertTrue(loaded.getVideoInfo().isMuted());
         assertEquals(90, loaded.getVideoInfo().getRotationDegrees());
         assertEquals(120, loaded.getVideoInfo().getContrast());
-        assertEquals(438_000, loaded.getOverlay().getSyncOffsetMs());
+        assertEquals(sync, loaded.getOverlay().getSync());
         assertEquals(UnitSystem.IMPERIAL, loaded.getOverlay().getUnitSystem());
         assertEquals(ExportSettings.Resolution.UHD, loaded.getExport().getResolution());
         assertEquals(VideoCodec.H265, loaded.getExport().getCodec());
@@ -166,10 +168,11 @@ class ProjectStoreTest {
         ProjectStore.save(original, file);
 
         Project opened = ProjectStore.load(file);
-        opened.getOverlay().setSyncOffsetMs(1234);
+        LogSync sync = LogSync.NONE.matching(1.234, 0);
+        opened.getOverlay().setSync(sync);
         ProjectStore.saveChanges(opened);
 
-        assertEquals(1234, ProjectStore.load(file).getOverlay().getSyncOffsetMs());
+        assertEquals(sync, ProjectStore.load(file).getOverlay().getSync());
         assertEquals("flight video", ProjectStore.load(file).getName());
         try (var files = Files.list(directory)) {
             assertEquals(1, files.count(), "no second file");
@@ -199,17 +202,15 @@ class ProjectStoreTest {
 
     @Test
     void convertsTheSyncOffsetOfVersion1Projects() throws Exception {
-        Project project = new Project(null);
-        project.setVersion(1);
-        project.setTelemetryFile(Path.of("src/test/resources/logs/arduplane.bin").toAbsolutePath());
-        project.getOverlay().setSyncOffsetMs(440_077);
-        Path file = directory.resolve("old.json");
-        ProjectStore.save(project, file);
+        Path log = Path.of("src/test/resources/logs/arduplane.bin").toAbsolutePath();
+        Path file = Files.writeString(directory.resolve("old.json"), """
+                {"version": 1, "telemetryFile": "%s", "overlay": {"syncOffsetMs": 440077}}"""
+                .formatted(log.toString().replace('\\', '/')));
 
         ProjectManager.getInstance().openProject(file);
 
         // This log starts 438.077 s after boot.
-        assertEquals(2000, ProjectManager.getInstance().getCurrentProject().getOverlay().getSyncOffsetMs());
+        assertEquals(2, ProjectManager.getInstance().getCurrentProject().getOverlay().getSync().offsetSeconds(), 0.001);
     }
 
     @Test
@@ -238,7 +239,7 @@ class ProjectStoreTest {
         assertEquals(Project.CURRENT_VERSION, opened.getVersion());
         assertNull(opened.getCsvMapping());
         assertEquals(2, opened.getTelemetry().roll.size());
-        assertEquals(500, opened.getOverlay().getSyncOffsetMs());
+        assertEquals(new LogSync(0.5, 1), opened.getOverlay().getSync());
     }
 
     @Test

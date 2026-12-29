@@ -8,7 +8,7 @@ classDiagram
     ProjectManager --> VideoEngine : owns, opens and closes
     ProjectStore ..> Project : JSON save / load
     Project *-- VideoInfo : trim, mute, rotation, colour
-    Project *-- OverlayDocument : widgets, syncOffsetMs, unitSystem
+    Project *-- OverlayDocument : widgets, sync, unitSystem
     Project *-- ExportSettings
     Project --> Telemetry : not saved, parsed again on open
 ```
@@ -43,6 +43,7 @@ classDiagram
 - Style ids, property keys and the names of saved enum values are part of the format. Never rename them.
 - `csvMapping` holds the columns of a CSV log. It is null for other logs, and for projects from version 1.0, whose columns
   are guessed.
+- `overlay.sync` is a `LogSync`. Projects from version 1.0 have `syncOffsetMs` instead, which is still read.
 - Video and log are saved as absolute paths. If one is missing, opening fails with a message, and the project that is
   open stays open.
 - Files are written to a `.part` file first and then replaced in one step, so a crash cannot damage them.

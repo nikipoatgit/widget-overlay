@@ -26,7 +26,7 @@ public record WidgetType(TelemetryCapability capability, double x, double y,
     /** The value that belongs to a time of the video. */
     public Object sample(Telemetry telemetry, OverlayDocument overlay, double videoSeconds) {
         return sample(telemetry, telemetry.getStartTimeUs()
-                + Math.round(videoSeconds * 1_000_000) + overlay.getSyncOffsetMs() * 1000);
+                + Math.round(overlay.getSync().logSeconds(videoSeconds) * 1_000_000));
     }
 
     /** The style with this id, or the standard one if it is null or unknown. */

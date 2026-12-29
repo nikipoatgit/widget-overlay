@@ -1,9 +1,6 @@
 package com.nikipo.widgetoverlay.telemetry;
 
-import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.EnumSet;
-import java.util.List;
 
 public class Telemetry {
 
@@ -37,6 +34,9 @@ public class Telemetry {
 
     public final ContinuousTimeSeries<Float> windSpeed = new ContinuousTimeSeries<>(Interpolation.LINEAR);
     public final ContinuousTimeSeries<Float> windDirection = new ContinuousTimeSeries<>(Interpolation.ANGLE);
+
+    /** Percent. Only used to find events, so it is not a capability. */
+    public final ContinuousTimeSeries<Float> throttle = new ContinuousTimeSeries<>(Interpolation.LINEAR);
 
     public final DiscreteTimeSeries<Boolean> armed = new DiscreteTimeSeries<>();
     public final DiscreteTimeSeries<String> flightMode = new DiscreteTimeSeries<>();
@@ -81,28 +81,6 @@ public class Telemetry {
 
     public double getDurationSeconds() {
         return startTimeUs > endTimeUs ? 0 : (endTimeUs - startTimeUs) / 1_000_000.0;
-    }
-
-    /** Moments that are easy to recognise in a video, in time order. */
-    public List<TimedValue<String>> getEvents() {
-        List<TimedValue<String>> events = new ArrayList<>();
-        events.add(new TimedValue<>(getStartTimeUs(), "Log start"));
-        Boolean previousArmed = null;
-        for (TimedValue<Boolean> sample : armed.getBuffer()) {
-            if (sample.timeUs() > getStartTimeUs() && !sample.value().equals(previousArmed)) {
-                events.add(new TimedValue<>(sample.timeUs(), sample.value() ? "Armed" : "Disarmed"));
-            }
-            previousArmed = sample.value();
-        }
-        String previousMode = null;
-        for (TimedValue<String> sample : flightMode.getBuffer()) {
-            if (!sample.value().equals(previousMode)) {
-                events.add(new TimedValue<>(sample.timeUs(), "Mode " + sample.value()));
-                previousMode = sample.value();
-            }
-        }
-        events.sort(Comparator.comparingLong(TimedValue::timeUs));
-        return events;
     }
 
     public boolean hasCapability(TelemetryCapability capability) {

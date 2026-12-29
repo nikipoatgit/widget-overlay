@@ -1,5 +1,6 @@
 package com.nikipo.widgetoverlay.telemetry.parser;
 
+import com.nikipo.widgetoverlay.telemetry.FlightEvents;
 import com.nikipo.widgetoverlay.telemetry.Telemetry;
 import com.nikipo.widgetoverlay.telemetry.TimedValue;
 import org.junit.jupiter.api.BeforeAll;
@@ -87,8 +88,10 @@ class BinParserTest {
     void knowsWhenTheLogStartsAndWhatHappened() {
         assertEquals(438077661L, telemetry.getStartTimeUs());
         assertEquals(474.7, telemetry.getDurationSeconds(), 0.5);
-        assertEquals(List.of("Log start", "Mode FBWA", "Armed", "Mode RTL", "Mode FBWA"),
-                telemetry.getEvents().stream().map(TimedValue::value).toList());
+        assertEquals(
+                List.of("Log start", "Mode FBWA", "Armed", "Throttle up", "Starts moving", "Takeoff",
+                        "Landing", "Mode RTL", "Mode FBWA"),
+                FlightEvents.find(telemetry).stream().map(TimedValue::value).toList());
     }
 
     @Test
@@ -103,6 +106,14 @@ class BinParserTest {
                 .record(1, 0L, (short) 200).parse(directory).climbRate.latest());
         assertEquals(2f, new Log().format(1, "CTUN", "Qf", "TimeUS,CRt")
                 .record(1, 0L, 2f).parse(directory).climbRate.latest());
+    }
+
+    @Test
+    void readsTheThrottleOfPlanesAndCopters(@TempDir Path directory) throws Exception {
+        assertEquals(60f, new Log().format(1, "CTUN", "Qff", "TimeUS,ThO,CRt")
+                .record(1, 0L, 60f, 0f).parse(directory).throttle.latest());
+        assertEquals(60f, new Log().format(1, "CTUN", "Qfff", "TimeUS,ThI,ThO,CRt")
+                .record(1, 0L, 0.5f, 0.6f, 0f).parse(directory).throttle.latest(), 1e-4);
     }
 
     @Test

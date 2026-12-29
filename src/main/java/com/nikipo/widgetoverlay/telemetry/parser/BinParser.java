@@ -211,6 +211,11 @@ public class BinParser implements TelemetryParser {
                 t.add(CLIMB_RATE, t.climbRate, timeUs, climb);
                 Float vspd = asFloat(fields.get("VSpd"));
                 t.add(VERTICAL_SPEED, t.verticalSpeed, timeUs, vspd);
+                Float throttle = asFloat(fields.get("ThO"));
+                if (throttle != null) {
+                    // Copters log a fraction, together with the input "ThI". Planes log percent.
+                    t.throttle.add(timeUs, fields.containsKey("ThI") ? throttle * 100 : throttle);
+                }
             }
 
             case "ARSP" -> {

@@ -1,8 +1,7 @@
 package com.nikipo.widgetoverlay.overlay.model;
 
-import javafx.beans.property.LongProperty;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import javafx.beans.property.ObjectProperty;
-import javafx.beans.property.SimpleLongProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -13,8 +12,7 @@ import java.util.List;
 public final class OverlayDocument {
     /** Index zero is the front layer. */
     private final ObservableList<WidgetInstance> widgets = FXCollections.observableArrayList();
-    /** How far the telemetry is ahead when the video starts, counted from the start of the log. */
-    private final LongProperty syncOffsetMs = new SimpleLongProperty();
+    private final ObjectProperty<LogSync> sync = new SimpleObjectProperty<>(LogSync.NONE);
     private final ObjectProperty<UnitSystem> unitSystem = new SimpleObjectProperty<>(UnitSystem.METRIC);
 
     public ObservableList<WidgetInstance> getWidgets() { return widgets; }
@@ -22,9 +20,15 @@ public final class OverlayDocument {
 
     public void addTop(WidgetInstance widget) { widgets.addFirst(widget); }
 
-    public LongProperty syncOffsetMsProperty() { return syncOffsetMs; }
-    public long getSyncOffsetMs() { return syncOffsetMs.get(); }
-    public void setSyncOffsetMs(long value) { syncOffsetMs.set(value); }
+    public ObjectProperty<LogSync> syncProperty() { return sync; }
+    public LogSync getSync() { return sync.get(); }
+    public void setSync(LogSync value) { sync.set(value); }
+
+    /** Projects of version 1.0 could only move the log. */
+    @JsonProperty("syncOffsetMs")
+    private void setOldSyncOffset(long offsetMs) {
+        setSync(LogSync.NONE.matching(offsetMs / 1000.0, 0));
+    }
 
     public ObjectProperty<UnitSystem> unitSystemProperty() { return unitSystem; }
     public UnitSystem getUnitSystem() { return unitSystem.get(); }

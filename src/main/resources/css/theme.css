@@ -607,6 +607,20 @@
     -fx-padding: 12 12 0 4;
 }
 
+/* The video and the log below each other */
+.sync-bar {
+    -fx-background-color: -control-pressed;
+    -fx-background-radius: 4;
+}
+
+.sync-event {
+    -fx-background-color: -secondary-text;
+}
+
+.sync-now {
+    -fx-background-color: -text-color;
+}
+
 .widget-card {
     -fx-alignment: center-left;
 }

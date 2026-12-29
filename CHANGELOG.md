@@ -2,6 +2,12 @@
 
 What changed for users, the newest version first. [Releasing](docs/releasing.md) explains the version numbers.
 
+## Not released yet
+
+- The **Sync** tab shows how the video and the log lie on one time line, and the mouse wheel changes the offset
+- Takeoff, landing, the first movement and throttle up can be matched too, not only arming and flight modes
+- The log can run faster or slower than the video, for example for slow motion
+
 ## 1.0.0 (2026-12-25)
 
 The first version.

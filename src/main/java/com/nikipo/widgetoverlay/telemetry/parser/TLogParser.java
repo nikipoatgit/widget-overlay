@@ -169,6 +169,7 @@ public final class TLogParser implements TelemetryParser {
                 t.add(AIR_SPEED, t.airSpeed, timeUs, p.getFloat(0));
                 t.add(GROUND_SPEED, t.groundSpeed, timeUs, p.getFloat(4));
                 t.add(CLIMB_RATE, t.climbRate, timeUs, p.getFloat(12));
+                t.throttle.add(timeUs, (float) p.getShort(18));
             }
             case WIND -> {
                 t.add(WIND_DIRECTION, t.windDirection, timeUs, compass(p.getFloat(0)));

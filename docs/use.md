@@ -28,9 +28,20 @@ is wrong, and press **Open**. Only the time and one more value are required. The
 
 The log and the video rarely start at the same moment. Open the **Sync** tab:
 
-1. Pause the video where something recognisable happens, such as arming the motors.
+1. Pause the video where something recognisable happens, such as the takeoff.
 2. Choose the same moment in the list.
-3. Press **Match**. Correct the rest with **Fine adjustment**.
+3. Press **Match**.
+
+The two bars show how the video and the log lie on the same time line. The thick line is the moment you see now, and the
+thin one in the log is the moment chosen in the list. Three dots mean that the log ends before the video starts, or the
+other way round. The widgets then show the last or first value of the log.
+
+You can also enter the numbers yourself, or point at a field and turn the mouse wheel. Hold Shift for larger steps:
+
+- **Offset** is how far the log is when the video starts. With 30, the video starts 30 seconds after the log, and with
+  -30 it starts 30 seconds before it.
+- **Speed** makes the log run faster or slower than the video: 2 is twice as fast, and 0.25 fits a video in 4x slow
+  motion. The start of the video stays matched, so press **Match** again if you matched another moment.
 
 ## 4. Place the widgets
 

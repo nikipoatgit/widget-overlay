@@ -28,10 +28,10 @@ classDiagram
 
 Telemetry time is in **microseconds**, video time in **seconds**.
 
-> telemetry time = `getStartTimeUs()` + video time + `syncOffsetMs`
+> telemetry time = `getStartTimeUs()` + offset + video time x speed
 
-With an offset of 0, the log and the video file start together. `WidgetType.sample` does this calculation. Do not
-repeat it.
+Offset and speed are in `LogSync`. With `LogSync.NONE`, the log and the video file start together.
+`WidgetType.sample` does this calculation with `LogSync.logSeconds`. Do not repeat it.
 
 ## Values
 
@@ -43,7 +43,9 @@ repeat it.
   180, for roll and longitude.
 - `sample()` keeps a moving cursor. Samples must be added in the order of time, and a series must not be read by two
   threads.
-- `Telemetry.getEvents()` lists the changes of armed and flight mode for the sync panel, not every sample.
+- `FlightEvents` finds the moments for the sync panel: changes of armed and flight mode, and for each flight when the
+  throttle goes up, the aircraft moves, takes off and lands. `Telemetry.throttle` exists only for this and has no
+  capability.
 - `Telemetry.getRoute()` is the simplified path in metres that the map draws.
 
 ## Formats

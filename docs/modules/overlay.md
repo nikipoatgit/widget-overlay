@@ -92,12 +92,13 @@ classDiagram
     CommandStack o-- Command
 ```
 
-- Every change to the document goes through `CommandStack`, so that it can be undone. This includes the sync offset
+- Every change to the document goes through `CommandStack`, so that it can be undone. This includes the sync
   and the unit system.
 - Changes to the list and the selection refresh the canvas at once. Changed properties appear with the next tick of
   `TelemetrySynchronizer`. Undo and redo refresh canvas and inspector themselves.
 - `OverlayEditorView` takes the undo and redo keys before a text field can. It moves the focus to the canvas first, so
   that text still being typed is stored as its own step.
+- `LogTimeline` only shows the sync. The offset that `SyncPanel` shows is that of the trimmed video, as the bars are.
 - The document lives as long as the project, but every visit builds a new editor. Listen to the document only through
   weak listeners, and keep the listener itself in a field.
 - `InspectorPanel` groups the settings of a style by `Section`, and `PropertyRow` builds the control. A new setting needs

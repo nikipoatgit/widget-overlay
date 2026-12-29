@@ -28,6 +28,7 @@ fix it. Name tests after what should happen, such as `failedSavingKeepsTheOldFil
 | CSV columns | Open a `.csv` file. Change columns and units with the mouse and with the keyboard, cancel, and open it. Save, close and open the project: it must not ask again |
 | Style or widget | With a value, without one, flipped, turned, at 20 % and 500 %, on a bright and a dark video. Compare the editor with an export |
 | Editor | Drag, snap, undo and redo, delete, change the order of layers. Undo must restore exactly what was there |
+| Sync | Match an event, enter an offset and a speed, turn the mouse wheel over both, undo each. Move the video before and behind the log. Export, and compare a moment with the editor |
 | Video or sound | Seek to several places, play to the end, trim, mute. Try a phone video that is stored rotated |
 | Project file | Save, close, open. Open a project of the last release |
 | Export | One export with the graphics card and one with the processor. Check the length, sound at the end, and widgets against the editor |
