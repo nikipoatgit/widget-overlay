@@ -1,7 +1,7 @@
 package com.nikipo.widgetoverlay.overlay.style.json;
 
 import com.nikipo.widgetoverlay.overlay.style.AttitudeReading;
-import com.nikipo.widgetoverlay.overlay.style.AttitudeStyle;
+import com.nikipo.widgetoverlay.overlay.style.AttitudeDrawing;
 import com.nikipo.widgetoverlay.overlay.style.LevelColors;
 import com.nikipo.widgetoverlay.overlay.style.Limits;
 import com.nikipo.widgetoverlay.overlay.style.NumberReading;
@@ -95,9 +95,9 @@ final class StyleSettings {
             case "reading" -> without(entry, subject.reading().properties());
             case "attitude" -> {
                 needAttitude(entry);
-                List<StyleProperty<?>> all = new ArrayList<>(List.of(AttitudeStyle.LINE_WIDTH,
-                        AttitudeStyle.PITCH_RANGE, AttitudeStyle.PITCH_STEP, AttitudeStyle.PITCH_NUMBERS,
-                        AttitudeStyle.ROLL_SCALE));
+                List<StyleProperty<?>> all = new ArrayList<>(List.of(AttitudeDrawing.LINE_WIDTH,
+                        AttitudeDrawing.PITCH_RANGE, AttitudeDrawing.PITCH_STEP, AttitudeDrawing.PITCH_NUMBERS,
+                        AttitudeDrawing.ROLL_SCALE));
                 all.addAll(AttitudeReading.adjustments());
                 yield all;
             }

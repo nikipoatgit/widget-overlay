@@ -1,6 +1,6 @@
 package com.nikipo.widgetoverlay.overlay.style.json;
 
-import com.nikipo.widgetoverlay.overlay.style.AttitudeStyle;
+import com.nikipo.widgetoverlay.overlay.style.AttitudeDrawing;
 import com.nikipo.widgetoverlay.overlay.widget.StyleInput;
 
 import java.awt.Color;
@@ -25,7 +25,7 @@ final class AttitudeParts {
         ToDoubleFunction<StyleInput> reach = fields.number("reach");
         ToDoubleFunction<StyleInput> numberSize = fields.numberFrom(1, "numberSize");
         Function<StyleInput, Color> color = fields.color("color");
-        return (g, input) -> AttitudeStyle.paintPitchLines(g, input,
+        return (g, input) -> AttitudeDrawing.paintPitchLines(g, input,
                 height.applyAsDouble(input) / range.applyAsDouble(input), length.applyAsDouble(input),
                 gap.applyAsDouble(input), reach.applyAsDouble(input), numberSize.applyAsDouble(input),
                 color.apply(input));
@@ -38,7 +38,7 @@ final class AttitudeParts {
         int end = (int) fields.constant("end");
         Function<StyleInput, Color> color = fields.color("color");
         Function<StyleInput, Color> pointer = fields.color("pointer");
-        return (g, input) -> AttitudeStyle.paintRollScale(g, input, radius.applyAsDouble(input), end,
+        return (g, input) -> AttitudeDrawing.paintRollScale(g, input, radius.applyAsDouble(input), end,
                 color.apply(input), pointer.apply(input));
     }
 
@@ -47,12 +47,12 @@ final class AttitudeParts {
         ToDoubleFunction<StyleInput> width = fields.number("width");
         ToDoubleFunction<StyleInput> lineWidth = fields.number("lineWidth");
         Function<StyleInput, Color> color = fields.color("color");
-        return (g, input) -> AttitudeStyle.paintAircraft(g, width.applyAsDouble(input) / 2, color.apply(input),
+        return (g, input) -> AttitudeDrawing.paintAircraft(g, width.applyAsDouble(input) / 2, color.apply(input),
                 lineWidth.applyAsDouble(input));
     }
 
     static void needSettings(Fields fields) {
-        if (!fields.hasSetting(AttitudeStyle.PITCH_STEP.key())) {
+        if (!fields.hasSetting(AttitudeDrawing.PITCH_STEP.key())) {
             throw fields.error("needs the settings of the group \"attitude\"");
         }
     }

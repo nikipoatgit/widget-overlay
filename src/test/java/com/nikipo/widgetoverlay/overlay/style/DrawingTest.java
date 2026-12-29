@@ -42,33 +42,4 @@ class DrawingTest {
         }
         assertNotEquals(0, usual.getRGB(12, 5));
     }
-
-    @Test
-    void valueAndUnitStayInOrderWhenFlipped() {
-        BufferedImage[] images = new BufferedImage[2];
-        for (int i = 0; i < 2; i++) {
-            images[i] = new BufferedImage(200, 60, BufferedImage.TYPE_INT_ARGB);
-            Graphics2D g = images[i].createGraphics();
-            if (i == 1) {
-                g.translate(200, 0);
-                g.scale(-1, 1);
-            }
-            Lettering.modern(40).drawWithUnit(g, "7", 10, 50, Color.WHITE, Lettering.modern(20), "m", 5, Color.RED);
-            g.dispose();
-        }
-        assertTrue(firstColumn(images[0], Color.WHITE) < firstColumn(images[0], Color.RED));
-        assertTrue(firstColumn(images[1], Color.WHITE) < firstColumn(images[1], Color.RED));
-        assertTrue(firstColumn(images[1], Color.WHITE) > 100, "still on the left");
-    }
-
-    private static int firstColumn(BufferedImage image, Color color) {
-        for (int x = 0; x < image.getWidth(); x++) {
-            for (int y = 0; y < image.getHeight(); y++) {
-                if (image.getRGB(x, y) == color.getRGB()) {
-                    return x;
-                }
-            }
-        }
-        return fail("not drawn");
-    }
 }

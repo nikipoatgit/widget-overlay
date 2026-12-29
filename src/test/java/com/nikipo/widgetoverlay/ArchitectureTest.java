@@ -33,7 +33,7 @@ class ArchitectureTest {
                 .layer("export.model").definedBy(BASE + ".export.model")
                 .layer("project").definedBy(BASE + ".project")
                 .layer("overlay").definedBy(BASE + ".overlay")
-                .layer("style families").definedBy(BASE + ".overlay.style.*")
+                .layer("widget files").definedBy(BASE + ".overlay.style.json")
                 .layer("style").definedBy(BASE + ".overlay.style")
                 .layer("widget").definedBy(BASE + ".overlay.widget")
                 .layer("overlay.model").definedBy(BASE + ".overlay.model")
@@ -50,16 +50,11 @@ class ArchitectureTest {
                 .whereLayer("export").mayOnlyBeAccessedByLayers("start", "ui.page")
                 .whereLayer("project").mayOnlyBeAccessedByLayers("ui", "ui.page", "editor", "export")
                 .whereLayer("overlay").mayOnlyBeAccessedByLayers("editor", "export")
-                .whereLayer("style families").mayOnlyBeAccessedByLayers("overlay")
-                .whereLayer("style").mayOnlyBeAccessedByLayers("overlay", "style families")
+                .whereLayer("widget files").mayOnlyBeAccessedByLayers("overlay")
+                .whereLayer("style").mayOnlyBeAccessedByLayers("overlay", "widget files")
                 .whereLayer("settings").mayOnlyBeAccessedByLayers("ui", "ui.page", "ui.control", "editor")
                 .whereLayer("update").mayOnlyBeAccessedByLayers("ui")
                 .whereLayer("update").mayOnlyAccessLayers("widget", "util")
                 .check(classes);
-    }
-
-    @Test
-    void styleFamiliesDoNotUseEachOther() {
-        slices().matching(BASE + ".overlay.style.(*)").should().notDependOnEachOther().check(classes);
     }
 }

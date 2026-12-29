@@ -1,10 +1,8 @@
 package com.nikipo.widgetoverlay.overlay.style;
 
-import com.nikipo.widgetoverlay.overlay.widget.Section;
 import com.nikipo.widgetoverlay.overlay.widget.StyleCategory;
 import com.nikipo.widgetoverlay.overlay.widget.StyleInput;
 import com.nikipo.widgetoverlay.overlay.widget.StyleProperty;
-import com.nikipo.widgetoverlay.overlay.widget.StyleProperty.FlagProperty;
 import com.nikipo.widgetoverlay.overlay.widget.WidgetStyle;
 
 import java.awt.Graphics2D;
@@ -20,8 +18,6 @@ public abstract class BaseStyle implements WidgetStyle {
 
     /** These styles are older than the prefixes, and projects were saved with their plain keys. */
     private static final Set<String> WITHOUT_PREFIX = Set.of("text", "horizon");
-
-    public static final FlagProperty SHOW_LABEL = new FlagProperty("showLabel", "Show label", true, Section.CONTENT);
 
     private final StyleCategory category;
     private final String id;

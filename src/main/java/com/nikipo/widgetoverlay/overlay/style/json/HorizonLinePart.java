@@ -1,7 +1,7 @@
 package com.nikipo.widgetoverlay.overlay.style.json;
 
 import com.nikipo.widgetoverlay.overlay.style.AttitudeReading;
-import com.nikipo.widgetoverlay.overlay.style.AttitudeStyle;
+import com.nikipo.widgetoverlay.overlay.style.AttitudeDrawing;
 import com.nikipo.widgetoverlay.overlay.widget.Attitude;
 import com.nikipo.widgetoverlay.overlay.widget.StyleInput;
 
@@ -80,7 +80,7 @@ final class HorizonLinePart implements Part {
         double unitsPerDegree = height.applyAsDouble(input) / range.applyAsDouble(input);
         double farthest = hold.applyAsDouble(input) / unitsPerDegree;
         double pitch = Math.max(-farthest, Math.min(farthest, attitude.pitch()));
-        AffineTransform horizon = AttitudeStyle.horizon(new Attitude(attitude.roll(), pitch), unitsPerDegree);
+        AffineTransform horizon = AttitudeDrawing.horizon(new Attitude(attitude.roll(), pitch), unitsPerDegree);
         double empty = gap.applyAsDouble(input);
         double a = reachX.applyAsDouble(input);
         double b = reachY.applyAsDouble(input);
@@ -97,7 +97,7 @@ final class HorizonLinePart implements Part {
                 own.draw(new Line2D.Double(-ends[0], 0, ends[1], 0));
             }
             for (int side = 0; side < 2 && !whole; side++) {
-                double end = balanced ? AttitudeStyle.balanced(ends[side], ends[1 - side]) : ends[side];
+                double end = balanced ? AttitudeDrawing.balanced(ends[side], ends[1 - side]) : ends[side];
                 paintSide(own, input, 2 * side - 1, empty, end);
             }
         } else if (away != null) {

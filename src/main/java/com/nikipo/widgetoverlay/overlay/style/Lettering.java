@@ -93,16 +93,6 @@ public record Lettering(Font font, double tracking) {
         part.dispose();
     }
 
-    /** Draws a value and the unit behind it, which stay in this order when the widget is flipped. */
-    public void drawWithUnit(Graphics2D g, String text, double x, double baseline, Color color,
-                             Lettering unitFont, String unit, double gap, Color unitColor) {
-        double unitX = x + width(text) + gap;
-        Graphics2D part = Drawing.unflipped(g, x, unit.isEmpty() ? width(text) : unitX + unitFont.width(unit) - x);
-        draw(part, text, x, baseline, color);
-        unitFont.draw(part, unit, unitX, baseline, unitColor);
-        part.dispose();
-    }
-
     /** Draws the text with its middle at a point. */
     public void drawCentered(Graphics2D g, String text, double x, double y, Color color) {
         draw(g, text, x - width(text) / 2, y + capitalHeight() / 2, color);

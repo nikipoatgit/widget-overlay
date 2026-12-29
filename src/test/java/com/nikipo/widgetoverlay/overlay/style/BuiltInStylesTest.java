@@ -38,7 +38,7 @@ import java.util.stream.IntStream;
 import static org.junit.jupiter.api.Assertions.*;
 
 /** Rules that every style of every category must follow. */
-class StyleFamilyTest {
+class BuiltInStylesTest {
 
     private static final Telemetry ROUTE = circle();
 
@@ -209,8 +209,11 @@ class StyleFamilyTest {
     @Test
     void picturesOfDirectionsCannotBeFlipped() {
         List<WidgetStyle> styles = new ArrayList<>(registry.get(TelemetryCapability.MAP).styles());
+        // All others show roll and pitch as text, or as a dot in a target.
+        Set<String> texts = Set.of("arcText", "classicText", "hudText", "icon", "launchRow", "minimal", "racingBall",
+                "racingText", "readout", "text");
         registry.get(TelemetryCapability.ROLL_PITCH).styles().stream()
-                .filter(AttitudeStyle.class::isInstance).forEach(styles::add);
+                .filter(style -> !texts.contains(style.id())).forEach(styles::add);
         for (WidgetStyle style : styles) {
             assertFalse(style.applies(WidgetStyle.FLIPPED, input(null, Map.of())), style.id());
         }
@@ -230,7 +233,7 @@ class StyleFamilyTest {
     void pitchNumbersStayWhenTheWidgetIsRotated() {
         Set<String> missing = new TreeSet<>();
         for (WidgetStyle style : registry.get(TelemetryCapability.ROLL_PITCH).styles()) {
-            if (style.properties().contains(AttitudeStyle.PITCH_NUMBERS) && pitchNumbersShow(style, 0)) {
+            if (style.properties().contains(AttitudeDrawing.PITCH_NUMBERS) && pitchNumbersShow(style, 0)) {
                 for (double rotation : new double[]{90, 180}) {
                     if (!pitchNumbersShow(style, rotation)) {
                         missing.add(style.id() + " " + rotation);

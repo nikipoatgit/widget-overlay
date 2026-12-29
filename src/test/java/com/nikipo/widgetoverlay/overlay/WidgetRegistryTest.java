@@ -1,5 +1,15 @@
 package com.nikipo.widgetoverlay.overlay;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import java.util.stream.Stream;
+import java.util.Set;
+import java.util.HashSet;
+import java.nio.file.Path;
+import java.nio.file.Files;
+import java.io.IOException;
+import com.nikipo.widgetoverlay.overlay.widget.StyleCategory;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.nikipo.widgetoverlay.overlay.widget.Attitude;
 import com.nikipo.widgetoverlay.telemetry.Home;
 import com.nikipo.widgetoverlay.telemetry.Telemetry;
@@ -47,5 +57,31 @@ class WidgetRegistryTest {
         assertEquals("RTK FIXED", registry.get(TelemetryCapability.GPS).sample(telemetry, 0));
         // One degree of longitude at the equator is about 111.2 km.
         assertEquals(111_195, (double) registry.get(TelemetryCapability.HOME).sample(telemetry, 0), 1);
+    }
+
+    @Test
+    void theGalleryShowsEveryWidgetFileForAllItsKinds() throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        JsonNode gallery = mapper.readTree(Path.of("src", "main", "resources", "gallery.json").toFile()).path("kinds");
+        try (Stream<Path> files = Files.list(Path.of("src", "main", "resources", "widgets"))) {
+            for (Path file : files.toList()) {
+                JsonNode widget = mapper.readTree(file.toFile());
+                Set<String> shown = new HashSet<>();
+                gallery.fields().forEachRemaining(kind -> kind.getValue().forEach(id -> {
+                    if (id.equals(widget.path("id"))) {
+                        assertTrue(shown.add(kind.getKey()), id + " is twice in " + kind.getKey());
+                    }
+                }));
+                Set<String> suited = new HashSet<>();
+                widget.path("kinds").forEach(kind -> suited.add(kind.asText()));
+                assertEquals(suited, shown, file.toString());
+            }
+        }
+    }
+
+    @Test
+    void someWidgetsStartWithAnotherStyleOfACategory() {
+        assertEquals("hudTape", registry.get(TelemetryCapability.GROUND_SPEED).firstStyle(StyleCategory.HUD).id());
+        assertEquals("hudBracket", registry.get(TelemetryCapability.WIND_SPEED).firstStyle(StyleCategory.HUD).id());
     }
 }

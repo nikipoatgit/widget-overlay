@@ -22,7 +22,7 @@ import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Damaged files. {@link JsonStyleTest} tests what correct files look like. */
+/** Damaged files. */
 @Timeout(60)
 class StyleFileTest {
 

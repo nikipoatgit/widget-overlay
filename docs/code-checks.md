@@ -12,8 +12,8 @@ or SonarQube.
 
 ## ArchUnit
 
-`ArchitectureTest` allows each package to be used only by those above it, forbids circles, and keeps the style families
-apart. [Architecture](architecture.md#packages) shows it as a picture.
+`ArchitectureTest` allows each package to be used only by those above it, and forbids circles.
+[Architecture](architecture.md#packages) shows it as a picture.
 
 Run it alone: `./gradlew test --tests '*ArchitectureTest'`
 

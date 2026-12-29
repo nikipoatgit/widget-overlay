@@ -8,7 +8,7 @@ Each recipe ends with the tests that prove it works.
    other helpers there.
 2. Choose the place where a pilot would look for it.
 
-It gets a style in every category without extra work. Tests: `WidgetRegistryTest`, `StyleFamilyTest`.
+It gets a style in every category without extra work. Tests: `WidgetRegistryTest`, `BuiltInStylesTest`.
 
 ## Read a new value
 
@@ -25,14 +25,22 @@ Tests: extend the test of each parser you changed.
 
 ## Add a style
 
-1. Extend `BaseStyle`, or `TextStyle`, `MapStyle` or `AttitudeStyle`, in the package of its category. Begin the name with
-   the category, such as `GlassRingStyle`.
-2. Give it an id that will never change. Create keys that only this style has with `key(ID, "name")`.
-3. Return it from the family of the category, at the position it should have in the gallery.
+A style is one JSON file. Java is only needed for a new kind of part.
+
+1. Copy the most similar file in `resources/widgets` and give it a new `id`, which will never change and is also the name
+   of the file. Begin it with the category, such as `glassRing`. Set `version` to 1.
+2. Change `name`, `kinds`, `settings` and `content`. Keys that only this style has begin with its id: `glassRing.width`.
+   `Parts` lists what `content` may use, and the comment of each part explains its fields. The app names the field if
+   there is a mistake.
+3. Add the id to `resources/gallery.json` for each of its kinds, at the position it should have in the gallery.
 4. Look at it with a normal value, without a value, flipped, very small, very large, and half see-through.
 
-Tests: `StyleFamilyTest` finds the style by itself. It checks missing values and extreme settings, and that every setting
-changes the picture.
+Tests: `BuiltInStylesTest` finds the style by itself. It checks missing values and extreme settings, and that every setting
+changes the picture. `WidgetRegistryTest` compares `gallery.json` with the files.
+
+For a new part, implement `Part` in `overlay.style.json` and add a line to `Parts`. Older apps cannot show a downloaded
+widget that uses it. So raise `StyleFile.FORMAT` with the release that brings the part, and write the new number as
+`format` in the files that use it. Older apps then skip them.
 
 ## Publish a widget
 
@@ -58,8 +66,8 @@ published as soon as it is merged.
 
 ## Add a setting to a style
 
-Create a `StyleProperty` with a `Section`, return it from `contentProperties`, and read it with `StyleInput.get`. The
-inspector shows it by itself. Hide it in `contentApplies` while it has no effect.
+Add it to `settings` in the file and use it in `content` with `$` and its key. The inspector shows it by itself. Hide it
+with `applies` while it has no effect.
 
 ## Save something new in the project
 

@@ -1,10 +1,11 @@
 package com.nikipo.widgetoverlay.overlay.style;
 
+import static org.junit.jupiter.api.Assertions.fail;
+import com.nikipo.widgetoverlay.overlay.widget.WidgetStyle;
 import com.nikipo.widgetoverlay.overlay.model.UnitSystem;
 import com.nikipo.widgetoverlay.overlay.WidgetRegistry;
 import com.nikipo.widgetoverlay.overlay.widget.Attitude;
 import com.nikipo.widgetoverlay.overlay.widget.MapPosition;
-import com.nikipo.widgetoverlay.overlay.widget.StyleCategory;
 import com.nikipo.widgetoverlay.overlay.widget.StyleInput;
 import com.nikipo.widgetoverlay.overlay.widget.WidgetRenderer;
 import com.nikipo.widgetoverlay.telemetry.Route;
@@ -49,7 +50,7 @@ class DrawingDirectionTest {
     void mapShowsTheFlownPathWithNorthUp() {
         Map<String, Object> plain = Map.of("shadow", 0, "route.wholePath", false, "map.start", false,
                 "accent", "#ff0000ff", "map.dot", "#0000ffff");
-        MapStyle style = new MapStyle(StyleCategory.MINIMAL, "route", "Route", MapLook.wholeFlight(PanelLook.none()));
+        WidgetStyle style = new WidgetRegistry().get(TelemetryCapability.MAP).style("route");
         BufferedImage start = WidgetRenderer.render(style, input(mapPosition(1), plain), 1920, 1080);
         BufferedImage end = WidgetRenderer.render(style, input(mapPosition(3), plain), 1920, 1080);
         int middle = start.getWidth() / 2;
@@ -60,6 +61,29 @@ class DrawingDirectionTest {
         assertEquals(Color.RED.getRGB(), end.getRGB(middle, left), "then east along the top");
         assertEquals(Color.BLUE.getRGB(), start.getRGB(left, right), "started at the lower left");
         assertEquals(Color.BLUE.getRGB(), end.getRGB(right, left), "ended at the upper right");
+    }
+
+    @Test
+    void valueAndUnitStayInOrderWhenFlipped() {
+        WidgetStyle style = new WidgetRegistry().get(TelemetryCapability.GROUND_SPEED).style("cockpitStrip");
+        for (boolean flipped : new boolean[]{false, true}) {
+            BufferedImage image = WidgetRenderer.render(style, input(7.0, Map.of("flipped", flipped, "shadow", 0,
+                    "showLabel", false, "cockpitStrip.marks", false, "size", 400, "textColor", "#ff0000ff",
+                    "labelColor", "#0000ffff")), 1920, 1080);
+
+            assertTrue(firstColumn(image, Color.RED) < firstColumn(image, Color.BLUE), "flipped: " + flipped);
+        }
+    }
+
+    private static int firstColumn(BufferedImage image, Color color) {
+        for (int x = 0; x < image.getWidth(); x++) {
+            for (int y = 0; y < image.getHeight(); y++) {
+                if (image.getRGB(x, y) == color.getRGB()) {
+                    return x;
+                }
+            }
+        }
+        return fail("not drawn");
     }
 
     /** Whether the horizon shows sky at a distance from the middle, without any lines that could be in the way. */

@@ -2,7 +2,6 @@ package com.nikipo.widgetoverlay.overlay.style.json;
 
 import com.nikipo.widgetoverlay.overlay.style.BaseStyle;
 import com.nikipo.widgetoverlay.overlay.style.PanelLook;
-import com.nikipo.widgetoverlay.overlay.style.Subject;
 import com.nikipo.widgetoverlay.overlay.widget.StyleCategory;
 import com.nikipo.widgetoverlay.overlay.widget.StyleInput;
 import com.nikipo.widgetoverlay.overlay.widget.StyleProperty;
@@ -21,8 +20,6 @@ final class JsonStyle extends BaseStyle {
 
     private static final double LARGEST = 10_000;
 
-    /** What it was made for, so that tests can make the same style in another way. */
-    final Subject subject;
     private final Function<StyleInput, Color> panelTint;
     private final double belowPanel;
     private final ToDoubleFunction<StyleInput> panelSlant;
@@ -44,7 +41,7 @@ final class JsonStyle extends BaseStyle {
      */
     JsonStyle(StyleCategory category, String id, String name, PanelLook look, Function<StyleInput, Color> panelTint,
               double belowPanel, ToDoubleFunction<StyleInput> panelSlant, ArcBand panelArc, boolean flips,
-              PanelOutline outline, Subject subject,
+              PanelOutline outline,
               List<StyleProperty<?>> settings, Map<String, Predicate<StyleInput>> conditions,
               Part content) {
         super(category, id, name, look);
@@ -54,7 +51,6 @@ final class JsonStyle extends BaseStyle {
         this.panelArc = panelArc;
         this.flips = flips;
         this.outline = outline;
-        this.subject = subject;
         this.settings = settings;
         this.conditions = conditions;
         this.content = content;

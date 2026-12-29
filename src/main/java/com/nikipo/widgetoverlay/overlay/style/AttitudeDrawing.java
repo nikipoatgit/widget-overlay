@@ -2,9 +2,7 @@ package com.nikipo.widgetoverlay.overlay.style;
 
 import com.nikipo.widgetoverlay.overlay.widget.Attitude;
 import com.nikipo.widgetoverlay.overlay.widget.Section;
-import com.nikipo.widgetoverlay.overlay.widget.StyleCategory;
 import com.nikipo.widgetoverlay.overlay.widget.StyleInput;
-import com.nikipo.widgetoverlay.overlay.widget.StyleProperty;
 import com.nikipo.widgetoverlay.overlay.widget.StyleProperty.FlagProperty;
 import com.nikipo.widgetoverlay.overlay.widget.StyleProperty.NumberProperty;
 
@@ -15,11 +13,9 @@ import java.awt.geom.Ellipse2D;
 import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 import java.awt.geom.Point2D;
-import java.util.ArrayList;
-import java.util.List;
 
 /** The parts that graphical roll and pitch styles have in common. */
-public abstract class AttitudeStyle extends BaseStyle {
+public final class AttitudeDrawing {
 
     public static final NumberProperty LINE_WIDTH =
             new NumberProperty("lineWidth", "Line width", 3.0, 1, 12, 1, Section.DETAILS);
@@ -33,25 +29,8 @@ public abstract class AttitudeStyle extends BaseStyle {
 
     private static final int[] ROLL_MARKS = {-60, -45, -30, -20, -10, 0, 10, 20, 30, 45, 60};
 
-    public AttitudeStyle(StyleCategory category, String id, String name, PanelLook look) {
-        super(category, id, name, look);
+    private AttitudeDrawing() {
     }
-
-    @Override
-    protected final boolean canFlip() {
-        return false;
-    }
-
-    /** What the subclass offers, followed by the settings all attitude styles share. */
-    @Override
-    protected final List<StyleProperty<?>> contentProperties() {
-        List<StyleProperty<?>> all = new ArrayList<>(styleProperties());
-        all.addAll(List.of(LINE_WIDTH, PITCH_RANGE, PITCH_STEP, PITCH_NUMBERS, ROLL_SCALE));
-        all.addAll(AttitudeReading.adjustments());
-        return all;
-    }
-
-    protected abstract List<StyleProperty<?>> styleProperties();
 
     /** Without a value the aircraft is drawn level. */
     public static Attitude attitude(StyleInput input) {
@@ -162,11 +141,5 @@ public abstract class AttitudeStyle extends BaseStyle {
         }
         g.setColor(color);
         g.fill(new Ellipse2D.Double(-width, -width, 2 * width, 2 * width));
-    }
-
-    protected static void paintMissingValue(Graphics2D g, StyleInput input, double y, Color color) {
-        if (AttitudeReading.attitude(input) == null) {
-            Lettering.modern(48).drawCentered(g, Reading.MISSING, 0, y, color);
-        }
     }
 }

@@ -27,7 +27,6 @@ public final class Drawing {
     static final ColorProperty LABEL_COLOR = new ColorProperty("labelColor", "Label text", "#ffffffb8", Section.COLORS);
     public static final ColorProperty TRACK = new ColorProperty("track", "Unfilled part", "#ffffff40", Section.COLORS);
 
-    static final String PANEL = "#0f172a99";
     public static final String GOOD = "#34d399ff";
     public static final String WARNING = "#fbbf24ff";
     public static final String BAD = "#f87171ff";

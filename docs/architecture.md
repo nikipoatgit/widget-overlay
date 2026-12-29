@@ -29,8 +29,8 @@ flowchart TD
     export --> project["project<br>project data and project file"]
     editor --> overlay["overlay<br>list of all widgets, painter"]
     export --> overlay
-    overlay --> families["overlay.style.glass, .hud, ...<br>one package per category"]
-    families --> shared["overlay.style<br>what styles share"]
+    overlay --> files["overlay.style.json<br>reads and draws widget files"]
+    files --> shared["overlay.style<br>what styles share"]
     shared --> widget["overlay.widget<br>what a widget and a style are, renderer"]
     widget --> model["overlay.model<br>saved widgets"]
     project --> model

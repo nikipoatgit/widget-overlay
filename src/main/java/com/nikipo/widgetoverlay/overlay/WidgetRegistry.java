@@ -9,21 +9,10 @@ import com.nikipo.widgetoverlay.overlay.style.NumberReading;
 import com.nikipo.widgetoverlay.overlay.style.PositionReading;
 import com.nikipo.widgetoverlay.overlay.style.StatusReading;
 import com.nikipo.widgetoverlay.overlay.style.StatusReading.Level;
-import com.nikipo.widgetoverlay.overlay.style.StyleFamily;
 import com.nikipo.widgetoverlay.overlay.style.Subject;
 import com.nikipo.widgetoverlay.overlay.style.Subject.Kind;
-import com.nikipo.widgetoverlay.overlay.style.arc.ArcFamily;
-import com.nikipo.widgetoverlay.overlay.style.broadcast.BroadcastFamily;
-import com.nikipo.widgetoverlay.overlay.style.cards.CardsFamily;
-import com.nikipo.widgetoverlay.overlay.style.classic.ClassicFamily;
-import com.nikipo.widgetoverlay.overlay.style.cockpit.CockpitFamily;
-import com.nikipo.widgetoverlay.overlay.style.glass.GlassFamily;
-import com.nikipo.widgetoverlay.overlay.style.hud.HudFamily;
 import com.nikipo.widgetoverlay.overlay.style.json.JsonStyles;
 import com.nikipo.widgetoverlay.overlay.style.json.StyleFile;
-import com.nikipo.widgetoverlay.overlay.style.launch.LaunchFamily;
-import com.nikipo.widgetoverlay.overlay.style.minimal.MinimalFamily;
-import com.nikipo.widgetoverlay.overlay.style.racing.RacingFamily;
 import com.nikipo.widgetoverlay.overlay.widget.Attitude;
 import com.nikipo.widgetoverlay.overlay.widget.MapPosition;
 import com.nikipo.widgetoverlay.overlay.widget.Position;
@@ -67,11 +56,6 @@ public final class WidgetRegistry {
     private static final double UPPER = 0.2;
     private static final double CLIMB_Y = 0.26;
     private static final double LOWER = 0.8;
-
-    /** One for each category, in the order of the gallery. */
-    private static final List<StyleFamily> FAMILIES = List.of(new GlassFamily(), new MinimalFamily(), new ArcFamily(),
-            new CardsFamily(), new LaunchFamily(), new BroadcastFamily(), new RacingFamily(), new CockpitFamily(),
-            new ClassicFamily(), new HudFamily());
 
     /** In the order of the widget tray. */
     private static final List<BuiltIn> BUILT_IN = List.of(
@@ -163,13 +147,6 @@ public final class WidgetRegistry {
         return List.copyOf(styles);
     }
 
-    /** The version of the style that comes with the app, or 0 if there is none with this id. */
-    static int builtInVersion(String id) {
-        boolean exists = BUILT_IN.stream().flatMap(widget -> widget.type().styles().stream())
-                .anyMatch(style -> style.id().equals(id));
-        return exists ? Math.max(1, JsonStyles.version(id)) : 0;
-    }
-
     /** Draws a widget file for everything it suits. */
     static void tryOut(StyleFile file) {
         for (BuiltIn widget : BUILT_IN) {
@@ -221,10 +198,7 @@ public final class WidgetRegistry {
 
     private static BuiltIn widget(TelemetryCapability capability, double x, double y,
                                   BiFunction<Telemetry, Long, Object> sampler, Subject subject) {
-        return new BuiltIn(new WidgetType(capability, x, y, sampler,
-                FAMILIES.stream().flatMap(family -> family.styles(subject).stream())
-                        // Styles that already have a widget file are drawn from it.
-                        .map(style -> JsonStyles.find(style.id(), subject).orElse(style)).toList()),
+        return new BuiltIn(new WidgetType(capability, x, y, sampler, JsonStyles.of(capability, subject)),
                 subject);
     }
 

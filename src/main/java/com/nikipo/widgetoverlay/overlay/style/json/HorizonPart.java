@@ -1,7 +1,7 @@
 package com.nikipo.widgetoverlay.overlay.style.json;
 
 import com.nikipo.widgetoverlay.overlay.style.AttitudeReading;
-import com.nikipo.widgetoverlay.overlay.style.AttitudeStyle;
+import com.nikipo.widgetoverlay.overlay.style.AttitudeDrawing;
 import com.nikipo.widgetoverlay.overlay.style.Drawing;
 import com.nikipo.widgetoverlay.overlay.widget.Attitude;
 import com.nikipo.widgetoverlay.overlay.widget.StyleInput;
@@ -99,7 +99,7 @@ final class HorizonPart implements Part {
         }
         double unitsPerDegree = height.applyAsDouble(input) / range.applyAsDouble(input);
         if (cut) {
-            paintWindow(g, input, window, AttitudeStyle.horizon(attitude, unitsPerDegree));
+            paintWindow(g, input, window, AttitudeDrawing.horizon(attitude, unitsPerDegree));
         } else {
             paintDisc(g, input, attitude.roll(), attitude.pitch() * unitsPerDegree);
         }

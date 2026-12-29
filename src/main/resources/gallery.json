@@ -1,0 +1,81 @@
+{
+  "kinds": {
+    "ATTITUDE": [
+      "glassHorizon", "glassTilt", "text", "minimalHorizon", "minimalCircle", "minimal", "icon", "arcHorizon",
+      "arcLean", "arcText", "cardHorizon", "cardAircraft", "launchAttitude", "launchTilt", "launchRow",
+      "broadcastHorizon", "broadcastBank", "racingLean", "racingBall", "racingText", "cockpitDisplay", "horizon",
+      "readout", "classicBall", "classicHorizon", "classicText", "hud", "hudHorizon", "hudText"
+    ],
+    "NUMBER": [
+      "text", "glassCapsule", "minimalFigure", "minimal", "icon", "arcBadge", "arcBracket", "arcText",
+      "cardValue", "cardBadge", "launchRow", "launchBand", "broadcastStrip", "broadcastTile", "racingText",
+      "racingBlade", "cockpitData", "readout", "classicCounter", "classicText", "hudBracket", "hudGoggles",
+      "hudText"
+    ],
+    "RANGE": [
+      "glassLevel", "text", "glassRing", "glassCapsule", "minimalFigure", "bar", "minimalColumn", "minimalRuler",
+      "minimal", "icon", "gauge", "arcSide", "arcDome", "arcText", "cardRange", "cardBadge", "cardScale",
+      "cardFill", "cardValue", "launchDial", "launchBand", "launchTimeline", "launchRow", "broadcastLowerThird",
+      "broadcastTower", "broadcastScale", "broadcastTile", "broadcastStrip", "racingTach", "racingBar",
+      "racingBlade", "racingText", "tape", "cockpitDrum", "cockpitColumn", "cockpitStrip", "cockpitData",
+      "readout", "classicDial", "classicLight", "classicHalf", "classicCorner", "classicText", "hudTape",
+      "hudGoggles", "hudBracket", "hudDial", "hudText"
+    ],
+    "CLIMB": [
+      "glassClimb", "text", "glassCapsule", "bar", "minimalColumn", "minimalFigure", "minimal", "icon",
+      "arcClimb", "arcSide", "gauge", "arcText", "cardClimb", "cardBadge", "cardScale", "cardValue", "launchDial",
+      "launchTimeline", "launchBand", "launchRow", "broadcastClimb", "broadcastScale", "broadcastTile",
+      "broadcastStrip", "racingChevrons", "racingBar", "racingText", "cockpitVsi", "climb", "cockpitData",
+      "readout", "classicClimb", "classicVario", "classicText", "hudClimb", "hudGoggles", "hudBracket"
+    ],
+    "BATTERY": [
+      "glassBattery", "text", "glassRing", "glassCapsule", "minimalBattery", "bar", "minimalDots", "minimal",
+      "icon", "arcSegments", "arcSide", "gauge", "arcText", "cardLevel", "cardBadge", "cardRange", "cardFill",
+      "level", "launchDial", "launchBand", "launchTimeline", "launchRow", "broadcastBlocks", "broadcastTile",
+      "broadcastLowerThird", "broadcastStrip", "racingBattery", "racingFuel", "racingText", "cockpitStrip",
+      "cockpitColumn", "cockpitData", "readout", "classicCharge", "classicHalf", "classicDial", "classicText",
+      "hudBattery", "hudGoggles", "hudBracket"
+    ],
+    "SIGNAL": [
+      "glassSignal", "text", "glassRing", "glassCapsule", "minimalDots", "minimalSteps", "bar", "minimal", "icon",
+      "arcWaves", "arcSegments", "gauge", "arcText", "cardLevel", "cardBadge", "cardRange", "cardFill", "level",
+      "launchDial", "launchBand", "launchTimeline", "launchRow", "broadcastBlocks", "broadcastTile",
+      "broadcastLowerThird", "broadcastStrip", "racingSignal", "racingBlade", "racingText", "cockpitStrip",
+      "cockpitColumn", "cockpitData", "readout", "classicSignal", "classicHalf", "classicText", "hudSignal",
+      "hudGoggles", "hudBracket"
+    ],
+    "HEADING": [
+      "glassStrip", "text", "glassCompass", "glassCapsule", "minimalCompass", "minimalVane", "minimalFigure",
+      "minimal", "icon", "arcCompass", "arcRose", "arcText", "cardCompass", "cardHeading", "cardValue",
+      "launchHeading", "launchCourse", "launchRow", "broadcastTicker", "broadcastDirection", "broadcastTile",
+      "broadcastStrip", "racingHeading", "racingCompass", "racingText", "compassTape", "cockpitArc", "compass",
+      "cockpitData", "readout", "classicCard", "classicSegment", "classicText", "hudHeading", "hudGoggles",
+      "hudRose", "hudBracket"
+    ],
+    "WIND_DIRECTION": [
+      "glassCompass", "text", "glassCapsule", "minimalVane", "minimalFigure", "minimal", "icon", "arcRose",
+      "arcText", "cardCompass", "cardBadge", "launchHeading", "launchRow", "broadcastDirection", "broadcastStrip",
+      "racingWind", "racingText", "cockpitWind", "compass", "cockpitData", "readout", "classicWind",
+      "classicText", "hudRose", "hudGoggles", "hudBracket"
+    ],
+    "STATE": [
+      "glassPill", "text", "glassCapsule", "minimalState", "minimal", "icon", "arcBadge", "arcBracket", "arcText",
+      "cardState", "cardTag", "launchStatus", "launchStateDisc", "launchRow", "filledBadge", "badge", "racingTag",
+      "racingBlade", "cockpitAnnunciator", "cockpitData", "readout", "classicFlag", "classicBanner",
+      "classicText", "hudState", "hudGoggles", "hudText"
+    ],
+    "POSITION": [
+      "text", "glassCoordinates", "stacked", "minimal", "icon", "arcBadge", "arcBracket", "arcText",
+      "cardPosition", "cardPositionWide", "launchRow", "launchBand", "broadcastCoordinates", "broadcastStrip",
+      "racingText", "racingBlade", "cockpitPosition", "readout", "classicCounter", "classicText", "hudBracket",
+      "hudGoggles", "hudText"
+    ],
+    "MAP": [
+      "map", "glassFollowMap", "route", "minimalAround", "arcMap", "speedMap", "cardMap", "cardMapFollow",
+      "launchMap", "launchRange", "launchTrack", "broadcastRoute", "broadcastFollow", "racingCircuit",
+      "racingRadar", "racingSpeedMap", "cockpitNav", "radar", "cockpitChart", "classicMap", "classicFollow",
+      "hudMap", "hudRadar"
+    ]
+  },
+  "first": {"BATTERY_CURRENT": "hudBracket", "WIND_SPEED": "hudBracket"}
+}

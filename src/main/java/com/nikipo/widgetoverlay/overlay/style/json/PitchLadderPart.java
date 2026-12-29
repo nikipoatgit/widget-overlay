@@ -7,7 +7,7 @@ import java.awt.geom.Line2D;
 import java.util.function.Function;
 import java.util.function.ToDoubleFunction;
 
-import com.nikipo.widgetoverlay.overlay.style.AttitudeStyle;
+import com.nikipo.widgetoverlay.overlay.style.AttitudeDrawing;
 import com.nikipo.widgetoverlay.overlay.style.Drawing;
 import com.nikipo.widgetoverlay.overlay.style.Lettering;
 import com.nikipo.widgetoverlay.overlay.widget.StyleInput;
@@ -50,10 +50,10 @@ final class PitchLadderPart implements Part {
 
     @Override
     public void paint(Graphics2D g, StyleInput input) {
-        Attitude attitude = AttitudeStyle.attitude(input);
+        Attitude attitude = AttitudeDrawing.attitude(input);
         double unitsPerDegree = height.applyAsDouble(input) / range.applyAsDouble(input);
-        g.transform(AttitudeStyle.horizon(attitude, unitsPerDegree));
-        int step = input.get(AttitudeStyle.PITCH_STEP).intValue();
+        g.transform(AttitudeDrawing.horizon(attitude, unitsPerDegree));
+        int step = input.get(AttitudeDrawing.PITCH_STEP).intValue();
         for (int pitch = step; pitch <= 90; pitch += step) {
             for (int angle : new int[]{pitch, -pitch}) {
                 double distance = Math.abs(angle - attitude.pitch()) * unitsPerDegree;
@@ -68,7 +68,7 @@ final class PitchLadderPart implements Part {
 
     /** The lines for one angle on both sides. */
     private void paintLines(Graphics2D g, StyleInput input, int angle, double y, Color ink) {
-        double width = input.get(AttitudeStyle.LINE_WIDTH);
+        double width = input.get(AttitudeDrawing.LINE_WIDTH);
         double inner = gap.applyAsDouble(input);
         double outer = inner + length.applyAsDouble(input);
         Lettering lettering = Lettering.of(font.apply(input), numberSize.applyAsDouble(input));
@@ -80,7 +80,7 @@ final class PitchLadderPart implements Part {
             }
             Drawing.line(g, new Line2D.Double(side * outer, y, side * outer, y + Math.signum(angle) * HOOK), ink,
                     width);
-            if (input.get(AttitudeStyle.PITCH_NUMBERS)) {
+            if (input.get(AttitudeDrawing.PITCH_NUMBERS)) {
                 lettering.drawCentered(g, String.valueOf(angle),
                         side * (outer + NUMBER_GAP + lettering.width("-00") / 2), y, ink);
             }

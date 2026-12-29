@@ -35,7 +35,10 @@ import java.util.function.ToDoubleFunction;
  */
 public final class StyleFile {
 
-    /** Raise it when older apps cannot read new files any more. */
+    /**
+     * The newest format that this app reads. Raise it when files can say something that older apps do not know, and
+     * write the new number only in files that need it. Files with a lower one stay valid.
+     */
     public static final int FORMAT = 1;
     /** Files come from the internet. These limits are far above what a widget needs, but no file can block the app. */
     private static final int MOST_LEVELS = 40;
@@ -55,8 +58,9 @@ public final class StyleFile {
         this.name = name;
         this.content = content;
         Fields file = new Fields(content, name + ": ", null);
-        if (file.constant("format") != FORMAT) {
-            throw file.error("format", "must be " + FORMAT + ". A newer file needs a newer version of the app");
+        if (!reads(file.constant("format"))) {
+            throw file.error("format",
+                    "must be from 1 to " + FORMAT + ". A newer file needs a newer version of the app");
         }
         if (!name.equals(file.text("id") + ".json")) {
             throw file.error("id", "must be the name of the file");
@@ -92,6 +96,10 @@ public final class StyleFile {
         } catch (JsonProcessingException e) {
             throw new IllegalArgumentException(name + ": " + e.getMessage(), e);
         }
+    }
+
+    public static boolean reads(double format) {
+        return format >= 1 && format <= FORMAT && format == Math.rint(format);
     }
 
     /** Rises with every change of a published file. */
@@ -146,7 +154,7 @@ public final class StyleFile {
             PanelOutline outline = file.has("outline") ? file.object("outline", PanelOutline::read) : null;
             return new JsonStyle(file.word("category", StyleCategory.class), id, file.text("name"), look, tint(file),
                     below,
-                    slant, arc, flips, outline, subject, settings.properties(), conditions(file, settings),
+                    slant, arc, flips, outline, settings.properties(), conditions(file, settings),
                     file.object("content", Parts::read));
         });
     }

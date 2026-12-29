@@ -8,8 +8,7 @@ The largest module: what widgets are, how they are drawn, and the editor.
 | `overlay.model` | What is saved: `OverlayDocument`, `WidgetInstance`, `UnitSystem` |
 | `overlay.widget` | What a widget and a style are, `WidgetRenderer`, `Placement` |
 | `overlay.style` | What all styles share |
-| `overlay.style.glass`, `.minimal`, `.arc`, `.cards`, `.launch`, `.broadcast`, `.racing`, `.cockpit`, `.classic`, `.hud` | The styles of one category each |
-| `overlay.style.json` | Styles that are described by a widget file |
+| `overlay.style.json` | Reads widget files and draws them. `Parts` lists what a file can put into a widget |
 | `overlay.editor` | The editor page and its undo commands |
 
 ## Widgets and styles
@@ -17,18 +16,17 @@ The largest module: what widgets are, how they are drawn, and the editor.
 ```mermaid
 classDiagram
     WidgetRegistry o-- WidgetType
-    WidgetRegistry --> StyleFamily : asks each for styles of a Subject
+    WidgetRegistry --> JsonStyles : asks for the styles of a Subject
     WidgetType o-- WidgetStyle : first is the default
     WidgetInstance : style id, changed properties
     WidgetInstance --> TelemetryCapability : finds its WidgetType
-    StyleFamily <|.. GlassFamily : and nine more, one per StyleCategory
-    StyleFamily ..> WidgetStyle : creates
+    JsonStyles o-- StyleFile : one for each widget file
+    StyleFile ..> JsonStyle : creates
     WidgetStyle <|.. BaseStyle : size, opacity, shadow
     BaseStyle *-- Panel : background, border
-    BaseStyle <|-- TextStyle
-    BaseStyle <|-- MapStyle
-    BaseStyle <|-- AttitudeStyle
-    BaseStyle --> Reading : formats the value
+    BaseStyle <|-- JsonStyle
+    JsonStyle *-- Part : text, ring, tape, map and more
+    Part --> Reading : formats the value
     Reading <|.. NumberReading
     Reading <|.. AttitudeReading
     Reading <|.. StatusReading
@@ -40,8 +38,11 @@ classDiagram
 
 - `WidgetType` describes a kind of widget. `WidgetInstance` is one that the user placed. They belong together by their
   `TelemetryCapability`, so there is **one type for each capability**.
-- A `Subject` tells a family what is to be shown: the kind of value, its reading, icon and usual limits. The family
-  returns its styles for it, the best one first. Every family must have one for every kind.
+- **Every style is a widget file.** Java has no class for a single style, only the parts that files put together.
+- A `Subject` says what is to be shown: the kind of value, its reading, icon and usual limits.
+- `resources/gallery.json` lists the styles for each kind of value, in the order of the gallery. The first one of a
+  category is used for new widgets, and `first` names another one for single widgets. Every category needs at least one
+  style for every kind.
 - A `Reading` turns the raw value into what is shown. Every number has a multiplier and an offset (`Adjustment`), so
   users can correct it. The offset is in the unit that is shown, such as feet. Corrected directions stay from 0 to 360,
   and roll from -180 to 180.
@@ -55,7 +56,7 @@ A widget file describes one style as JSON. `StyleFile` reads it and refuses ever
 
 | Field | Meaning |
 |---|---|
-| `format` | What the app must understand, now 1. `StyleFile.FORMAT` rises when older apps cannot read new files any more |
+| `format` | What the app must understand, now 1. Apps read this and all lower formats, up to `StyleFile.FORMAT` |
 | `id` | The style id, which is also the name of the file. It never changes |
 | `version` | Rises with every change of a published file |
 | `kinds` | The kinds of value that the style suits |
@@ -74,10 +75,10 @@ A widget file describes one style as JSON. `StyleFile` reads it and refuses ever
 
 - Styles draw with Java2D, in units of a video that is 1080 pixels high, and never use JavaFX. `WidgetRenderer` scales
   them to any size on any thread.
-- `BaseStyle` draws background, border and shadow. A style only draws its content and chooses a `PanelLook`. **Never
-  draw a plate of your own behind the content.**
+- `BaseStyle` draws background, border and shadow. A file only describes its content and its `panel`. **Never put a
+  plate of your own behind the content.**
 - Read settings with `StyleInput.get`, never their default. The defaults of scales follow the unit system.
-- `contentApplies` hides settings that change nothing at the moment. It may depend on other settings, but not on the
+- `applies` in a file hides settings that change nothing at the moment. It may depend on other settings, but not on the
   telemetry value, or controls would come and go during playback.
 - Every colour has an opacity slider, so respect the alpha of colours. Blend with `Drawing.mix`, and draw lines made of
   overlapping parts with `Drawing.joined`.
@@ -87,8 +88,8 @@ A widget file describes one style as JSON. `StyleFile` reads it and refuses ever
   `StateColors`.
 
 **Flipping.** `WidgetRenderer` mirrors the whole widget. `Lettering` and `Icon` turn themselves back so that they stay
-readable. A value with its unit needs `Lettering.drawWithUnit` to keep its order. Arrows and compass parts beside a value
-need `Drawing.unflipped`. Return false from `canFlip` if a mirrored widget would show wrong data, like a map or a
+readable. A value with its unit, arrows and compass parts beside a value need `Drawing.unflipped`. Write `"flip": false`
+in the file if a mirrored widget would show wrong data, like a map or a
 horizon, or if it is symmetric.
 
 **Rotation.** The image grows to the box around the rotated widget. The shadow still falls down.

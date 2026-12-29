@@ -1,5 +1,6 @@
 package com.nikipo.widgetoverlay.overlay;
 
+import com.nikipo.widgetoverlay.overlay.style.json.JsonStyles;
 import com.nikipo.widgetoverlay.overlay.style.json.StyleFile;
 import com.nikipo.widgetoverlay.overlay.widget.WidgetStore;
 import org.slf4j.Logger;
@@ -79,7 +80,7 @@ public final class WidgetLibrary implements WidgetStore {
         try {
             StyleFile widget = check(id, Files.readAllBytes(file));
             // An update of the app may bring a newer one.
-            if (widget.version() > WidgetRegistry.builtInVersion(id)) {
+            if (widget.version() > JsonStyles.version(id)) {
                 found.put(id, widget);
             }
         } catch (IOException | IllegalArgumentException e) {
@@ -90,8 +91,8 @@ public final class WidgetLibrary implements WidgetStore {
     @Override
     public boolean wants(String id, int version, int format) {
         StyleFile saved = widgets.get(id);
-        return format == StyleFile.FORMAT && version > (saved == null
-                ? WidgetRegistry.builtInVersion(id) : saved.version());
+        return StyleFile.reads(format) && version > (saved == null
+                ? JsonStyles.version(id) : saved.version());
     }
 
     @Override

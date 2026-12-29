@@ -21,20 +21,7 @@ public record PanelLook(boolean shown, String color, boolean round, double corne
         return new PanelLook(false, DARK, false, 14, 16, 0, LIGHT_BORDER);
     }
 
-    public static PanelLook box(String color, double corners, double padding) {
-        return new PanelLook(true, color, false, corners, padding, 0, LIGHT_BORDER);
-    }
-
-    /** A round background for round instruments. */
-    public static PanelLook disc(String color, double padding) {
-        return new PanelLook(true, color, true, 0, padding, 0, LIGHT_BORDER);
-    }
-
     public PanelLook withBorder(double width, String color) {
         return new PanelLook(shown, this.color, round, corners, padding, width, color);
-    }
-
-    public PanelLook hidden() {
-        return new PanelLook(false, color, round, corners, padding, borderWidth, borderColor);
     }
 }
