@@ -59,6 +59,7 @@ notice with a button to the panel. No notice opens by itself.
 | Class | Job |
 |---|---|
 | `Download` | Loads a small file from a fixed address |
+| `ReachableSocketFactory` | Tries every address of a server, because some networks cannot reach all addresses of GitHub |
 | `ReleaseCheck` | Asks GitHub for the last release and compares its number with `AppVersion` |
 | `WidgetDownload` | Loads the list of widgets from GitHub, and the new widgets after a click |
 

@@ -1,7 +1,9 @@
 package com.nikipo.widgetoverlay.update;
 
+import javax.net.ssl.HttpsURLConnection;
 import java.io.IOException;
 import java.net.HttpURLConnection;
+import java.net.InetAddress;
 import java.net.URI;
 import java.time.Duration;
 import java.util.concurrent.ExecutionException;
@@ -17,6 +19,8 @@ public final class Download {
 
     private static final Duration PAUSE_LIMIT = Duration.ofSeconds(10);
     private static final Duration TOTAL_LIMIT = Duration.ofSeconds(30);
+
+    private static final ReachableSocketFactory SOCKETS = new ReachableSocketFactory(InetAddress::getAllByName);
 
     private final URI address;
     private final int maxBytes;
@@ -63,6 +67,9 @@ public final class Download {
 
     private byte[] request() throws IOException {
         HttpURLConnection connection = (HttpURLConnection) address.toURL().openConnection();
+        if (connection instanceof HttpsURLConnection encrypted) {
+            encrypted.setSSLSocketFactory(SOCKETS);
+        }
         connection.setInstanceFollowRedirects(false);
         connection.setConnectTimeout((int) pauseLimit.toMillis());
         connection.setReadTimeout((int) pauseLimit.toMillis());
