@@ -2,19 +2,152 @@
   "format": 1,
   "id": "glassSurfaces",
   "version": 1,
-  "name": "Control surfaces",
+  "name": "Aircraft from behind",
   "category": "GLASS",
   "kinds": ["SURFACES"],
-  "panel": {"shown": true, "color": "#10151e99", "round": false, "corners": 24, "padding": 18},
+  "panel": {"shown": true, "color": "#10151e99", "round": false, "corners": 28, "padding": 22},
   "flip": false,
   "settings": [
     {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "glassSurfaces.flaps", "type": "flag", "label": "Show flaps", "default": true, "section": "CONTENT"},
+    {"key": "textColor", "type": "color", "label": "Aircraft", "default": "#ffffffff", "section": "COLORS"},
     {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffd9", "section": "COLORS"},
+    {"key": "accent", "type": "color", "label": "Control surfaces", "default": "#8ad4ffff", "section": "COLORS"},
+    {"key": "track", "type": "color", "label": "Range of movement", "default": "#ffffff24", "section": "COLORS"},
+    {"key": "glassSurfaces.labelSize", "type": "number", "label": "Label size", "default": 18, "min": 10, "max": 60,
+      "step": 1, "section": "TEXT"},
+    {"key": "glassSurfaces.full", "type": "number", "label": "Full movement at (%)", "default": 100, "min": 50,
+      "max": 100, "step": 5, "section": "SCALE"},
     {"group": "glass"}
   ],
-  "applies": [],
-  "content": {"part": "column", "gap": 12,
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "labelColor", "glassSurfaces.labelSize"]}
+  ],
+  "content": {"part": "column", "align": "Center",
     "parts": [
-      {"part": "text", "show": "LABEL", "font": "Caption", "size": 20, "color": "$labelColor"}
+      {"part": "text", "show": "LABEL", "when": "$showLabel", "gap": 18, "font": "Caption",
+        "size": "$glassSurfaces.labelSize", "color": "$labelColor"},
+      {"part": "group", "width": 380, "height": 192,
+        "parts": [
+          {"part": "path", "x": 190, "y": 0,
+            "paths": [
+              "M -176 136 L -20 132 L 20 132 L 176 136 C 178.7 136 178.7 141 176 141 L 20 144 L -20 144 L -176 141 C -178.7 141 -178.7 136 -176 136 Z",
+              "M -68 34 L 68 34 C 70.7 34 70.7 38 68 38 L -68 38 C -70.7 38 -70.7 34 -68 34 Z",
+              "M -2.5 36 L 2.5 36 L 4.5 120 L -4.5 120 Z",
+              "M 0 112 C 13.3 112 24 122.7 24 136 C 24 149.3 13.3 160 0 160 C -13.3 160 -24 149.3 -24 136 C -24 122.7 -13.3 112 0 112 Z"
+            ],
+            "color": {"color": "$textColor", "when": {"value": "KNOWN"}, "otherwise": {"color": "$textColor", "opacity": 0.4}}},
+          {"part": "group", "x": 64, "y": 138,
+            "parts": [
+              {"part": "turned", "by": "AILERON", "times": 0, "plus": 180,
+                "content": {"part": "group",
+                  "parts": [
+                    {"part": "bar", "x": -36, "y": -48, "width": 72, "height": 96, "upright": true, "by": "AILERON",
+                      "range": {"setting": "$glassSurfaces.full", "times": 0.02},
+                      "color": {"color": "$accent", "opacity": 0.5}, "track": "$track", "corners": 4}
+                  ]}},
+              {"part": "moved",
+                "down": {"by": "AILERON", "distance": 48, "per": {"setting": "$glassSurfaces.full", "times": 0.01}},
+                "within": 48,
+                "content": {"part": "group",
+                  "parts": [
+                    {"part": "rectangle", "x": -36, "y": -3.5, "width": 72, "height": 7, "corners": 3.5,
+                      "color": "$accent"}
+                  ]}}
+            ]},
+          {"part": "group", "x": 316, "y": 138,
+            "parts": [
+              {"part": "bar", "x": -36, "y": -48, "width": 72, "height": 96, "upright": true, "by": "AILERON",
+                "range": {"setting": "$glassSurfaces.full", "times": 0.02},
+                "color": {"color": "$accent", "opacity": 0.5}, "track": "$track", "corners": 4},
+              {"part": "moved",
+                "down": {"by": "AILERON", "distance": -48, "per": {"setting": "$glassSurfaces.full", "times": 0.01}},
+                "within": 48,
+                "content": {"part": "group",
+                  "parts": [
+                    {"part": "rectangle", "x": -36, "y": -3.5, "width": 72, "height": 7, "corners": 3.5,
+                      "color": "$accent"}
+                  ]}}
+            ]},
+          {"part": "group", "x": 134, "y": 138, "when": "$glassSurfaces.flaps",
+            "parts": [
+              {"part": "turned", "by": "FLAP", "times": 0, "plus": 180,
+                "content": {"part": "group",
+                  "parts": [
+                    {"part": "bar", "x": -26, "y": -48, "width": 52, "height": 48, "upright": true, "by": "FLAP",
+                      "towards": "MAXIMUM", "range": {"setting": "$glassSurfaces.full", "times": 0.02},
+                      "color": {"color": "$accent", "opacity": 0.5}, "track": "$track", "corners": 4}
+                  ]}},
+              {"part": "moved",
+                "down": {"by": "FLAP", "distance": 48, "per": {"setting": "$glassSurfaces.full", "times": 0.01}},
+                "within": 48,
+                "content": {"part": "group",
+                  "parts": [
+                    {"part": "rectangle", "x": -26, "y": -3.5, "width": 52, "height": 7, "corners": 3.5,
+                      "color": "$accent"}
+                  ]}}
+            ]},
+          {"part": "group", "x": 246, "y": 138, "when": "$glassSurfaces.flaps",
+            "parts": [
+              {"part": "turned", "by": "FLAP", "times": 0, "plus": 180,
+                "content": {"part": "group",
+                  "parts": [
+                    {"part": "bar", "x": -26, "y": -48, "width": 52, "height": 48, "upright": true, "by": "FLAP",
+                      "towards": "MAXIMUM", "range": {"setting": "$glassSurfaces.full", "times": 0.02},
+                      "color": {"color": "$accent", "opacity": 0.5}, "track": "$track", "corners": 4}
+                  ]}},
+              {"part": "moved",
+                "down": {"by": "FLAP", "distance": 48, "per": {"setting": "$glassSurfaces.full", "times": 0.01}},
+                "within": 48,
+                "content": {"part": "group",
+                  "parts": [
+                    {"part": "rectangle", "x": -26, "y": -3.5, "width": 52, "height": 7, "corners": 3.5,
+                      "color": "$accent"}
+                  ]}}
+            ]},
+          {"part": "group", "x": 152, "y": 36,
+            "parts": [
+              {"part": "bar", "x": -25, "y": -30, "width": 50, "height": 60, "upright": true, "by": "ELEVATOR",
+                "range": {"setting": "$glassSurfaces.full", "times": 0.02},
+                "color": {"color": "$accent", "opacity": 0.5}, "track": "$track", "corners": 4},
+              {"part": "moved",
+                "down": {"by": "ELEVATOR", "distance": -30, "per": {"setting": "$glassSurfaces.full", "times": 0.01}},
+                "within": 30,
+                "content": {"part": "group",
+                  "parts": [
+                    {"part": "rectangle", "x": -25, "y": -3.5, "width": 50, "height": 7, "corners": 3.5,
+                      "color": "$accent"}
+                  ]}}
+            ]},
+          {"part": "group", "x": 228, "y": 36,
+            "parts": [
+              {"part": "bar", "x": -25, "y": -30, "width": 50, "height": 60, "upright": true, "by": "ELEVATOR",
+                "range": {"setting": "$glassSurfaces.full", "times": 0.02},
+                "color": {"color": "$accent", "opacity": 0.5}, "track": "$track", "corners": 4},
+              {"part": "moved",
+                "down": {"by": "ELEVATOR", "distance": -30, "per": {"setting": "$glassSurfaces.full", "times": 0.01}},
+                "within": 30,
+                "content": {"part": "group",
+                  "parts": [
+                    {"part": "rectangle", "x": -25, "y": -3.5, "width": 50, "height": 7, "corners": 3.5,
+                      "color": "$accent"}
+                  ]}}
+            ]},
+          {"part": "group", "x": 190, "y": 90,
+            "parts": [
+              {"part": "bar", "x": -30, "y": -17, "width": 60, "height": 34, "by": "RUDDER",
+                "range": {"setting": "$glassSurfaces.full", "times": 0.02},
+                "color": {"color": "$accent", "opacity": 0.5}, "track": "$track", "corners": 4},
+              {"part": "moved",
+                "across": {"by": "RUDDER", "distance": 30, "per": {"setting": "$glassSurfaces.full", "times": 0.01}},
+                "within": 30,
+                "content": {"part": "group",
+                  "parts": [
+                    {"part": "rectangle", "x": -3.5, "y": -17, "width": 7, "height": 34, "corners": 3.5,
+                      "color": "$accent"}
+                  ]}}
+            ]}
+        ]}
     ]}
 }

@@ -8,13 +8,43 @@
   "panel": {"shown": false, "color": "#0f172a99", "round": false, "corners": 14, "padding": 16},
   "settings": [
     {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "minimalMessage.line", "type": "flag", "label": "Show line", "default": true, "section": "CONTENT"},
     {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
-    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffe6", "section": "COLORS"}
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffe6", "section": "COLORS"},
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#f2d3a2ff", "section": "COLORS"},
+    {"key": "minimalMessage.font", "type": "choice", "label": "Font", "default": "Inter", "section": "TEXT"},
+    {"key": "minimalMessage.valueSize", "type": "number", "label": "Text size", "default": 40, "min": 16, "max": 120,
+      "step": 2, "section": "TEXT"},
+    {"key": "minimalMessage.labelSize", "type": "number", "label": "Label size", "default": 18, "min": 10, "max": 60,
+      "step": 1, "section": "TEXT"},
+    {"key": "minimalMessage.width", "type": "number", "label": "Longest line", "default": 1000, "min": 300,
+      "max": 1600, "step": 20, "section": "LAYOUT"},
+    {"key": "minimalMessage.lineWidth", "type": "number", "label": "Line thickness", "default": 4, "min": 1,
+      "max": 20, "step": 1, "section": "DETAILS"}
   ],
-  "applies": [],
-  "content": {"part": "column", "gap": 12,
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "labelColor", "minimalMessage.labelSize"]},
+    {"when": "$minimalMessage.line", "settings": ["accent", "minimalMessage.lineWidth"]}
+  ],
+  "content": {"part": "row", "vertical": "Middle",
     "parts": [
-      {"part": "text", "show": "LABEL", "font": "Caption", "size": 20, "color": "$labelColor"},
-      {"part": "text", "show": "VALUE", "font": "Inter", "size": 34, "color": "$textColor"}
+      {"part": "rectangle", "when": "$minimalMessage.line", "gap": 18, "width": "$minimalMessage.lineWidth",
+        "height": {"when": "$showLabel",
+          "number": {"setting": "$minimalMessage.valueSize", "times": 0.75,
+            "plus": {"setting": "$minimalMessage.labelSize", "times": 0.75, "plus": 14}},
+          "otherwise": {"setting": "$minimalMessage.valueSize", "times": 1.1}},
+        "corners": {"setting": "$minimalMessage.lineWidth", "times": 0.5}, "color": "$accent"},
+      {"part": "column", "gap": 14,
+        "parts": [
+          {"part": "text", "show": "LABEL", "when": "$showLabel", "font": "$minimalMessage.font",
+            "size": "$minimalMessage.labelSize", "spacing": 0.05, "color": "$labelColor"},
+          {"part": "layers", "vertical": "Middle",
+            "height": {"capitalsOf": "$minimalMessage.valueSize", "font": "$minimalMessage.font"},
+            "parts": [
+              {"part": "text", "show": "VALUE", "font": "$minimalMessage.font", "size": "$minimalMessage.valueSize",
+                "room": "$minimalMessage.width", "color": "$textColor"}
+            ]}
+        ]}
     ]}
 }

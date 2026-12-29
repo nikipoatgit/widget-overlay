@@ -9,13 +9,76 @@
   "flip": false,
   "settings": [
     {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "waypoint.arrow", "type": "flag", "label": "Show arrow", "default": true, "section": "CONTENT"},
+    {"key": "waypoint.distance", "type": "flag", "label": "Show distance", "default": true, "section": "CONTENT"},
     {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
-    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffe6", "section": "COLORS"}
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffe6", "section": "COLORS"},
+    {"key": "accent", "type": "color", "label": "Arrow", "default": "#f2d3a2ff", "section": "COLORS"},
+    {"key": "minimalWaypoint.font", "type": "choice", "label": "Font", "default": "Inter", "section": "TEXT"},
+    {"key": "minimalWaypoint.valueSize", "type": "number", "label": "Distance size", "default": 60, "min": 16,
+      "max": 200, "step": 2, "section": "TEXT"},
+    {"key": "minimalWaypoint.labelSize", "type": "number", "label": "Label size", "default": 18, "min": 10,
+      "max": 60, "step": 1, "section": "TEXT"},
+    {"key": "minimalWaypoint.arrowSize", "type": "number", "label": "Arrow size", "default": 120, "min": 40,
+      "max": 400, "step": 2, "section": "LAYOUT"},
+    {"key": "minimalWaypoint.symbolSide", "type": "choice", "label": "Arrow position", "default": "Left",
+      "options": ["Left", "Right"], "section": "LAYOUT"},
+    {"key": "minimalWaypoint.lineWidth", "type": "number", "label": "Arrow thickness", "default": 5, "min": 1,
+      "max": 20, "step": 1, "section": "DETAILS"}
   ],
-  "applies": [],
-  "content": {"part": "column", "gap": 12,
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "labelColor", "minimalWaypoint.labelSize"]},
+    {"when": "$waypoint.arrow", "settings": ["accent", "minimalWaypoint.arrowSize", "minimalWaypoint.lineWidth"]},
+    {"when": "$waypoint.distance", "settings": ["unit", "decimals", "scale", "offset", "minimalWaypoint.valueSize"]},
+    {"when": {"any": ["$showLabel", "$waypoint.distance"]}, "settings": ["minimalWaypoint.font"]},
+    {"when": {"any": ["$waypoint.arrow", "$waypoint.distance"]}, "settings": ["textColor"]},
+    {"when": {"all": ["$waypoint.arrow", {"any": ["$showLabel", "$waypoint.distance"]}]},
+      "settings": ["minimalWaypoint.symbolSide"]}
+  ],
+  "content": {"part": "row", "vertical": "Middle", "gap": 22, "reversed": {"$minimalWaypoint.symbolSide": "Right"},
     "parts": [
-      {"part": "text", "show": "LABEL", "font": "Caption", "size": 20, "color": "$labelColor"},
-      {"part": "text", "show": "VALUE", "font": "Inter", "size": 34, "color": "$textColor", "unit": {"size": 0.52, "gap": 7}}
+      {"part": "group", "when": "$waypoint.arrow", "width": "$minimalWaypoint.arrowSize",
+        "height": "$minimalWaypoint.arrowSize",
+        "parts": [
+          {"part": "angleMarks", "x": {"setting": "$minimalWaypoint.arrowSize", "times": 0.5},
+            "y": {"setting": "$minimalWaypoint.arrowSize", "times": 0.5}, "every": 90, "end": 90, "around": 180,
+            "radius": {"setting": "$minimalWaypoint.arrowSize", "times": 0.46},
+            "dot": {"setting": "$minimalWaypoint.arrowSize", "times": 0.04},
+            "color": {"color": "$textColor", "opacity": 0.5}},
+          {"part": "angleMarks", "x": {"setting": "$minimalWaypoint.arrowSize", "times": 0.5},
+            "y": {"setting": "$minimalWaypoint.arrowSize", "times": 0.5}, "every": 360, "end": 0,
+            "radius": {"setting": "$minimalWaypoint.arrowSize", "times": 0.46},
+            "dot": {"setting": "$minimalWaypoint.arrowSize", "times": 0.075}, "color": "$textColor"},
+          {"part": "turned", "when": {"value": "KNOWN"},
+            "x": {"setting": "$minimalWaypoint.arrowSize", "times": 0.5},
+            "y": {"setting": "$minimalWaypoint.arrowSize", "times": 0.5}, "by": "TARGET",
+            "content": {"part": "polyline",
+              "lines": [
+                {"points": [
+                    0,
+                    {"setting": "$minimalWaypoint.arrowSize", "times": 0.31},
+                    0,
+                    {"setting": "$minimalWaypoint.arrowSize", "times": -0.31}
+                  ]},
+                {"points": [
+                    {"setting": "$minimalWaypoint.arrowSize", "times": -0.12},
+                    {"setting": "$minimalWaypoint.arrowSize", "times": -0.19},
+                    0,
+                    {"setting": "$minimalWaypoint.arrowSize", "times": -0.31},
+                    {"setting": "$minimalWaypoint.arrowSize", "times": 0.12},
+                    {"setting": "$minimalWaypoint.arrowSize", "times": -0.19}
+                  ]}
+              ],
+              "width": "$minimalWaypoint.lineWidth", "color": "$accent"}}
+        ]},
+      {"part": "column", "gap": 13,
+        "parts": [
+          {"part": "text", "show": "LABEL", "when": "$showLabel", "font": "$minimalWaypoint.font",
+            "size": "$minimalWaypoint.labelSize", "spacing": 0.05, "color": "$labelColor"},
+          {"part": "text", "show": "VALUE", "when": "$waypoint.distance", "font": "$minimalWaypoint.font",
+            "size": "$minimalWaypoint.valueSize", "color": "$textColor", "reserve": "DIGITS",
+            "unit": {"size": 0.42, "gapShare": 0.09}}
+        ]}
     ]}
 }

@@ -6,15 +6,40 @@
   "category": "HUD",
   "kinds": ["MESSAGE"],
   "panel": {"shown": false, "color": "#0f172a99", "round": false, "corners": 14, "padding": 16},
+  "flip": false,
   "settings": [
     {"group": "reading"},
-    {"key": "textColor", "type": "color", "label": "Text", "default": "#62f5a4ff", "section": "COLORS"},
-    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#b4f9d2ff", "section": "COLORS"}
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": false, "section": "CONTENT"},
+    {"key": "hudColor", "type": "color", "label": "HUD colour", "default": "#62f5a4ff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#b4f9d2ff", "section": "COLORS"},
+    {"key": "hudMessage.font", "type": "choice", "label": "Font", "default": "B612", "section": "TEXT"},
+    {"key": "hudMessage.valueSize", "type": "number", "label": "Text size", "default": 32, "min": 16, "max": 120,
+      "step": 2, "section": "TEXT"},
+    {"key": "hudMessage.labelSize", "type": "number", "label": "Label size", "default": 20, "min": 10, "max": 60,
+      "step": 1, "section": "TEXT"},
+    {"key": "hudMessage.width", "type": "number", "label": "Longest line", "default": 1000, "min": 300, "max": 1600,
+      "step": 20, "section": "LAYOUT"},
+    {"key": "hudMessage.space", "type": "number", "label": "Space around text", "default": 20, "min": 6, "max": 80,
+      "step": 2, "section": "LAYOUT"},
+    {"key": "hudMessage.arm", "type": "number", "label": "Bracket length", "default": 12, "min": 4, "max": 60,
+      "step": 2, "section": "DETAILS"},
+    {"key": "lineWidth", "type": "number", "label": "Line width", "default": 3, "min": 1, "max": 12, "step": 1,
+      "section": "DETAILS"}
   ],
-  "applies": [],
-  "content": {"part": "column", "gap": 12,
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "labelColor", "hudMessage.labelSize"]}
+  ],
+  "content": {"part": "column", "gap": 14,
     "parts": [
-      {"part": "text", "show": "LABEL", "font": "Caption", "size": 20, "color": "$labelColor"},
-      {"part": "text", "show": "VALUE", "font": "B612", "size": 34, "color": "$textColor"}
-    ]}
+      {"part": "text", "show": "LABEL", "when": "$showLabel", "font": "$hudMessage.font",
+        "size": "$hudMessage.labelSize", "spacing": 0.05, "color": "$labelColor"},
+      {"part": "layers", "vertical": "Middle",
+        "height": {"capitalsOf": "$hudMessage.valueSize", "font": "$hudMessage.font"},
+        "parts": [
+          {"part": "text", "show": "VALUE", "font": "$hudMessage.font", "size": "$hudMessage.valueSize",
+            "room": "$hudMessage.width", "color": "$hudColor"}
+        ]}
+    ],
+    "paddingX": "$hudMessage.space", "paddingY": {"setting": "$hudMessage.space", "times": 0.85},
+    "background": {"part": "openFrame", "arm": "$hudMessage.arm", "line": "$lineWidth", "color": "$hudColor"}}
 }
