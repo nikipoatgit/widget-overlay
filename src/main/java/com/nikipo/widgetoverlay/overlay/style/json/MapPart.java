@@ -18,6 +18,8 @@ import java.awt.geom.Line2D;
 import java.awt.geom.Path2D;
 import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -38,6 +40,14 @@ final class MapPart implements Part {
     /** A leaning background does not make the map narrower than this. */
     private static final double NARROWEST = 100;
 
+    /** From the middle of a waypoint to its corners. */
+    private static final double WAYPOINT_SIZE = 5.5;
+    /** Free space between a waypoint and the line to the next one. */
+    private static final double WAYPOINT_GAP = 4;
+    private static final Lettering WAYPOINT_NUMBER = Lettering.label(17);
+    /** From the middle of a waypoint to the middle of its number. */
+    private static final double NUMBER_DISTANCE = 18;
+
     private final ToDoubleFunction<StyleInput> whole;
     /** Without the cut. */
     private final ToDoubleFunction<StyleInput> width;
@@ -50,6 +60,7 @@ final class MapPart implements Part {
     private final Predicate<StyleInput> headingUp;
     private final Predicate<StyleInput> ahead;
     private final Predicate<StyleInput> start;
+    private final Predicate<StyleInput> waypoints;
     private final Predicate<StyleInput> bySpeed;
     private final Function<StyleInput, Color> path;
     private final Function<StyleInput, Color> slow;
@@ -85,6 +96,7 @@ final class MapPart implements Part {
         headingUp = fields.condition("headingUp");
         ahead = fields.condition("ahead");
         start = fields.condition("start");
+        waypoints = fields.has("waypoints") ? fields.condition("waypoints") : input -> false;
         bySpeed = fields.condition("bySpeed");
         path = fields.color("path");
         slow = fields.color("slow");
@@ -94,7 +106,7 @@ final class MapPart implements Part {
         lineWidth = fields.numberFrom(0, "lineWidth");
         arrow = fields.condition("arrow");
         aircraftSize = fields.number("aircraftSize");
-        // Of the aircraft and all text.
+        // Of the aircraft, the waypoints and all text.
         ink = fields.color("color");
         north = fields.condition("north");
         scaleBar = fields.condition("scaleBar");
@@ -119,12 +131,18 @@ final class MapPart implements Part {
 
         Graphics2D inside = (Graphics2D) g.create();
         inside.clip(window.apply(input));
-        double pixelsPerMeter = scale(input, position.route());
-        AffineTransform toWidget = transform(input, position, pixelsPerMeter);
+        List<Route.Point> mission = waypoints.test(input) ? position.route().waypoints() : List.of();
+        Limits limits = Limits.of(position.route(), mission);
+        double pixelsPerMeter = scale(input, limits);
+        AffineTransform toWidget = transform(input, position, limits, pixelsPerMeter);
+        List<Point2D> places = mission.stream()
+                .map(point -> toWidget.transform(new Point2D.Double(point.x(), point.y()), null)).toList();
         if (rings.test(input)) {
             paintRings(inside, input, toWidget, position, pixelsPerMeter);
         }
+        paintWaypointLine(inside, input, places);
         paintPath(inside, input, position, toWidget);
+        paintWaypoints(inside, input, mission, places);
         inside.dispose();
 
         paintAircraft(g, input, position, toWidget);
@@ -136,14 +154,27 @@ final class MapPart implements Part {
         }
     }
 
-    private double scale(StyleInput input, Route route) {
+    /** What the view of the whole flight contains, in metres. */
+    private record Limits(double minX, double minY, double maxX, double maxY) {
+
+        static Limits of(Route route, List<Route.Point> waypoints) {
+            Limits limits = new Limits(route.minX(), route.minY(), route.maxX(), route.maxY());
+            for (Route.Point point : waypoints) {
+                limits = new Limits(Math.min(limits.minX, point.x()), Math.min(limits.minY, point.y()),
+                        Math.max(limits.maxX, point.x()), Math.max(limits.maxY, point.y()));
+            }
+            return limits;
+        }
+    }
+
+    private double scale(StyleInput input, Limits limits) {
         double w = width.applyAsDouble(input);
         double h = height.applyAsDouble(input);
         if (follow.test(input)) {
             return Math.min(w, h) / 2 / radius.applyAsDouble(input);
         }
-        double metersX = Math.max(MIN_EXTENT_METERS, route.maxX() - route.minX());
-        double metersY = Math.max(MIN_EXTENT_METERS, route.maxY() - route.minY());
+        double metersX = Math.max(MIN_EXTENT_METERS, limits.maxX() - limits.minX());
+        double metersY = Math.max(MIN_EXTENT_METERS, limits.maxY() - limits.minY());
         if (headingUp.test(input) || window.apply(input) instanceof Ellipse2D) {
             // Must fit at any angle.
             metersX = Math.hypot(metersX, metersY);
@@ -153,21 +184,112 @@ final class MapPart implements Part {
     }
 
     /** From metres with north up to the widget, where y points down. */
-    private AffineTransform transform(StyleInput input, MapPosition position, double pixelsPerMeter) {
-        Route route = position.route();
+    private AffineTransform transform(StyleInput input, MapPosition position, Limits limits, double pixelsPerMeter) {
         boolean following = follow.test(input);
         AffineTransform transform =
                 AffineTransform.getTranslateInstance(width.applyAsDouble(input) / 2, height.applyAsDouble(input) / 2);
         transform.rotate(Math.toRadians(-rotation(input, position)));
         transform.scale(pixelsPerMeter, -pixelsPerMeter);
-        transform.translate(-(following ? position.x() : (route.minX() + route.maxX()) / 2),
-                -(following ? position.y() : (route.minY() + route.maxY()) / 2));
+        transform.translate(-(following ? position.x() : (limits.minX() + limits.maxX()) / 2),
+                -(following ? position.y() : (limits.minY() + limits.maxY()) / 2));
         return transform;
     }
 
     /** The compass direction at the top of the map. */
     private double rotation(StyleInput input, MapPosition position) {
         return headingUp.test(input) ? position.heading() : 0;
+    }
+
+    private void paintWaypointLine(Graphics2D g, StyleInput input, List<Point2D> places) {
+        Path2D line = new Path2D.Double();
+        for (int i = 1; i < places.size(); i++) {
+            Point2D from = places.get(i - 1);
+            Point2D to = places.get(i);
+            double free = (WAYPOINT_SIZE + WAYPOINT_GAP) / from.distance(to);
+            if (free < 0.5) {
+                double wayX = (to.getX() - from.getX()) * free;
+                double wayY = (to.getY() - from.getY()) * free;
+                line.moveTo(from.getX() + wayX, from.getY() + wayY);
+                line.lineTo(to.getX() - wayX, to.getY() - wayY);
+            }
+        }
+        Drawing.line(g, line, Drawing.faded(ink.apply(input), 0.6), 1.5);
+    }
+
+    private void paintWaypoints(Graphics2D g, StyleInput input, List<Route.Point> mission, List<Point2D> places) {
+        Color color = ink.apply(input);
+        List<Point2D> numbers = new ArrayList<>();
+        List<Rectangle2D> taken = takenByLabels(input);
+        for (int i = 0; i < places.size(); i++) {
+            Point2D place = places.get(i);
+            Path2D mark = new Path2D.Double();
+            mark.moveTo(place.getX(), place.getY() - WAYPOINT_SIZE);
+            mark.lineTo(place.getX() + WAYPOINT_SIZE, place.getY());
+            mark.lineTo(place.getX(), place.getY() + WAYPOINT_SIZE);
+            mark.lineTo(place.getX() - WAYPOINT_SIZE, place.getY());
+            mark.closePath();
+            g.setColor(color);
+            g.fill(mark);
+
+            Point2D number = numberPlace(places, i, numbers, taken);
+            if (number != null) {
+                numbers.add(number);
+                WAYPOINT_NUMBER.drawCentered(g, String.valueOf(mission.get(i).number()), number.getX(), number.getY(),
+                        color);
+            }
+        }
+    }
+
+    /**
+     * Beside the waypoint, if possible on the outer side of the turn, where neither the line nor the path is in the
+     * way. Null if there is no room: in a dense mission, some numbers are better than unreadable ones.
+     */
+    private static Point2D numberPlace(List<Point2D> places, int index, List<Point2D> numbers,
+                                       List<Rectangle2D> taken) {
+        Point2D place = places.get(index);
+        Point2D before = direction(place, places.get(Math.max(0, index - 1)));
+        Point2D after = direction(place, places.get(Math.min(places.size() - 1, index + 1)));
+        double x = -before.getX() - after.getX();
+        double y = -before.getY() - after.getY();
+        // On a straight line, or without other waypoints, there is no outer side.
+        double outer =
+                Math.hypot(x, y) > 0.01 ? Math.atan2(y, x) : Math.atan2(after.getY(), after.getX()) - Math.PI / 2;
+        for (int turn : new int[]{0, 45, -45, 90, -90, 180}) {
+            double angle = outer + Math.toRadians(turn);
+            Point2D number = new Point2D.Double(place.getX() + Math.cos(angle) * NUMBER_DISTANCE,
+                    place.getY() + Math.sin(angle) * NUMBER_DISTANCE);
+            if (numbers.stream().allMatch(other -> other.distance(number) > NUMBER_DISTANCE)
+                    && places.stream().allMatch(other -> other.distance(number) > NUMBER_DISTANCE * 0.75)
+                    && taken.stream().noneMatch(area -> area.contains(number))) {
+                return number;
+            }
+        }
+        return null;
+    }
+
+    /** Where the scale and the north arrow are. In a moving map, numbers do not avoid them, or they would jump. */
+    private List<Rectangle2D> takenByLabels(StyleInput input) {
+        List<Rectangle2D> taken = new ArrayList<>();
+        if (follow.test(input) || headingUp.test(input)) {
+            return taken;
+        }
+        double w = width.applyAsDouble(input);
+        if (scaleBar.test(input)) {
+            double h = height.applyAsDouble(input);
+            taken.add(new Rectangle2D.Double(0, h - 60, 100, 60));
+            taken.add(new Rectangle2D.Double(0, h - 34, w / 4 + 30, 34));
+        }
+        if (north.test(input)) {
+            taken.add(new Rectangle2D.Double(w - 55, 0, 55, 70));
+        }
+        return taken;
+    }
+
+    /** With the length 1, or 0 if both are at the same place. */
+    private static Point2D direction(Point2D from, Point2D to) {
+        double distance = from.distance(to);
+        return distance == 0 ? new Point2D.Double()
+                : new Point2D.Double((to.getX() - from.getX()) / distance, (to.getY() - from.getY()) / distance);
     }
 
     private void paintPath(Graphics2D g, StyleInput input, MapPosition position, AffineTransform toWidget) {

@@ -17,6 +17,7 @@
     {"key": "minimalAround.up", "type": "choice", "label": "Top of the map", "default": "Heading",
       "options": ["North", "Heading"], "section": "CONTENT"},
     {"key": "minimalAround.wholePath", "type": "flag", "label": "Show path ahead", "default": false, "section": "CONTENT"},
+    {"key": "map.waypoints", "type": "flag", "label": "Waypoints", "default": false, "section": "CONTENT"},
     {"key": "accent", "type": "color", "label": "Accent", "default": "#f2d3a2ff", "section": "COLORS"},
     {"key": "map.dot", "type": "color", "label": "Aircraft and text", "default": "#ffffffff", "section": "COLORS"},
     {"key": "map.slow", "type": "color", "label": "Slow", "default": "#38bdf8ff", "section": "COLORS"},
@@ -43,13 +44,14 @@
     {"when": {"$minimalAround.coloring": "Accent"}, "settings": ["accent"]},
     {"when": {"$minimalAround.view": "Follow"}, "settings": ["map.radius"]},
     {"when": {"any": ["$minimalAround.wholePath", "$minimalAround.rings"]}, "settings": ["track"]},
-    {"when": {"any": ["$minimalAround.north", "$minimalAround.rings"]}, "settings": ["minimalAround.font"]}
+    {"when": {"any": ["$minimalAround.north", "$minimalAround.rings"]}, "settings": ["minimalAround.font"]},
+    {"when": {"value": "HAS_WAYPOINTS"}, "settings": ["map.waypoints"]}
   ],
   "content": {
     "part": "map",
     "width": "$minimalAround.width", "height": "$minimalAround.height",
     "follow": {"$minimalAround.view": "Follow"}, "radius": "$map.radius", "headingUp": {"$minimalAround.up": "Heading"},
-    "ahead": "$minimalAround.wholePath", "start": "$map.start", "bySpeed": {"$minimalAround.coloring": "Speed"},
+    "ahead": "$minimalAround.wholePath", "start": "$map.start", "waypoints": "$map.waypoints", "bySpeed": {"$minimalAround.coloring": "Speed"},
     "path": "$accent", "slow": "$map.slow", "fast": "$map.fast", "track": "$track", "lineWidth": "$map.line",
     "arrow": {"$minimalAround.marker": "Arrow"}, "aircraftSize": "$map.dotSize", "color": "$map.dot",
     "north": "$minimalAround.north", "scaleBar": "$minimalAround.scaleBar", "rings": "$minimalAround.rings", "font": "$minimalAround.font"

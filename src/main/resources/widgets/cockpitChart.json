@@ -17,6 +17,7 @@
     {"key": "cockpitChart.up", "type": "choice", "label": "Top of the map", "default": "North",
       "options": ["North", "Heading"], "section": "CONTENT"},
     {"key": "cockpitChart.wholePath", "type": "flag", "label": "Show path ahead", "default": true, "section": "CONTENT"},
+    {"key": "map.waypoints", "type": "flag", "label": "Waypoints", "default": false, "section": "CONTENT"},
     {"key": "accent", "type": "color", "label": "Accent", "default": "#6fd6ecff", "section": "COLORS"},
     {"key": "map.dot", "type": "color", "label": "Aircraft and text", "default": "#ffffffff", "section": "COLORS"},
     {"key": "map.slow", "type": "color", "label": "Slow", "default": "#38bdf8ff", "section": "COLORS"},
@@ -43,13 +44,14 @@
     {"when": {"$cockpitChart.coloring": "Accent"}, "settings": ["accent"]},
     {"when": {"$cockpitChart.view": "Follow"}, "settings": ["map.radius"]},
     {"when": {"any": ["$cockpitChart.wholePath", "$cockpitChart.rings"]}, "settings": ["track"]},
-    {"when": {"any": ["$cockpitChart.north", "$cockpitChart.rings"]}, "settings": ["cockpitChart.font"]}
+    {"when": {"any": ["$cockpitChart.north", "$cockpitChart.rings"]}, "settings": ["cockpitChart.font"]},
+    {"when": {"value": "HAS_WAYPOINTS"}, "settings": ["map.waypoints"]}
   ],
   "content": {
     "part": "map",
     "width": "$cockpitChart.width", "height": "$cockpitChart.height",
     "follow": {"$cockpitChart.view": "Follow"}, "radius": "$map.radius", "headingUp": {"$cockpitChart.up": "Heading"},
-    "ahead": "$cockpitChart.wholePath", "start": "$map.start", "bySpeed": {"$cockpitChart.coloring": "Speed"},
+    "ahead": "$cockpitChart.wholePath", "start": "$map.start", "waypoints": "$map.waypoints", "bySpeed": {"$cockpitChart.coloring": "Speed"},
     "path": "$accent", "slow": "$map.slow", "fast": "$map.fast", "track": "$track", "lineWidth": "$map.line",
     "arrow": {"$cockpitChart.marker": "Arrow"}, "aircraftSize": "$map.dotSize", "color": "$map.dot",
     "north": "$cockpitChart.north", "scaleBar": "$cockpitChart.scaleBar", "rings": "$cockpitChart.rings", "font": "$cockpitChart.font"

@@ -17,6 +17,7 @@
     {"key": "arcMap.up", "type": "choice", "label": "Top of the map", "default": "North",
       "options": ["North", "Heading"], "section": "CONTENT"},
     {"key": "arcMap.wholePath", "type": "flag", "label": "Show path ahead", "default": true, "section": "CONTENT"},
+    {"key": "map.waypoints", "type": "flag", "label": "Waypoints", "default": false, "section": "CONTENT"},
     {"key": "accent", "type": "color", "label": "Accent", "default": "#22d3eeff", "section": "COLORS"},
     {"key": "map.dot", "type": "color", "label": "Aircraft and text", "default": "#ffffffff", "section": "COLORS"},
     {"key": "map.slow", "type": "color", "label": "Slow", "default": "#38bdf8ff", "section": "COLORS"},
@@ -50,7 +51,8 @@
     {"when": {"$arcMap.coloring": "Speed"}, "settings": ["map.slow", "map.fast"]},
     {"when": {"$arcMap.view": "Follow"}, "settings": ["map.radius"]},
     {"when": {"any": ["$arcMap.north", "$arcMap.rings"]}, "settings": ["arcMap.font"]},
-    {"when": "$arcMap.distance", "settings": ["textColor"]}
+    {"when": "$arcMap.distance", "settings": ["textColor"]},
+    {"when": {"value": "HAS_WAYPOINTS"}, "settings": ["map.waypoints"]}
   ],
   "content": {
     "part": "layers",
@@ -60,7 +62,7 @@
     "parts": [
       {"part": "map", "width": "$arcMap.width", "height": "$arcMap.height",
         "follow": {"$arcMap.view": "Follow"}, "radius": "$map.radius", "headingUp": {"$arcMap.up": "Heading"},
-        "ahead": "$arcMap.wholePath", "start": "$map.start", "bySpeed": {"$arcMap.coloring": "Speed"},
+        "ahead": "$arcMap.wholePath", "start": "$map.start", "waypoints": "$map.waypoints", "bySpeed": {"$arcMap.coloring": "Speed"},
         "path": "$accent", "slow": "$map.slow", "fast": "$map.fast", "track": "$track", "lineWidth": "$map.line",
         "arrow": {"$arcMap.marker": "Arrow"}, "aircraftSize": "$map.dotSize", "color": "$map.dot",
         "north": "$arcMap.north", "scaleBar": "$arcMap.scaleBar", "rings": "$arcMap.rings", "font": "$arcMap.font"},

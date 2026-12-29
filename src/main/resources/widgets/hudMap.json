@@ -17,6 +17,7 @@
     {"key": "hudMap.up", "type": "choice", "label": "Top of the map", "default": "North",
       "options": ["North", "Heading"], "section": "CONTENT"},
     {"key": "hudMap.wholePath", "type": "flag", "label": "Show path ahead", "default": true, "section": "CONTENT"},
+    {"key": "map.waypoints", "type": "flag", "label": "Waypoints", "default": false, "section": "CONTENT"},
     {"key": "accent", "type": "color", "label": "Accent", "default": "#62f5a4ff", "section": "COLORS"},
     {"key": "map.dot", "type": "color", "label": "Aircraft and text", "default": "#ffffffff", "section": "COLORS"},
     {"key": "map.slow", "type": "color", "label": "Slow", "default": "#38bdf8ff", "section": "COLORS"},
@@ -48,7 +49,8 @@
     {"when": {"$hudMap.coloring": "Accent"}, "settings": ["accent"]},
     {"when": {"$hudMap.view": "Follow"}, "settings": ["map.radius"]},
     {"when": {"any": ["$hudMap.wholePath", "$hudMap.rings"]}, "settings": ["track"]},
-    {"when": {"any": ["$hudMap.north", "$hudMap.rings"]}, "settings": ["hudMap.font"]}
+    {"when": {"any": ["$hudMap.north", "$hudMap.rings"]}, "settings": ["hudMap.font"]},
+    {"when": {"value": "HAS_WAYPOINTS"}, "settings": ["map.waypoints"]}
   ],
   "content": {
     "part": "group",
@@ -70,7 +72,7 @@
         ]}},
       {"part": "map", "width": "$hudMap.width", "height": "$hudMap.height",
         "follow": {"$hudMap.view": "Follow"}, "radius": "$map.radius", "headingUp": {"$hudMap.up": "Heading"},
-        "ahead": "$hudMap.wholePath", "start": "$map.start", "bySpeed": {"$hudMap.coloring": "Speed"},
+        "ahead": "$hudMap.wholePath", "start": "$map.start", "waypoints": "$map.waypoints", "bySpeed": {"$hudMap.coloring": "Speed"},
         "path": "$accent", "slow": "$map.slow", "fast": "$map.fast", "track": "$track", "lineWidth": "$map.line",
         "arrow": {"$hudMap.marker": "Arrow"}, "aircraftSize": "$map.dotSize", "color": "$map.dot",
         "north": "$hudMap.north", "scaleBar": "$hudMap.scaleBar", "rings": "$hudMap.rings", "font": "$hudMap.font"}
