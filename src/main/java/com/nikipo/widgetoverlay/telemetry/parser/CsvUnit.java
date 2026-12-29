@@ -33,6 +33,10 @@ public enum CsvUnit {
     AMPERES("A", 1, "a", "amps"),
     MILLIAMPERES("mA", 0.001, "ma"),
 
+    MILLIAMPERE_HOURS("mAh", 1, "mah"),
+    AMPERE_HOURS("Ah", 1000, "ah"),
+    WATTS("W", 1, "w", "watts"),
+
     PERCENT("%", 1, "percent", "pct"),
     FRACTION("0 to 1", 100, "0to1");
 
@@ -44,6 +48,8 @@ public enum CsvUnit {
     static final List<CsvUnit> COORDINATES = List.of(DEGREES, DEGREES_E7);
     static final List<CsvUnit> VOLTAGES = List.of(VOLTS, MILLIVOLTS);
     static final List<CsvUnit> CURRENTS = List.of(AMPERES, MILLIAMPERES);
+    static final List<CsvUnit> CHARGES = List.of(MILLIAMPERE_HOURS, AMPERE_HOURS);
+    static final List<CsvUnit> POWERS = List.of(WATTS);
     static final List<CsvUnit> PERCENTAGES = List.of(PERCENT, FRACTION);
 
     private final String label;

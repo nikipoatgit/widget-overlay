@@ -125,6 +125,9 @@ public class CsvParser implements TelemetryParser {
                     addFloat(t, TelemetryCapability.WIND_DIRECTION, t.windDirection, timeUs, value);
                 case ARMED -> t.add(TelemetryCapability.ARMED, t.armed, timeUs, (Boolean) value);
                 case FLIGHT_MODE -> t.add(TelemetryCapability.FLIGHT_MODE, t.flightMode, timeUs, (String) value);
+                case THROTTLE -> addExtra(t, TelemetryCapability.THROTTLE, t.throttle, timeUs, value);
+                case BATTERY_USED -> addExtra(t, TelemetryCapability.BATTERY_USED, t.batteryUsed, timeUs, value);
+                case BATTERY_POWER -> addExtra(t, TelemetryCapability.BATTERY_POWER, t.batteryPower, timeUs, value);
             }
         });
     }
@@ -132,6 +135,11 @@ public class CsvParser implements TelemetryParser {
     private static void addFloat(Telemetry telemetry, TelemetryCapability capability, TimeSeries<Float, ?> series,
                                  long timeUs, Object value) {
         telemetry.add(capability, series, timeUs, ((Double) value).floatValue());
+    }
+
+    private static void addExtra(Telemetry telemetry, TelemetryCapability capability, TimeSeries<Float, ?> series,
+                                 long timeUs, Object value) {
+        telemetry.addExtra(capability, series, timeUs, ((Double) value).floatValue());
     }
 
     private static void addInteger(Telemetry telemetry, TelemetryCapability capability,

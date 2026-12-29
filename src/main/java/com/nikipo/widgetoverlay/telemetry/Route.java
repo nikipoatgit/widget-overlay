@@ -8,6 +8,9 @@ import java.util.List;
  */
 public final class Route {
 
+    /** A waypoint on the same map. */
+    public record Point(int number, double x, double y) {}
+
     private static final int MAX_POINTS = 1500;
     private static final double METERS_PER_DEGREE = Math.toRadians(1) * 6_371_000;
 
@@ -22,6 +25,7 @@ public final class Route {
     private double minY;
     private double maxX;
     private double maxY;
+    private final List<Point> waypoints;
 
     /** The telemetry must have a position. */
     Route(Telemetry telemetry) {
@@ -46,6 +50,8 @@ public final class Route {
         for (int i = 0; i < size; i++) {
             speeds[i] = telemetry.groundSpeed.isEmpty() ? speedAt(i) : telemetry.groundSpeed.sample(timesUs[i]);
         }
+        waypoints = telemetry.getWaypoints().stream()
+                .map(point -> new Point(point.number(), east(point.longitude()), north(point.latitude()))).toList();
     }
 
     public double east(double longitude) {
@@ -67,6 +73,11 @@ public final class Route {
     public double minY() { return minY; }
     public double maxX() { return maxX; }
     public double maxY() { return maxY; }
+
+    /** The mission in its order, empty if there is none. It can lie outside the limits of the path. */
+    public List<Point> waypoints() {
+        return waypoints;
+    }
 
     /** Number of points that were reached at a time. */
     public int pointsUntil(long timeUs) {

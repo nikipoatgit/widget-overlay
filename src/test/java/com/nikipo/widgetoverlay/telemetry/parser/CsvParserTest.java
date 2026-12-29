@@ -230,4 +230,16 @@ class CsvParserTest {
         assertEquals(4, telemetry.groundSpeed.latest());
         assertEquals(7, telemetry.roll.latest(), "the last one of the same name");
     }
+
+    @Test
+    void newValuesDoNotMoveTheStartOfTheLog() throws Exception {
+        Path file = Files.writeString(tempDir.resolve("power.csv"),
+                "time,throttle,roll,capacityused(ah),power\n1,40,,0.1,90\n2,50,3,0.2,95\n");
+        Telemetry telemetry = new CsvParser(null).parse(file);
+
+        assertEquals(2_000_000, telemetry.getStartTimeUs());
+        assertEquals(40f, telemetry.throttle.getBuffer().getFirst().value());
+        assertEquals(200f, telemetry.batteryUsed.latest(), 1e-3);
+        assertEquals(95f, telemetry.batteryPower.latest());
+    }
 }

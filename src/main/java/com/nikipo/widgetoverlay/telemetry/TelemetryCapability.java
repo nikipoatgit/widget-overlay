@@ -33,5 +33,25 @@ public enum TelemetryCapability {
     WIND_SPEED,
     WIND_DIRECTION,
 
-    RSSI
+    RSSI,
+
+    THROTTLE,
+    BATTERY_USED,
+    BATTERY_POWER,
+    G_FORCE,
+    VIBRATION,
+    ANGLE_OF_ATTACK,
+    SIDESLIP,
+    GPS_ACCURACY,
+    HEIGHT_ABOVE_GROUND,
+    AUTOPILOT_LOAD,
+    AUTOPILOT_TEMPERATURE,
+
+    MESSAGE,
+    RC_STICKS,
+    RC_CHANNELS,
+    SERVO_OUTPUTS,
+    CONTROL_SURFACES,
+    /** Distance and direction of the current target. */
+    WAYPOINT
 }

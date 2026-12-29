@@ -1,6 +1,7 @@
 package com.nikipo.widgetoverlay.telemetry.parser;
 
 import java.util.Map;
+import java.util.Set;
 
 /** ArduPilot vehicle types. Each one numbers its flight modes differently. */
 enum Vehicle {
@@ -40,6 +41,10 @@ enum Vehicle {
             Map.entry(3, "SERVO_TEST"), Map.entry(4, "GUIDED"), Map.entry(10, "AUTO"),
             Map.entry(16, "INITIALISING")));
 
+    /** The modes in which the autopilot flies to a point. In others the log keeps an old one. */
+    private static final Set<String> MODES_WITH_TARGET = Set.of("AUTO", "RTL", "LOITER", "GUIDED", "TAKEOFF",
+            "AUTOLAND", "AVOID_ADSB", "QRTL");
+
     private final String firmwareName;
     private final Map<Integer, String> modes;
 
@@ -55,5 +60,9 @@ enum Vehicle {
     /** Modes that are newer than this list are shown with their number. */
     String modeName(int mode) {
         return modes.getOrDefault(mode, "MODE " + mode);
+    }
+
+    static boolean hasTarget(String mode) {
+        return MODES_WITH_TARGET.contains(mode);
     }
 }

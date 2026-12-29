@@ -82,6 +82,7 @@ class CsvTableTest {
                 Map.entry(CsvField.BATTERY_VOLTAGE, "RxBt(V) V"),
                 Map.entry(CsvField.BATTERY_CURRENT, "Curr(A) A"),
                 Map.entry(CsvField.BATTERY_REMAINING, "Bat%(%) %"),
+                Map.entry(CsvField.BATTERY_USED, "Capa(mAh) mAh"),
                 Map.entry(CsvField.PITCH, "Ptch(rad) rad"),
                 Map.entry(CsvField.ROLL, "Roll(rad) rad"),
                 Map.entry(CsvField.HEADING, "Hdg(@) °"),
@@ -198,5 +199,34 @@ class CsvTableTest {
         assertEquals("2026-05-31 14:05:09", table.example(CsvField.TIME, new Column("date", CsvUnit.DATE_TIME)));
         assertEquals("14:05:09", table.example(CsvField.TIME, new Column("time", CsvUnit.DATE_TIME)));
         assertNull(table.example(CsvField.TIME, new Column("ms", CsvUnit.DATE_TIME)));
+    }
+
+    @Test
+    void readsTheThrottleAndWhatTheBatteryGave() throws Exception {
+        CsvTable table = read("time,Throttle (%),Capa(mAh),Power (W)\n1,45,320,120\n");
+        assertEquals("45%", table.example(CsvField.THROTTLE, new Column("Throttle (%)", CsvUnit.PERCENT)));
+        assertEquals("320.0 mAh",
+                table.example(CsvField.BATTERY_USED, new Column("Capa(mAh)", CsvUnit.MILLIAMPERE_HOURS)));
+        assertEquals("320000.0 mAh",
+                table.example(CsvField.BATTERY_USED, new Column("Capa(mAh)", CsvUnit.AMPERE_HOURS)));
+        CsvMapping mapping = table.suggest();
+        assertEquals(CsvUnit.MILLIAMPERE_HOURS, mapping.get(CsvField.BATTERY_USED).unit());
+        assertEquals("Power (W)", mapping.get(CsvField.BATTERY_POWER).name());
+        assertEquals("Throttle (%)", mapping.get(CsvField.THROTTLE).name());
+    }
+
+    @Test
+    void newFieldsTakeNoColumnFromOlderOnes() {
+        assertNull(CsvGuess.of("Thr"), "the stick in logs of EdgeTX, from -1024 to 1024");
+        for (CsvField field : CsvField.values()) {
+            for (String name : field.names()) {
+                assertEquals(field, CsvGuess.of(name).field(), name);
+                for (CsvUnit unit : field.units()) {
+                    for (String spelling : unit.spellings()) {
+                        assertEquals(field, CsvGuess.of(name + "_" + spelling).field(), name + "_" + spelling);
+                    }
+                }
+            }
+        }
     }
 }

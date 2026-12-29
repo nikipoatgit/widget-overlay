@@ -2,6 +2,8 @@ package com.nikipo.widgetoverlay.telemetry;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class RouteTest {
@@ -82,5 +84,20 @@ class RouteTest {
             parked.addPosition(i, 50.0, 8.0);
         }
         assertEquals(1, parked.getRoute().size());
+    }
+
+    @Test
+    void putsWaypointsOnTheSameMap() {
+        telemetry.addPosition(0, 60.0, 10.0);
+        telemetry.addPosition(10_000_000, 60.001, 10.0);
+        assertEquals(List.of(), telemetry.getRoute().waypoints());
+
+        telemetry.setWaypoints(List.of(new Waypoint(3, 60.002, 10.002)));
+
+        Route route = telemetry.getRoute();
+        assertEquals(3, route.waypoints().getFirst().number());
+        assertEquals(111.2, route.waypoints().getFirst().x(), 0.1);
+        assertEquals(222.4, route.waypoints().getFirst().y(), 0.1);
+        assertEquals(111.2, route.maxY(), 0.1, "only the path counts");
     }
 }

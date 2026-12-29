@@ -156,7 +156,7 @@ public final class CsvTable {
             case TIME -> describeTime(unit, (Long) value);
             case LATITUDE, LONGITUDE -> String.format(Locale.ROOT, "%.6f°", (Double) value);
             case ROLL, PITCH, HEADING, WIND_DIRECTION -> String.format(Locale.ROOT, "%.1f°", (Double) value);
-            case BATTERY_REMAINING, RSSI -> Math.round((Double) value) + "%";
+            case BATTERY_REMAINING, RSSI, THROTTLE -> Math.round((Double) value) + "%";
             case SATELLITES, GPS_FIX -> String.valueOf(Math.round((Double) value));
             case ARMED -> (Boolean) value ? "Armed" : "Disarmed";
             case FLIGHT_MODE -> (String) value;

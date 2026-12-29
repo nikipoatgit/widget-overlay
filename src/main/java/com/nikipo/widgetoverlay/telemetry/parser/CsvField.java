@@ -39,7 +39,11 @@ public enum CsvField {
     WIND_SPEED("Wind speed", CsvUnit.SPEEDS, List.of("windspeed"), "windvel"),
     WIND_DIRECTION("Wind from", CsvUnit.ANGLES, List.of("winddirection", "winddir")),
     ARMED("Armed", List.of(), List.of("armed")),
-    FLIGHT_MODE("Flight mode", List.of(), List.of("flightmode", "mode"), "fm", "flycstate");
+    FLIGHT_MODE("Flight mode", List.of(), List.of("flightmode", "mode"), "fm", "flycstate"),
+    // "thr" is not here, because EdgeTX writes the position of the stick under that name.
+    THROTTLE("Throttle", CsvUnit.PERCENTAGES, List.of(), "throttle"),
+    BATTERY_USED("Battery used", CsvUnit.CHARGES, List.of(), "batteryused", "capa", "capacityused", "currtot"),
+    BATTERY_POWER("Power", CsvUnit.POWERS, List.of(), "batterypower", "power", "watts");
 
     private final String label;
     private final List<CsvUnit> units;

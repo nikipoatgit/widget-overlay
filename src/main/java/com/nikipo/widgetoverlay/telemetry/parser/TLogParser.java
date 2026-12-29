@@ -1,11 +1,15 @@
 package com.nikipo.widgetoverlay.telemetry.parser;
 
+import com.nikipo.widgetoverlay.telemetry.ContinuousTimeSeries;
 import com.nikipo.widgetoverlay.telemetry.Home;
+import com.nikipo.widgetoverlay.telemetry.Interpolation;
 import com.nikipo.widgetoverlay.telemetry.Telemetry;
+import com.nikipo.widgetoverlay.telemetry.TelemetryCapability;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -31,7 +35,9 @@ public final class TLogParser implements TelemetryParser {
     private enum Message {
         HEARTBEAT(0, 50), SYS_STATUS(1, 124), GPS_RAW_INT(24, 24), ATTITUDE(30, 39),
         GLOBAL_POSITION_INT(33, 104), RC_CHANNELS(65, 118), VFR_HUD(74, 20), WIND(168, 1),
-        HOME_POSITION(242, 104);
+        HOME_POSITION(242, 104), PARAM_VALUE(22, 220), RAW_IMU(27, 144), SERVO_OUTPUT_RAW(36, 222),
+        NAV_CONTROLLER_OUTPUT(62, 183), BATTERY_STATUS(147, 154), VIBRATION(241, 90), STATUSTEXT(253, 83),
+        AOA_SSA(11020, 205);
 
         private final int id;
         private final int checksumSeed;
@@ -51,6 +57,15 @@ public final class TLogParser implements TelemetryParser {
     /** The latest home position, until a heartbeat tells whether the vehicle has landed. */
     private Home newHome;
 
+    private final ContinuousTimeSeries<Float> targetDistance = new ContinuousTimeSeries<>(Interpolation.LINEAR);
+    private final ContinuousTimeSeries<Float> targetBearing = new ContinuousTimeSeries<>(Interpolation.ANGLE);
+    private final ContinuousTimeSeries<Float> wantedRoll = new ContinuousTimeSeries<>(Interpolation.SIGNED_ANGLE);
+    private final ContinuousTimeSeries<Float> wantedPitch = new ContinuousTimeSeries<>(Interpolation.LINEAR);
+    private boolean hasWanted;
+    private final FlowAngles flowAngles = new FlowAngles();
+    private final ControlSetup controlSetup = new ControlSetup();
+    private final MessageLog messages = new MessageLog();
+
     @Override
     public Telemetry parse(Path file) throws IOException, ParserException {
         byte[] data = Files.readAllBytes(file);
@@ -62,6 +77,15 @@ public final class TLogParser implements TelemetryParser {
             position += length > 0 ? length : 1;
         }
         updateHome(telemetry);
+        flowAngles.addTo(telemetry);
+        telemetry.addExtra(WAYPOINT, telemetry.targetDistance, targetDistance);
+        telemetry.addExtra(WAYPOINT, telemetry.targetBearing, targetBearing);
+        if (hasWanted) {
+            wantedRoll.getBuffer().forEach(roll -> telemetry.wantedRoll.add(roll.timeUs(), roll.value()));
+            wantedPitch.getBuffer().forEach(pitch -> telemetry.wantedPitch.add(pitch.timeUs(), pitch.value()));
+        }
+        controlSetup.addTo(telemetry);
+        messages.addTo(telemetry);
         if (telemetry.getCapabilities().isEmpty()) {
             throw new ParserException("No ArduPilot telemetry found in " + file.getFileName());
         }
@@ -126,6 +150,10 @@ public final class TLogParser implements TelemetryParser {
                 if (p.get(5) == ARDUPILOT) { // others number their modes differently
                     t.add(FLIGHT_MODE, t.flightMode, timeUs, vehicle.modeName(p.getInt(0)));
                 }
+                if (!hasTarget(t)) {
+                    // The vehicle can stop sending its target, so the last one must not stay.
+                    setTarget(timeUs, Float.NaN, Float.NaN);
+                }
                 boolean armed = (p.get(6) & ARMED_FLAG) != 0;
                 if (t.armed.isEmpty() || t.armed.latest() != armed) {
                     t.add(ARMED, t.armed, timeUs, armed);
@@ -133,7 +161,11 @@ public final class TLogParser implements TelemetryParser {
                 updateHome(t);
             }
             case SYS_STATUS -> {
+                t.addExtra(AUTOPILOT_LOAD, t.autopilotLoad, timeUs, unsigned(p, 12) / 10f);
                 int millivolts = unsigned(p, 14);
+                if (millivolts != 0xFFFF && p.getShort(16) != -1) {
+                    t.addExtra(BATTERY_POWER, t.batteryPower, timeUs, millivolts / 1000f * p.getShort(16) / 100f);
+                }
                 if (millivolts != 0xFFFF) {
                     t.add(BATTERY_VOLTAGE, t.batteryVoltage, timeUs, millivolts / 1000f);
                 }
@@ -149,10 +181,20 @@ public final class TLogParser implements TelemetryParser {
                 if ((p.get(29) & 0xFF) != 0xFF) {
                     t.add(SATELLITES, t.satellites, timeUs, p.get(29) & 0xFF);
                 }
+                if (p.getInt(34) > 0) { // only in MAVLink 2
+                    t.addExtra(GPS_ACCURACY, t.gpsAccuracy, timeUs, p.getInt(34) / 1000f);
+                }
             }
             case ATTITUDE -> {
-                t.add(ROLL_PITCH, t.roll, timeUs, (float) Math.toDegrees(p.getFloat(4)));
-                t.add(ROLL_PITCH, t.pitch, timeUs, (float) Math.toDegrees(p.getFloat(8)));
+                float roll = (float) Math.toDegrees(p.getFloat(4));
+                float pitch = (float) Math.toDegrees(p.getFloat(8));
+                t.add(ROLL_PITCH, t.roll, timeUs, roll);
+                t.add(ROLL_PITCH, t.pitch, timeUs, pitch);
+                if (!t.flightMode.isEmpty() && t.flightMode.latest().equals("MANUAL")) {
+                    // Nothing else is wanted then, and planes do not send it.
+                    wantedRoll.add(timeUs, roll);
+                    wantedPitch.add(timeUs, pitch);
+                }
                 t.add(HEADING, t.heading, timeUs, compass(Math.toDegrees(p.getFloat(12))));
             }
             case GLOBAL_POSITION_INT -> {
@@ -161,6 +203,7 @@ public final class TLogParser implements TelemetryParser {
                 t.add(RELATIVE_ALTITUDE, t.relativeAltitude, timeUs, p.getInt(16) / 1000f);
             }
             case RC_CHANNELS -> {
+                addChannels(t, TelemetryCapability.RC_CHANNELS, timeUs, p, 4, 1, 16);
                 if ((p.get(41) & 0xFF) != 0xFF) {
                     t.add(RSSI, t.rssi, timeUs, Math.round((p.get(41) & 0xFF) * 100 / 254f));
                 }
@@ -169,7 +212,7 @@ public final class TLogParser implements TelemetryParser {
                 t.add(AIR_SPEED, t.airSpeed, timeUs, p.getFloat(0));
                 t.add(GROUND_SPEED, t.groundSpeed, timeUs, p.getFloat(4));
                 t.add(CLIMB_RATE, t.climbRate, timeUs, p.getFloat(12));
-                t.throttle.add(timeUs, (float) p.getShort(18));
+                t.addExtra(THROTTLE, t.throttle, timeUs, (float) p.getShort(18));
             }
             case WIND -> {
                 t.add(WIND_DIRECTION, t.windDirection, timeUs, compass(p.getFloat(0)));
@@ -177,7 +220,64 @@ public final class TLogParser implements TelemetryParser {
             }
             case HOME_POSITION ->
                 newHome = new Home(p.getInt(0) / 1e7, p.getInt(4) / 1e7, p.getInt(8) / 1000.0);
+            case PARAM_VALUE -> controlSetup.parameter(text(p, 8, 16), p.getFloat(0));
+            case RAW_IMU -> {
+                // Thousandths, and the axis points down.
+                t.addExtra(G_FORCE, t.gForce, timeUs, -p.getShort(12) / 1000f);
+                if (p.getShort(27) != 0) { // only in MAVLink 2
+                    t.addExtra(AUTOPILOT_TEMPERATURE, t.autopilotTemperature, timeUs, p.getShort(27) / 100f);
+                }
+            }
+            case SERVO_OUTPUT_RAW -> {
+                if (p.get(20) == 0) { // the next port has the outputs after 16
+                    addChannels(t, SERVO_OUTPUTS, timeUs, p, 4, 1, 8);
+                    addChannels(t, SERVO_OUTPUTS, timeUs, p, 21, 9, 8);
+                }
+            }
+            case NAV_CONTROLLER_OUTPUT -> {
+                hasWanted = true;
+                wantedRoll.add(timeUs, p.getFloat(0));
+                wantedPitch.add(timeUs, p.getFloat(4));
+                if (hasTarget(t)) {
+                    setTarget(timeUs, unsigned(p, 24), compass(p.getShort(22)));
+                }
+            }
+            case BATTERY_STATUS -> {
+                if (p.get(32) == 0 && p.getInt(0) != -1) {
+                    t.addExtra(BATTERY_USED, t.batteryUsed, timeUs, (float) p.getInt(0));
+                }
+            }
+            case VIBRATION -> t.addExtra(TelemetryCapability.VIBRATION, t.vibration, timeUs,
+                    Math.max(p.getFloat(8), Math.max(p.getFloat(12), p.getFloat(16))));
+            // Texts of more than 50 letters are sent in parts, which have a number that is not 0 in common.
+            case STATUSTEXT -> messages.add(timeUs, p.getShort(51) == 0 ? 0 : p.get(53) & 0xFF, text(p, 1, 50));
+            case AOA_SSA -> flowAngles.add(timeUs, p.getFloat(8), p.getFloat(12));
         }
+    }
+
+    private static boolean hasTarget(Telemetry t) {
+        return !t.flightMode.isEmpty() && Vehicle.hasTarget(t.flightMode.latest());
+    }
+
+    private void setTarget(long timeUs, float distance, float bearing) {
+        targetDistance.add(timeUs, distance);
+        targetBearing.add(timeUs, bearing);
+    }
+
+    private static void addChannels(Telemetry t, TelemetryCapability capability, long timeUs, ByteBuffer payload,
+                                    int offset, int firstChannel, int count) {
+        for (int i = 0; i < count; i++) {
+            int pulse = unsigned(payload, offset + 2 * i);
+            t.addChannel(capability, firstChannel + i, timeUs, pulse == 0xFFFF ? 0 : pulse);
+        }
+    }
+
+    private static String text(ByteBuffer payload, int offset, int length) {
+        byte[] bytes = new byte[length];
+        payload.get(offset, bytes);
+        String text = new String(bytes, StandardCharsets.UTF_8);
+        int end = text.indexOf(0);
+        return end < 0 ? text : text.substring(0, end);
     }
 
     /** ArduPilot moves home to the vehicle when it is disarmed, so a home after landing is not that of the flight. */

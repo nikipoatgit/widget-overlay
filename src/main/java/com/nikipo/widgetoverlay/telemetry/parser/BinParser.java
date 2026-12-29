@@ -4,7 +4,9 @@ import com.nikipo.widgetoverlay.telemetry.ContinuousTimeSeries;
 import com.nikipo.widgetoverlay.telemetry.Home;
 import com.nikipo.widgetoverlay.telemetry.Interpolation;
 import com.nikipo.widgetoverlay.telemetry.Telemetry;
+import com.nikipo.widgetoverlay.telemetry.TelemetryCapability;
 import com.nikipo.widgetoverlay.telemetry.TimedValue;
+import com.nikipo.widgetoverlay.telemetry.Waypoint;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -12,9 +14,13 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
 
 import static com.nikipo.widgetoverlay.telemetry.TelemetryCapability.*;
 
@@ -57,10 +63,38 @@ public class BinParser implements TelemetryParser {
     /** ORGN.Type of the home position. Type 0 is the origin of the position estimate. */
     private static final int HOME_ORIGIN = 1;
 
+    private static final double GRAVITY = 9.80665;
+    /** AETR has commands in hundredths of a degree of a surface that can turn by 45 degrees. */
+    private static final float FULL_SURFACE = 4500;
+    private static final int CHANNELS = 16;
+    /** CTUN.AsT if the airspeed was measured. */
+    private static final int AIRSPEED_SENSOR = 1;
+    /** Commands of a mission with a place to fly to: waypoint, loiter, land, takeoff and spline waypoint. */
+    private static final Set<Integer> WAYPOINT_COMMANDS = Set.of(16, 17, 18, 19, 21, 22, 82);
+
     private final Map<Integer, FormatDef> formats = new HashMap<>();
     private Vehicle vehicle;
     /** Signal of the telemetry radio, only used when the log has none of the receiver. */
     private final ContinuousTimeSeries<Integer> radioRssi = new ContinuousTimeSeries<>(Interpolation.NONE);
+    // The same for values that other messages have only in some logs.
+    private final ContinuousTimeSeries<Float> barometerClimb = linear();
+    private final ContinuousTimeSeries<Float> airspeedInUse = linear();
+    private boolean airspeedMeasured = true;
+    private final ContinuousTimeSeries<Float> windSpeed = linear();
+    private final ContinuousTimeSeries<Float> windDirection = new ContinuousTimeSeries<>(Interpolation.ANGLE);
+
+    private final ContinuousTimeSeries<Float> targetDistance = linear();
+    private final ContinuousTimeSeries<Float> targetBearing = new ContinuousTimeSeries<>(Interpolation.ANGLE);
+    private final FlowAngles flowAngles = new FlowAngles();
+    private final ControlSetup controlSetup = new ControlSetup();
+    private final MessageLog messages = new MessageLog();
+    private final Map<Integer, Waypoint> mission = new TreeMap<>();
+    /** Adds the values that do not count for the start of the log, which must be known before. */
+    private final List<Runnable> extras = new ArrayList<>();
+
+    private static ContinuousTimeSeries<Float> linear() {
+        return new ContinuousTimeSeries<>(Interpolation.LINEAR);
+    }
 
     @Override
     public Telemetry parse(Path file) throws IOException, ParserException {
@@ -145,11 +179,37 @@ public class BinParser implements TelemetryParser {
                 telemetry.add(RSSI, telemetry.rssi, sample.timeUs(), sample.value());
             }
         }
+        extras.forEach(Runnable::run);
+        addFallbacks(telemetry);
+        flowAngles.addTo(telemetry);
+        telemetry.addExtra(WAYPOINT, telemetry.targetDistance, targetDistance);
+        telemetry.addExtra(WAYPOINT, telemetry.targetBearing, targetBearing);
+        controlSetup.addTo(telemetry);
+        messages.addTo(telemetry);
+        telemetry.setWaypoints(List.copyOf(mission.values()));
         if (telemetry.getCapabilities().isEmpty()) {
             throw new ParserException("No flight data found in " + file.getFileName());
         }
 
         return telemetry;
+    }
+
+    private void addFallbacks(Telemetry t) {
+        if (t.climbRate.isEmpty()) {
+            t.addExtra(CLIMB_RATE, t.climbRate, barometerClimb);
+        }
+        if (t.airSpeed.isEmpty() && !airspeedInUse.isEmpty()) {
+            t.addExtra(AIR_SPEED, t.airSpeed, airspeedInUse);
+            if (!airspeedMeasured) {
+                t.markEstimated(AIR_SPEED);
+            }
+        }
+        if (t.windSpeed.isEmpty() && t.windDirection.isEmpty()) {
+            t.addExtra(WIND_SPEED, t.windSpeed, windSpeed);
+            t.addExtra(WIND_DIRECTION, t.windDirection, windDirection);
+            t.markEstimated(WIND_SPEED);
+            t.markEstimated(WIND_DIRECTION);
+        }
     }
 
     // -------------------------------------------------------------------
@@ -162,7 +222,21 @@ public class BinParser implements TelemetryParser {
 
         switch (name) {
 
-            case "MSG" -> detectVehicle(String.valueOf(fields.get("Message")));
+            case "MSG" -> {
+                String text = String.valueOf(fields.get("Message"));
+                detectVehicle(text);
+                if (timeUs != null) {
+                    Integer part = asInt(fields.get("Seq"));
+                    messages.add(timeUs, part == null ? 0 : part, text);
+                }
+            }
+
+            case "PARM" -> {
+                Float value = asFloat(fields.get("Value"));
+                if (value != null) {
+                    controlSetup.parameter(String.valueOf(fields.get("Name")), value);
+                }
+            }
 
             case "ATT" -> {
                 if (timeUs == null)
@@ -173,6 +247,12 @@ public class BinParser implements TelemetryParser {
                 t.add(ROLL_PITCH, t.roll, timeUs, roll);
                 t.add(ROLL_PITCH, t.pitch, timeUs, pitch);
                 t.add(HEADING, t.heading, timeUs, yaw);
+                Float wantedRoll = asFloat(fields.get("DesRoll"));
+                Float wantedPitch = asFloat(fields.get("DesPitch"));
+                if (wantedRoll != null && wantedPitch != null) {
+                    t.wantedRoll.add(timeUs, wantedRoll);
+                    t.wantedPitch.add(timeUs, wantedPitch);
+                }
             }
 
             case "GPS" -> {
@@ -214,7 +294,13 @@ public class BinParser implements TelemetryParser {
                 Float throttle = asFloat(fields.get("ThO"));
                 if (throttle != null) {
                     // Copters log a fraction, together with the input "ThI". Planes log percent.
-                    t.throttle.add(timeUs, fields.containsKey("ThI") ? throttle * 100 : throttle);
+                    addExtra(t, THROTTLE, t.throttle, timeUs, fields.containsKey("ThI") ? throttle * 100 : throttle);
+                }
+                Float airspeed = asFloat(fields.get("As"));
+                if (airspeed != null) {
+                    airspeedInUse.add(timeUs, airspeed);
+                    Integer source = asInt(fields.get("AsT"));
+                    airspeedMeasured &= source != null && source == AIRSPEED_SENSOR;
                 }
             }
 
@@ -247,6 +333,92 @@ public class BinParser implements TelemetryParser {
                 t.add(WIND_SPEED, t.windSpeed, timeUs, speed);
                 t.add(WIND_DIRECTION, t.windDirection, timeUs, dir);
             }
+
+            case "XKF2" -> {
+                Float north = asFloat(fields.get("VWN"));
+                Float east = asFloat(fields.get("VWE"));
+                if (timeUs == null || north == null || east == null || !isFirstInstance(fields))
+                    break;
+                // The filter has no wind yet if both are exactly 0. Otherwise they say where the wind blows to.
+                boolean known = north != 0 || east != 0;
+                windSpeed.add(timeUs, known ? (float) Math.hypot(north, east) : Float.NaN);
+                windDirection.add(timeUs,
+                        known ? (float) (Math.toDegrees(Math.atan2(-east, -north)) + 360) % 360 : Float.NaN);
+            }
+
+            case "XKF5" -> {
+                if (timeUs == null || !isFirstInstance(fields))
+                    break;
+                addExtra(t, HEIGHT_ABOVE_GROUND, t.heightAboveGround, timeUs, asFloat(fields.get("HAGL")));
+            }
+
+            case "BARO" -> {
+                Float climb = asFloat(fields.get("CRt"));
+                if (timeUs != null && climb != null && isFirstInstance(fields)) {
+                    barometerClimb.add(timeUs, climb);
+                }
+            }
+
+            case "IMU" -> {
+                if (timeUs == null || !isFirstInstance(fields))
+                    break;
+                Float down = asFloat(fields.get("AccZ"));
+                addExtra(t, G_FORCE, t.gForce, timeUs, down == null ? null : (float) (-down / GRAVITY));
+                addExtra(t, AUTOPILOT_TEMPERATURE, t.autopilotTemperature, timeUs, asFloat(fields.get("T")));
+            }
+
+            case "VIBE" -> {
+                Float x = asFloat(fields.get("VibeX"));
+                Float y = asFloat(fields.get("VibeY"));
+                Float z = asFloat(fields.get("VibeZ"));
+                if (timeUs == null || x == null || y == null || z == null || !isFirstInstance(fields))
+                    break;
+                addExtra(t, VIBRATION, t.vibration, timeUs, Math.max(x, Math.max(y, z)));
+            }
+
+            case "AOA" -> {
+                if (timeUs != null) {
+                    flowAngles.add(timeUs, asFloat(fields.get("AOA")), asFloat(fields.get("SSA")));
+                }
+            }
+
+            case "GPA" -> {
+                if (timeUs == null || !isFirstInstance(fields))
+                    break;
+                addExtra(t, GPS_ACCURACY, t.gpsAccuracy, timeUs, asFloat(fields.get("HAcc")));
+            }
+
+            case "PM" -> {
+                Float load = asFloat(fields.get("Load"));
+                if (timeUs != null) {
+                    // Tenths of a percent.
+                    addExtra(t, AUTOPILOT_LOAD, t.autopilotLoad, timeUs, load == null ? null : load / 10);
+                }
+            }
+
+            case "RCIN", "RCI2" -> addChannels(t, RC_CHANNELS, timeUs, fields);
+            case "RCOU" -> addChannels(t, SERVO_OUTPUTS, timeUs, fields);
+
+            case "AETR" -> {
+                if (timeUs == null)
+                    break;
+                addSurface(t, t.aileron, timeUs, asFloat(fields.get("Ail")), FULL_SURFACE);
+                addSurface(t, t.elevator, timeUs, asFloat(fields.get("Elev")), FULL_SURFACE);
+                addSurface(t, t.rudder, timeUs, asFloat(fields.get("Rudd")), FULL_SURFACE);
+                addSurface(t, t.flap, timeUs, asFloat(fields.get("Flap")), 100);
+            }
+
+            case "NTUN" -> {
+                Float distance = asFloat(fields.get("Dist"));
+                Float bearing = asFloat(fields.get("TBrg"));
+                if (timeUs == null || distance == null || bearing == null)
+                    break;
+                boolean known = !t.flightMode.isEmpty() && Vehicle.hasTarget(t.flightMode.latest());
+                targetDistance.add(timeUs, known ? distance : Float.NaN);
+                targetBearing.add(timeUs, known ? bearing : Float.NaN);
+            }
+
+            case "CMD" -> addCommand(fields);
 
             // A log can hold the signal of the telemetry radio ("RAD") and of
             // the receiver ("RSSI"). Both are converted to percent.
@@ -321,10 +493,49 @@ public class BinParser implements TelemetryParser {
         Float volt = asFloat(fields.get("Volt"));
         Float curr = asFloat(fields.get("Curr"));
         Integer remPct = asInt(fields.get("RemPct"));
+        addExtra(t, BATTERY_USED, t.batteryUsed, timeUs, asFloat(fields.get("CurrTot")));
+        addExtra(t, BATTERY_POWER, t.batteryPower, timeUs, volt == null || curr == null ? null : volt * curr);
         t.add(BATTERY_VOLTAGE, t.batteryVoltage, timeUs, volt);
         t.add(BATTERY_CURRENT, t.batteryCurrent, timeUs, curr);
         // 255 means that the percentage is not known.
         t.add(BATTERY_REMAINING, t.batteryRemaining, timeUs, remPct == null || remPct > 100 ? null : remPct);
+    }
+
+    private void addExtra(Telemetry t, TelemetryCapability capability, ContinuousTimeSeries<Float> series,
+                          long timeUs, Float value) {
+        extras.add(() -> t.addExtra(capability, series, timeUs, value));
+    }
+
+    private void addSurface(Telemetry t, ContinuousTimeSeries<Float> series, long timeUs, Float value, float full) {
+        addExtra(t, CONTROL_SURFACES, series, timeUs, value == null ? null : Math.clamp(value / full, -1, 1));
+    }
+
+    /** The columns are C1, C2 and so on. */
+    private void addChannels(Telemetry t, TelemetryCapability capability, Long timeUs, Map<String, Object> fields) {
+        for (int number = 1; number <= CHANNELS && timeUs != null; number++) {
+            Integer pulse = asInt(fields.get("C" + number));
+            if (pulse != null) {
+                int channel = number;
+                extras.add(() -> t.addChannel(capability, channel, timeUs, pulse));
+            }
+        }
+    }
+
+    /** The mission is written at the start of the log, and again when it changes. */
+    private void addCommand(Map<String, Object> fields) {
+        Integer total = asInt(fields.get("CTot"));
+        Integer number = asInt(fields.get("CNum"));
+        Integer command = asInt(fields.get("CId"));
+        Long latitude = asLong(fields.get("Lat"));
+        Long longitude = asLong(fields.get("Lng"));
+        if (total == null || number == null || command == null || latitude == null || longitude == null) {
+            return;
+        }
+        mission.keySet().removeIf(old -> old >= total || old.equals(number));
+        // Number 0 is home.
+        if (number > 0 && number < total && WAYPOINT_COMMANDS.contains(command) && (latitude != 0 || longitude != 0)) {
+            mission.put(number, new Waypoint(number, latitude / 1e7, longitude / 1e7));
+        }
     }
 
     private void detectVehicle(String message) {
@@ -339,7 +550,7 @@ public class BinParser implements TelemetryParser {
 
     /** Logs repeat a message for each sensor; the overlay shows the first one. */
     private static boolean isFirstInstance(Map<String, Object> fields) {
-        Integer instance = asInt(firstField(fields, "I", "Inst", "Instance"));
+        Integer instance = asInt(firstField(fields, "I", "Inst", "Instance", "C", "IMU"));
         return instance == null || instance == 0;
     }
 
