@@ -18,9 +18,13 @@
       "step": 1, "section": "DETAILS"},
     {"key": "launchAttitude.aircraftSize", "type": "number", "label": "Aircraft size", "default": 140, "min": 60,
       "max": 280, "step": 10, "section": "DETAILS"},
+    {
+      "key": "wantedAttitude", "type": "flag", "label": "Wanted attitude", "default": false, "section": "DETAILS"
+    },
     {"group": "attitude"}
   ],
   "applies": [
+    {"when": {"value": "HAS_WANTED"}, "settings": ["wantedAttitude"]},
     {"when": "$rollScale", "settings": ["launchAttitude.ringWidth"]}
   ],
   "content": {"part": "group", "width": 340, "height": 340,
@@ -57,6 +61,38 @@
             "radius": {"setting": "$launchAttitude.ringWidth", "times": -0.5, "plus": 170}, "start": 60,
             "sweep": -120, "width": "$launchAttitude.ringWidth", "color": "$lineColor",
             "filled": {"by": "ROLL", "range": 120}},
+          {
+            "part": "group", "when": "$wantedAttitude",
+            "parts": [
+              {
+                "part": "horizon",
+                "width": {
+                  "when": "$rollScale",
+                  "number": {"setting": "$launchAttitude.ringWidth", "times": -2, "plus": 324}, "otherwise": 338
+                },
+                "height": {
+                  "when": "$rollScale",
+                  "number": {"setting": "$launchAttitude.ringWidth", "times": -2, "plus": 324}, "otherwise": 338
+                },
+                "round": true, "range": "$pitchRange",
+                "inside": {
+                  "part": "wantedAttitude",
+                  "height": {
+                    "when": "$rollScale",
+                    "number": {"setting": "$launchAttitude.ringWidth", "times": -2, "plus": 324},
+                    "otherwise": 338
+                  },
+                  "range": "$pitchRange", "width": 110,
+                  "reach": {
+                    "when": "$rollScale",
+                    "number": {"setting": "$launchAttitude.ringWidth", "times": -1, "plus": 136},
+                    "otherwise": 145
+                  },
+                  "lineWidth": "$lineWidth", "color": "$launchAttitude.aircraft"
+                }
+              }
+            ]
+          },
           {"part": "ellipse", "align": "Center", "middle": true,
             "width": {"setting": "$lineWidth", "times": 1, "plus": 20},
             "height": {"setting": "$lineWidth", "times": 1, "plus": 20},

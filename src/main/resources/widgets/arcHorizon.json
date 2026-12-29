@@ -27,9 +27,14 @@
       "key": "arc.shading", "type": "number", "label": "Darker towards the start (%)", "default": 35, "min": 0,
       "max": 100, "step": 5, "section": "DETAILS"
     },
+    {
+      "key": "wantedAttitude", "type": "flag", "label": "Wanted attitude", "default": false, "section": "DETAILS"
+    },
     {"group": "attitude"}
   ],
-  "applies": [],
+  "applies": [
+    {"when": {"value": "HAS_WANTED"}, "settings": ["wantedAttitude"]}
+  ],
   "content": {
     "part": "group", "width": 440, "height": 380,
     "parts": [
@@ -99,6 +104,18 @@
           {
             "part": "pitchLines", "height": 380, "range": "$pitchRange", "length": 72, "gap": 40, "reach": 160,
             "numberSize": 20, "color": "$arcHorizon.lines"
+          },
+          {
+            "part": "group", "when": "$wantedAttitude",
+            "parts": [
+              {
+                "part": "horizon", "width": 380, "height": 380, "round": true, "range": "$pitchRange",
+                "inside": {
+                  "part": "wantedAttitude", "height": 380, "range": "$pitchRange", "width": 124, "reach": 150,
+                  "lineWidth": "$lineWidth", "color": "$accent"
+                }
+              }
+            ]
           },
           {
             "part": "aircraft", "width": 112, "lineWidth": {"setting": "$lineWidth", "times": 1.6},

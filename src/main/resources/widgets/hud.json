@@ -35,9 +35,15 @@
       "key": "hud.numberSize", "type": "number", "label": "Pitch number size", "default": 24, "min": 14, "max": 60,
       "step": 2, "section": "TEXT"
     },
+    {
+      "key": "wantedAttitude", "type": "flag", "label": "Wanted attitude", "default": false, "section": "DETAILS"
+    },
     {"group": "attitude"}
   ],
-  "applies": [{"when": "$pitchNumbers", "settings": ["hud.font", "hud.numberSize"]}],
+  "applies": [
+    {"when": {"value": "HAS_WANTED"}, "settings": ["wantedAttitude"]},
+    {"when": "$pitchNumbers", "settings": ["hud.font", "hud.numberSize"]}
+  ],
   "content": {
     "part": "group", "width": "$hudWidth", "height": "$hudHeight",
     "parts": [
@@ -91,6 +97,22 @@
           {
             "part": "rollScale", "when": "$rollScale", "radius": {"setting": "$hudHeight", "times": 0.5, "plus": -4},
             "end": 45, "color": {"color": "$hudColor", "withoutValue": 0.4}, "pointer": "$accent"
+          },
+          {
+            "part": "group", "when": "$wantedAttitude",
+            "parts": [
+              {
+                "part": "horizon", "width": "$hudWidth", "height": "$hudHeight", "range": "$pitchRange",
+                "inside": {
+                  "part": "wantedAttitude", "height": "$hudHeight", "range": "$pitchRange", "width": 180,
+                  "reach": {
+                    "setting": "$hudHeight", "times": 0.5,
+                    "plus": {"when": "$rollScale", "number": -74, "otherwise": -20}
+                  },
+                  "lineWidth": "$lineWidth", "color": "$accent"
+                }
+              }
+            ]
           },
           {
             "part": "aircraft", "when": {"$hud.aircraft": "Wings"}, "width": 140,

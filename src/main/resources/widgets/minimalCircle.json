@@ -18,9 +18,13 @@
       "section": "DETAILS"},
     {"key": "minimalCircle.markSize", "type": "number", "label": "Aircraft size", "default": 90, "min": 20,
       "max": 400, "step": 10, "section": "DETAILS"},
+    {
+      "key": "wantedAttitude", "type": "flag", "label": "Wanted attitude", "default": false, "section": "DETAILS"
+    },
     {"group": "attitude"}
   ],
   "applies": [
+    {"when": {"value": "HAS_WANTED"}, "settings": ["wantedAttitude"]},
     {"when": "$minimalAttitude.pitchLines", "settings": ["pitchStep", "pitchNumbers"]}
   ],
   "content": {"part": "group", "width": "$minimalCircle.diameter", "height": "$minimalCircle.diameter",
@@ -70,6 +74,44 @@
             {"part": "pointer", "y": {"setting": "$minimalCircle.diameter", "times": -0.5, "plus": 13}, "size": 15,
               "angle": 0, "color": "$accent"}
           ]}},
+      {
+        "part": "group", "when": "$wantedAttitude",
+        "parts": [
+          {
+            "part": "horizon", "x": {"setting": "$minimalCircle.diameter", "times": 0.5},
+            "y": {"setting": "$minimalCircle.diameter", "times": 0.5},
+            "width": {
+              "setting": "$minimalCircle.diameter",
+              "plus": [
+                {"setting": "$lineWidth", "times": -1.0}, {"when": "$rollScale", "number": -68, "otherwise": 0}
+              ]
+            },
+            "height": {
+              "setting": "$minimalCircle.diameter",
+              "plus": [
+                {"setting": "$lineWidth", "times": -1.0}, {"when": "$rollScale", "number": -68, "otherwise": 0}
+              ]
+            },
+            "round": true, "range": "$pitchRange",
+            "inside": {
+              "part": "wantedAttitude",
+              "height": {
+                "setting": "$minimalCircle.diameter",
+                "plus": [
+                  {"setting": "$lineWidth", "times": -1.0},
+                  {"when": "$rollScale", "number": -68, "otherwise": 0}
+                ]
+              },
+              "range": "$pitchRange", "width": {"setting": "$minimalCircle.diameter", "times": 0.36},
+              "reach": {
+                "setting": "$minimalCircle.diameter", "times": 0.4,
+                "plus": {"when": "$rollScale", "number": -28, "otherwise": 0}
+              },
+              "lineWidth": "$lineWidth", "color": "$accent"
+            }
+          }
+        ]
+      },
       {"part": "polyline", "x": {"setting": "$minimalCircle.diameter", "times": 0.5},
         "y": {"setting": "$minimalCircle.diameter", "times": 0.5},
         "points": [

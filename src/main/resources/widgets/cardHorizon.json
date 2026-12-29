@@ -29,9 +29,13 @@
       "max": 700, "step": 10, "section": "LAYOUT"},
     {"key": "cardHorizon.pictureCorners", "type": "number", "label": "Picture corners", "default": 10, "min": 0,
       "max": 60, "step": 2, "section": "DETAILS"},
+    {
+      "key": "wantedAttitude", "type": "flag", "label": "Wanted attitude", "default": false, "section": "DETAILS"
+    },
     {"group": "attitude"}
   ],
   "applies": [
+    {"when": {"value": "HAS_WANTED"}, "settings": ["wantedAttitude"]},
     {"when": "$cardHorizon.numbers",
       "settings": ["decimals", "textColor", "labelColor", "cardHorizon.font", "cardHorizon.valueSize", "cardHorizon.labelSize"]}
   ],
@@ -49,10 +53,31 @@
                   "plus": {"setting": "$cardHorizon.height", "times": 100}},
                 "empty": {"color": "$cardHorizon.sky", "opacity": 0.3}, "line": "$cardHorizon.lines",
                 "lineWidth": "$lineWidth",
-                "inside": {"part": "pitchLines", "height": "$cardHorizon.height", "range": "$pitchRange", "length": 28,
-                  "reach": {"when": "$rollScale", "number": {"setting": "$cardHorizon.height", "times": 0.5, "plus": -58},
-                    "otherwise": {"setting": "$cardHorizon.height", "times": 0.5, "plus": -10}},
-                  "numberSize": 18, "color": "$cardHorizon.lines"}},
+                "inside": {
+                  "part": "group",
+                  "parts": [
+                    {"part": "pitchLines", "height": "$cardHorizon.height", "range": "$pitchRange", "length": 28,
+                      "reach": {"when": "$rollScale",
+                        "number": {"setting": "$cardHorizon.height", "times": 0.5, "plus": -58},
+                        "otherwise": {"setting": "$cardHorizon.height", "times": 0.5, "plus": -10}},
+                      "numberSize": 18, "color": "$cardHorizon.lines"},
+                    {
+                      "part": "group", "when": "$wantedAttitude",
+                      "parts": [
+                        {
+                          "part": "wantedAttitude", "height": "$cardHorizon.height", "range": "$pitchRange",
+                          "width": 116,
+                          "reach": {
+                            "when": "$rollScale",
+                            "number": {"setting": "$cardHorizon.height", "times": 0.5, "plus": -50},
+                            "otherwise": {"setting": "$cardHorizon.height", "times": 0.5, "plus": -20}
+                          },
+                          "lineWidth": "$lineWidth", "color": "$cardHorizon.aircraft"
+                        }
+                      ]
+                    }
+                  ]
+                }},
               {"part": "rollScale", "when": {"all": ["$rollScale", {"value": "KNOWN"}]},
                 "radius": {"setting": "$cardHorizon.height", "times": 0.5, "plus": -10}, "end": 60,
                 "color": "$cardHorizon.lines", "pointer": "$cardHorizon.lines"},

@@ -22,9 +22,13 @@
       "max": 12, "step": 1, "section": "DETAILS"},
     {"key": "lineWidth", "type": "number", "label": "Line width", "default": 3, "min": 1, "max": 12, "step": 1,
       "section": "DETAILS"},
+    {
+      "key": "wantedAttitude", "type": "flag", "label": "Wanted attitude", "default": false, "section": "DETAILS"
+    },
     {"group": "attitudeAdjustments"}
   ],
   "applies": [
+    {"when": {"value": "HAS_WANTED"}, "settings": ["wantedAttitude"]},
     {"when": {"any": ["$hudHorizon.scale", "$hudHorizon.cross"]}, "settings": ["accent"]}
   ],
   "content": {"part": "group", "width": "$hudHorizon.width", "height": "$hudHorizon.height",
@@ -50,6 +54,20 @@
             "down": {"by": "PITCH", "distance": {"setting": "$hudHorizon.height", "times": -1}, "per": "$hudHorizon.range"},
             "within": {"setting": "$hudHorizon.height", "times": 0.5},
             "content": {"part": "pointer", "size": 14, "angle": 90, "color": "$accent"}},
+          {
+            "part": "group", "when": "$wantedAttitude",
+            "parts": [
+              {
+                "part": "horizon", "width": "$hudHorizon.width", "height": "$hudHorizon.height",
+                "range": "$hudHorizon.range",
+                "inside": {
+                  "part": "wantedAttitude", "height": "$hudHorizon.height", "range": "$hudHorizon.range",
+                  "width": 110, "reach": {"setting": "$hudHorizon.height", "times": 0.5, "plus": -20},
+                  "lineWidth": "$lineWidth", "color": "$accent"
+                }
+              }
+            ]
+          },
           {"part": "ellipse", "when": "$hudHorizon.cross", "align": "Center", "middle": true,
             "width": {"setting": "$lineWidth", "times": 1, "plus": 14},
             "height": {"setting": "$lineWidth", "times": 1, "plus": 14}, "line": "$lineWidth", "color": "$accent"},

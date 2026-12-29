@@ -19,9 +19,14 @@
     {"key": "glassHorizon.pitchLine", "type": "number", "label": "Pitch line length", "default": 90, "min": 20,
       "max": 200, "step": 10, "section": "DETAILS"},
     {"group": "glass"},
+    {
+      "key": "wantedAttitude", "type": "flag", "label": "Wanted attitude", "default": false, "section": "DETAILS"
+    },
     {"group": "attitude"}
   ],
-  "applies": [],
+  "applies": [
+    {"when": {"value": "HAS_WANTED"}, "settings": ["wantedAttitude"]}
+  ],
   "content": {"part": "group", "width": 328, "height": 328,
     "parts": [
       {"part": "group", "x": 164, "y": 164,
@@ -34,6 +39,18 @@
             "color": "$glassHorizon.lines"},
           {"part": "rollScale", "when": "$rollScale", "radius": 184, "end": 60,
             "color": {"color": "$glassHorizon.lines", "withoutValue": 0.4}, "pointer": "$glassHorizon.lines"},
+          {
+            "part": "group", "when": "$wantedAttitude",
+            "parts": [
+              {
+                "part": "horizon", "width": 328, "height": 328, "round": true, "range": "$pitchRange",
+                "inside": {
+                  "part": "wantedAttitude", "height": 328, "range": "$pitchRange", "width": 130, "reach": 134,
+                  "lineWidth": "$lineWidth", "color": "$glassHorizon.aircraft"
+                }
+              }
+            ]
+          },
           {"part": "aircraft", "width": "$glassHorizon.aircraftSize",
             "lineWidth": {"setting": "$lineWidth", "times": 2},
             "color": {"color": "$glassHorizon.aircraft", "withoutValue": 0.4}},

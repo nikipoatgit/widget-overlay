@@ -32,9 +32,15 @@
       "key": "broadcastBank.labelSize", "type": "number", "label": "Label size", "default": 25, "min": 14, "max": 80,
       "step": 1, "section": "TEXT"
     },
+    {
+      "key": "wantedAttitude", "type": "flag", "label": "Wanted attitude", "default": false, "section": "DETAILS"
+    },
     {"group": "attitude"}
   ],
-  "applies": [{"when": "$rollScale", "settings": ["broadcast.bankBar"]}],
+  "applies": [
+    {"when": {"value": "HAS_WANTED"}, "settings": ["wantedAttitude"]},
+    {"when": "$rollScale", "settings": ["broadcast.bankBar"]}
+  ],
   "content": {
     "part": "layers", "align": "Center",
     "parts": [
@@ -188,50 +194,115 @@
                 "skyBehindGround": true, "wholePixels": true, "line": "$broadcastBank.lines",
                 "lineWidth": "$lineWidth",
                 "inside": {
-                  "part": "pitchLines",
-                  "height": {
-                    "setting": {
-                      "setting": "$broadcastBank.height",
-                      "atLeast": {
-                        "setting": {"capitalsOf": "$broadcastBank.valueSize", "font": "$broadcastBank.font"},
-                        "plus": [
-                          {
-                            "setting": 38,
+                  "part": "group",
+                  "parts": [
+                    {
+                      "part": "pitchLines",
+                      "height": {
+                        "setting": {
+                          "setting": "$broadcastBank.height",
+                          "atLeast": {
+                            "setting": {"capitalsOf": "$broadcastBank.valueSize", "font": "$broadcastBank.font"},
+                            "plus": [
+                              {
+                                "setting": 38,
+                                "atLeast": {
+                                  "setting": {"capitalsOf": "$broadcastBank.labelSize", "font": "$broadcastBank.font"},
+                                  "plus": 16
+                                }
+                              },
+                              16
+                            ]
+                          }
+                        },
+                        "plus": {"when": "$rollScale", "number": -28, "otherwise": 0}
+                      },
+                      "range": "$pitchRange", "length": 34,
+                      "reach": {
+                        "setting": {
+                          "setting": {
+                            "setting": "$broadcastBank.height",
                             "atLeast": {
-                              "setting": {"capitalsOf": "$broadcastBank.labelSize", "font": "$broadcastBank.font"},
-                              "plus": 16
+                              "setting": {"capitalsOf": "$broadcastBank.valueSize", "font": "$broadcastBank.font"},
+                              "plus": [
+                                {
+                                  "setting": 38,
+                                  "atLeast": {
+                                    "setting": {"capitalsOf": "$broadcastBank.labelSize", "font": "$broadcastBank.font"},
+                                    "plus": 16
+                                  }
+                                },
+                                16
+                              ]
                             }
                           },
-                          16
-                        ]
-                      }
+                          "plus": {"when": "$rollScale", "number": -28, "otherwise": 0}
+                        },
+                        "times": 0.5, "plus": -22
+                      },
+                      "numberSize": 18, "color": "$broadcastBank.lines"
                     },
-                    "plus": {"when": "$rollScale", "number": -28, "otherwise": 0}
-                  },
-                  "range": "$pitchRange", "length": 34,
-                  "reach": {
-                    "setting": {
-                      "setting": {
-                        "setting": "$broadcastBank.height",
-                        "atLeast": {
-                          "setting": {"capitalsOf": "$broadcastBank.valueSize", "font": "$broadcastBank.font"},
-                          "plus": [
-                            {
-                              "setting": 38,
+                    {
+                      "part": "group", "when": "$wantedAttitude",
+                      "parts": [
+                        {
+                          "part": "wantedAttitude",
+                          "height": {
+                            "setting": {
+                              "setting": "$broadcastBank.height",
                               "atLeast": {
-                                "setting": {"capitalsOf": "$broadcastBank.labelSize", "font": "$broadcastBank.font"},
-                                "plus": 16
+                                "setting": {
+                                  "capitalsOf": "$broadcastBank.valueSize", "font": "$broadcastBank.font"
+                                },
+                                "plus": [
+                                  {
+                                    "setting": 38,
+                                    "atLeast": {
+                                      "setting": {
+                                        "capitalsOf": "$broadcastBank.labelSize", "font": "$broadcastBank.font"
+                                      },
+                                      "plus": 16
+                                    }
+                                  },
+                                  16
+                                ]
                               }
                             },
-                            16
-                          ]
+                            "plus": {"when": "$rollScale", "number": -28, "otherwise": 0}
+                          },
+                          "range": "$pitchRange", "width": {"setting": "$broadcastBank.window", "times": 0.4},
+                          "reach": {
+                            "setting": {
+                              "setting": {
+                                "setting": "$broadcastBank.height",
+                                "atLeast": {
+                                  "setting": {
+                                    "capitalsOf": "$broadcastBank.valueSize", "font": "$broadcastBank.font"
+                                  },
+                                  "plus": [
+                                    {
+                                      "setting": 38,
+                                      "atLeast": {
+                                        "setting": {
+                                          "capitalsOf": "$broadcastBank.labelSize",
+                                          "font": "$broadcastBank.font"
+                                        },
+                                        "plus": 16
+                                      }
+                                    },
+                                    16
+                                  ]
+                                }
+                              },
+                              "plus": {"when": "$rollScale", "number": -28, "otherwise": 0}
+                            },
+                            "times": 0.5, "plus": -16
+                          },
+                          "lineWidth": "$lineWidth", "color": "$broadcastBank.lines"
                         }
-                      },
-                      "plus": {"when": "$rollScale", "number": -28, "otherwise": 0}
-                    },
-                    "times": 0.5, "plus": -22
-                  },
-                  "numberSize": 18, "color": "$broadcastBank.lines"
+                      ]
+                    }
+                  ]
                 },
                 "far": {"setting": "$broadcastBank.window", "times": 100}
               },

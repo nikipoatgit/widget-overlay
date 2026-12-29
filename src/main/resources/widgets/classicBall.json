@@ -15,9 +15,14 @@
     {"key": "lineColor", "type": "color", "label": "Lines", "default": "#f5f2ebff", "section": "COLORS"},
     {"key": "aircraftColor", "type": "color", "label": "Aircraft and pointer", "default": "#ff8a4cff",
       "section": "COLORS"},
+    {
+      "key": "wantedAttitude", "type": "flag", "label": "Wanted attitude", "default": false, "section": "DETAILS"
+    },
     {"group": "attitude"}
   ],
-  "applies": [],
+  "applies": [
+    {"when": {"value": "HAS_WANTED"}, "settings": ["wantedAttitude"]}
+  ],
   "content": {"part": "group", "width": 356, "height": 356,
     "parts": [
       {"part": "group", "x": 178, "y": 178,
@@ -35,6 +40,22 @@
             "numberSize": 20, "color": "$lineColor"},
           {"part": "rollScale", "when": "$rollScale", "radius": 178, "end": 60, "color": "$lineColor",
             "pointer": "$aircraftColor"},
+          {
+            "part": "group", "when": "$wantedAttitude",
+            "parts": [
+              {
+                "part": "horizon", "width": {"setting": "$classicBall.ring", "times": -2, "plus": 356},
+                "height": {"setting": "$classicBall.ring", "times": -2, "plus": 356}, "round": true,
+                "range": "$pitchRange",
+                "inside": {
+                  "part": "wantedAttitude", "height": {"setting": "$classicBall.ring", "times": -2, "plus": 356},
+                  "range": "$pitchRange", "width": 130,
+                  "reach": {"setting": "$classicBall.ring", "times": -1, "plus": 130}, "lineWidth": "$lineWidth",
+                  "color": "$aircraftColor"
+                }
+              }
+            ]
+          },
           {"part": "aircraft", "width": {"setting": "$classicBall.ring", "times": -1.24, "plus": 220.72},
             "lineWidth": {"setting": "$lineWidth", "times": 2},
             "color": {"color": "$aircraftColor", "withoutValue": 0.4}},

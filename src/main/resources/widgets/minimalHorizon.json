@@ -23,9 +23,13 @@
       "max": 400, "step": 10, "section": "DETAILS"},
     {"key": "minimalHorizon.ground", "type": "flag", "label": "Hooks towards the ground", "default": true,
       "section": "DETAILS"},
+    {
+      "key": "wantedAttitude", "type": "flag", "label": "Wanted attitude", "default": false, "section": "DETAILS"
+    },
     {"group": "attitude"}
   ],
   "applies": [
+    {"when": {"value": "HAS_WANTED"}, "settings": ["wantedAttitude"]},
     {"when": "$minimalAttitude.pitchLines", "settings": ["pitchStep", "pitchNumbers"]}
   ],
   "content": {"part": "group", "width": "$minimalHorizon.width", "height": "$minimalHorizon.height",
@@ -64,6 +68,20 @@
                     "atLeast": {"setting": "$minimalHorizon.height", "times": -0.5, "plus": 13}},
                   "size": 15, "angle": 0, "color": "$accent"}
               ]}},
+          {
+            "part": "group", "when": "$wantedAttitude",
+            "parts": [
+              {
+                "part": "horizon", "width": "$minimalHorizon.width", "height": "$minimalHorizon.height",
+                "range": "$pitchRange",
+                "inside": {
+                  "part": "wantedAttitude", "height": "$minimalHorizon.height", "range": "$pitchRange",
+                  "width": 140, "reach": {"setting": "$minimalHorizon.height", "times": 0.5, "plus": -40},
+                  "lineWidth": "$lineWidth", "color": "$accent"
+                }
+              }
+            ]
+          },
           {"part": "polyline",
             "points": [
               {"setting": "$minimalHorizon.markSize", "times": -0.24},

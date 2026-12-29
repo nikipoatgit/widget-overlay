@@ -33,9 +33,13 @@
       "key": "broadcastHorizon.horizonWidth", "type": "number", "label": "Horizon line width", "default": 7, "min": 2,
       "max": 24, "step": 1, "section": "DETAILS"
     },
+    {
+      "key": "wantedAttitude", "type": "flag", "label": "Wanted attitude", "default": false, "section": "DETAILS"
+    },
     {"group": "attitude"}
   ],
   "applies": [
+    {"when": {"value": "HAS_WANTED"}, "settings": ["wantedAttitude"]},
     {"when": "$rollScale", "settings": ["broadcast.bankBar"]},
     {"when": {"any": ["$broadcastHorizon.showTag", "$rollScale"]}, "settings": ["broadcastHorizon.tag"]},
     {
@@ -84,6 +88,18 @@
                 },
                 "reachY": 178, "strip": true, "gap": 40, "balanced": true, "flat": true,
                 "lineWidth": "$broadcastHorizon.horizonWidth", "color": "$broadcastHorizon.lines"
+              },
+              {
+                "part": "group", "when": "$wantedAttitude",
+                "parts": [
+                  {
+                    "part": "horizon", "width": 400, "height": 356, "range": "$pitchRange",
+                    "inside": {
+                      "part": "wantedAttitude", "height": 380, "range": "$pitchRange", "width": 170,
+                      "reach": 150, "lineWidth": "$lineWidth", "color": "$accent"
+                    }
+                  }
+                ]
               },
               {"part": "rectangle", "x": -240, "y": -7, "width": 84, "height": 14, "color": "$accent"},
               {"part": "rectangle", "x": 156, "y": -7, "width": 84, "height": 14, "color": "$accent"},
