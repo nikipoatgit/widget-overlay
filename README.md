@@ -4,9 +4,9 @@ Puts the data of an ArduPilot flight log on your flight video: speed, height, ho
 Windows, macOS and Linux.
 
 <p align="center">
-  <a href="test_sample/sampleTest1%20overlay.mp4"><img src="test_sample/overlay-preview.webp" width="800" alt="Flight video with widgets for speed, height, heading, battery and map"></a><br>
-  <a href="test_sample/sampleTest1%20overlay.mp4">Sample video in full quality</a><br>
-  <sub>Made with Widget Overlay from the <a href="test_sample/sampleVideo1.mp4">flight video</a> and <a href="test_sample/sampleLog1.bin">log</a> of <a href="https://github.com/Newaysfactory/ArdupilotTelemetryOverlay">Newaysfactory/ArdupilotTelemetryOverlay</a>.</sub>
+  <a href="test_sample/flight-overlay.mp4"><img src="test_sample/overlay-preview.webp" width="800" alt="Flight video with widgets for speed, height, heading, battery and map"></a><br>
+  <a href="test_sample/flight-overlay.mp4">Watch the full video</a><br>
+  <sub>To try the app yourself, use this <a href="test_sample/sampleVideo1.mp4">flight video</a> and <a href="test_sample/sampleLog1.bin">log</a> of <a href="https://github.com/Newaysfactory/ArdupilotTelemetryOverlay">Newaysfactory/ArdupilotTelemetryOverlay</a>. This is <a href="test_sample/sampleTest1%20overlay.mp4">the result</a>.</sub>
 </p>
 
 ## Install
