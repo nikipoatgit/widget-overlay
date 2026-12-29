@@ -5,18 +5,65 @@
   "name": "Arrow",
   "category": "GLASS",
   "kinds": ["WAYPOINT"],
-  "panel": {"shown": true, "color": "#10151e99", "round": false, "corners": 24, "padding": 18},
+  "panel": {"shown": true, "color": "#10151e99", "round": false, "corners": 28, "padding": 22},
   "flip": false,
   "settings": [
     {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "waypoint.arrow", "type": "flag", "label": "Show arrow", "default": true, "section": "CONTENT"},
+    {"key": "waypoint.distance", "type": "flag", "label": "Show distance", "default": true, "section": "CONTENT"},
     {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
     {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffd9", "section": "COLORS"},
+    {"key": "accent", "type": "color", "label": "Arrow", "default": "#8ad4ffff", "section": "COLORS"},
+    {"key": "track", "type": "color", "label": "Ring", "default": "#ffffff47", "section": "COLORS"},
+    {"key": "glassWaypoint.font", "type": "choice", "label": "Font", "default": "Inter", "section": "TEXT"},
+    {"key": "glassWaypoint.valueSize", "type": "number", "label": "Distance size", "default": 44, "min": 16,
+      "max": 160, "step": 2, "section": "TEXT"},
+    {"key": "glassWaypoint.labelSize", "type": "number", "label": "Label size", "default": 18, "min": 10, "max": 60,
+      "step": 1, "section": "TEXT"},
+    {"key": "glassWaypoint.arrowSize", "type": "number", "label": "Arrow size", "default": 112, "min": 40,
+      "max": 400, "step": 2, "section": "LAYOUT"},
+    {"key": "glassWaypoint.symbolSide", "type": "choice", "label": "Arrow position", "default": "Left",
+      "options": ["Left", "Right"], "section": "LAYOUT"},
     {"group": "glass"}
   ],
-  "applies": [],
-  "content": {"part": "column", "gap": 12,
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "labelColor", "glassWaypoint.labelSize"]},
+    {"when": "$waypoint.arrow", "settings": ["accent", "track", "glassWaypoint.arrowSize"]},
+    {"when": "$waypoint.distance", "settings": ["unit", "decimals", "scale", "offset", "glassWaypoint.valueSize"]},
+    {"when": "$waypoint.distance", "settings": ["glassWaypoint.font"]},
+    {"when": {"any": ["$waypoint.arrow", "$waypoint.distance"]}, "settings": ["textColor"]},
+    {"when": {"all": ["$waypoint.arrow", {"any": ["$showLabel", "$waypoint.distance"]}]},
+      "settings": ["glassWaypoint.symbolSide"]}
+  ],
+  "content": {"part": "row", "vertical": "Middle", "gap": 22, "reversed": {"$glassWaypoint.symbolSide": "Right"},
     "parts": [
-      {"part": "text", "show": "LABEL", "font": "Caption", "size": 20, "color": "$labelColor"},
-      {"part": "text", "show": "VALUE", "font": "Inter", "size": 34, "color": "$textColor", "unit": {"size": 0.52, "gap": 7}}
+      {"part": "group", "when": "$waypoint.arrow", "width": "$glassWaypoint.arrowSize",
+        "height": "$glassWaypoint.arrowSize",
+        "parts": [
+          {"part": "rings", "x": {"setting": "$glassWaypoint.arrowSize", "times": 0.5},
+            "y": {"setting": "$glassWaypoint.arrowSize", "times": 0.5}, "count": 1,
+            "radius": {"setting": "$glassWaypoint.arrowSize", "times": 0.5},
+            "width": {"setting": "$glassWaypoint.arrowSize", "times": 0.05}, "color": "$track"},
+          {"part": "arc", "x": {"setting": "$glassWaypoint.arrowSize", "times": 0.5},
+            "y": {"setting": "$glassWaypoint.arrowSize", "times": 0.5},
+            "radius": {"setting": "$glassWaypoint.arrowSize", "times": 0.475}, "start": -11, "sweep": 22,
+            "width": {"setting": "$glassWaypoint.arrowSize", "times": 0.05}, "round": true, "color": "$textColor"},
+          {"part": "turned", "when": {"value": "KNOWN"}, "x": {"setting": "$glassWaypoint.arrowSize", "times": 0.5},
+            "y": {"setting": "$glassWaypoint.arrowSize", "times": 0.5}, "by": "TARGET",
+            "content": {"part": "path",
+              "paths": [
+                "M -2.6 -35.2 C -1.5 -37.4 1.5 -37.4 2.6 -35.2 L 25.6 20.4 C 26.9 23.6 23.7 26.7 20.6 25.2 L 1.8 16.4 C 0.7 15.9 -0.7 15.9 -1.8 16.4 L -20.6 25.2 C -23.7 26.7 -26.9 23.6 -25.6 20.4 Z"
+              ],
+              "scale": {"setting": "$glassWaypoint.arrowSize", "times": 0.00893}, "color": "$accent"}}
+        ]},
+      {"part": "column", "gap": 13,
+        "parts": [
+          {"part": "text", "show": "LABEL", "when": "$showLabel", "font": "Caption",
+            "size": "$glassWaypoint.labelSize", "color": "$labelColor"},
+          {"part": "text", "show": "VALUE", "when": "$waypoint.distance", "font": "$glassWaypoint.font",
+            "size": "$glassWaypoint.valueSize", "color": "$textColor", "reserve": "DIGITS",
+            "unit": {"size": 0.52, "gapShare": 0.14}}
+        ]}
     ]}
 }

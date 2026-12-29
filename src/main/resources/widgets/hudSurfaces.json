@@ -2,18 +2,170 @@
   "format": 1,
   "id": "hudSurfaces",
   "version": 1,
-  "name": "Control surfaces",
+  "name": "Aircraft from behind",
   "category": "HUD",
   "kinds": ["SURFACES"],
   "panel": {"shown": false, "color": "#0f172a99", "round": false, "corners": 14, "padding": 16},
   "flip": false,
   "settings": [
     {"group": "reading"},
-    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#b4f9d2ff", "section": "COLORS"}
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "hudSurfaces.flaps", "type": "flag", "label": "Show flaps", "default": true, "section": "CONTENT"},
+    {"key": "hudColor", "type": "color", "label": "HUD colour", "default": "#62f5a4ff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label and marks", "default": "#b4f9d2ff", "section": "COLORS"},
+    {"key": "accent", "type": "color", "label": "Control surfaces", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "hudSurfaces.font", "type": "choice", "label": "Font", "default": "B612", "section": "TEXT"},
+    {"key": "hudSurfaces.labelSize", "type": "number", "label": "Label size", "default": 20, "min": 10, "max": 60,
+      "step": 1, "section": "TEXT"},
+    {"key": "hudSurfaces.full", "type": "number", "label": "Full movement at (%)", "default": 100, "min": 50,
+      "max": 100, "step": 5, "section": "SCALE"},
+    {"key": "lineWidth", "type": "number", "label": "Line width", "default": 3, "min": 1, "max": 12, "step": 1,
+      "section": "DETAILS"}
   ],
-  "applies": [],
-  "content": {"part": "column", "gap": 12,
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "hudSurfaces.font", "hudSurfaces.labelSize"]}
+  ],
+  "content": {"part": "column", "align": "Center",
     "parts": [
-      {"part": "text", "show": "LABEL", "font": "Caption", "size": 20, "color": "$labelColor"}
+      {"part": "text", "show": "LABEL", "when": "$showLabel", "gap": 18, "font": "$hudSurfaces.font",
+        "size": "$hudSurfaces.labelSize", "spacing": 0.05, "color": "$labelColor"},
+      {"part": "group", "width": 380, "height": 192,
+        "parts": [
+          {"part": "polyline",
+            "lines": [
+              {"points": [12, 138, 170, 138]},
+              {"points": [210, 138, 368, 138]},
+              {"points": [120, 36, 260, 36]},
+              {"points": [190, 36, 190, 118]}
+            ],
+            "width": "$lineWidth",
+            "color": {"color": "$hudColor", "when": {"value": "KNOWN"}, "otherwise": {"color": "$hudColor", "opacity": 0.4}}},
+          {"part": "ellipse", "x": 170, "y": 118, "width": 40, "height": 40, "line": "$lineWidth",
+            "color": {"color": "$hudColor", "when": {"value": "KNOWN"}, "otherwise": {"color": "$hudColor", "opacity": 0.4}}},
+          {"part": "polyline",
+            "lines": [
+              {"points": [30, 90, 12, 90]},
+              {"points": [30, 186, 12, 186]},
+              {"points": [134, 6, 120, 6]},
+              {"points": [134, 66, 120, 66]},
+              {"points": [350, 90, 368, 90]},
+              {"points": [350, 186, 368, 186]},
+              {"points": [246, 6, 260, 6]},
+              {"points": [246, 66, 260, 66]}
+            ],
+            "width": {"setting": "$lineWidth", "times": 0.7},
+            "color": {"color": "$labelColor", "when": {"value": "KNOWN"},
+              "otherwise": {"color": "$labelColor", "opacity": 0.4}}},
+          {"part": "group", "x": 64, "y": 138,
+            "parts": [
+              {"part": "turned", "by": "AILERON", "times": 0, "plus": 180,
+                "content": {"part": "group",
+                  "parts": [
+                    {"part": "bar", "x": -36, "y": -48, "width": 72, "height": 96, "upright": true, "by": "AILERON",
+                      "range": {"setting": "$hudSurfaces.full", "times": 0.02},
+                      "color": {"color": "$accent", "opacity": 0.35}}
+                  ]}},
+              {"part": "moved",
+                "down": {"by": "AILERON", "distance": 48, "per": {"setting": "$hudSurfaces.full", "times": 0.01}},
+                "within": 48,
+                "content": {"part": "group",
+                  "parts": [
+                    {"part": "rectangle", "x": -36, "y": -2.5, "width": 72, "height": 5, "corners": 2.5,
+                      "color": "$accent"}
+                  ]}}
+            ]},
+          {"part": "group", "x": 316, "y": 138,
+            "parts": [
+              {"part": "bar", "x": -36, "y": -48, "width": 72, "height": 96, "upright": true, "by": "AILERON",
+                "range": {"setting": "$hudSurfaces.full", "times": 0.02},
+                "color": {"color": "$accent", "opacity": 0.35}},
+              {"part": "moved",
+                "down": {"by": "AILERON", "distance": -48, "per": {"setting": "$hudSurfaces.full", "times": 0.01}},
+                "within": 48,
+                "content": {"part": "group",
+                  "parts": [
+                    {"part": "rectangle", "x": -36, "y": -2.5, "width": 72, "height": 5, "corners": 2.5,
+                      "color": "$accent"}
+                  ]}}
+            ]},
+          {"part": "group", "x": 134, "y": 138, "when": "$hudSurfaces.flaps",
+            "parts": [
+              {"part": "turned", "by": "FLAP", "times": 0, "plus": 180,
+                "content": {"part": "group",
+                  "parts": [
+                    {"part": "bar", "x": -26, "y": -48, "width": 52, "height": 48, "upright": true, "by": "FLAP",
+                      "towards": "MAXIMUM", "range": {"setting": "$hudSurfaces.full", "times": 0.02},
+                      "color": {"color": "$accent", "opacity": 0.35}}
+                  ]}},
+              {"part": "moved",
+                "down": {"by": "FLAP", "distance": 48, "per": {"setting": "$hudSurfaces.full", "times": 0.01}},
+                "within": 48,
+                "content": {"part": "group",
+                  "parts": [
+                    {"part": "rectangle", "x": -26, "y": -2.5, "width": 52, "height": 5, "corners": 2.5,
+                      "color": "$accent"}
+                  ]}}
+            ]},
+          {"part": "group", "x": 246, "y": 138, "when": "$hudSurfaces.flaps",
+            "parts": [
+              {"part": "turned", "by": "FLAP", "times": 0, "plus": 180,
+                "content": {"part": "group",
+                  "parts": [
+                    {"part": "bar", "x": -26, "y": -48, "width": 52, "height": 48, "upright": true, "by": "FLAP",
+                      "towards": "MAXIMUM", "range": {"setting": "$hudSurfaces.full", "times": 0.02},
+                      "color": {"color": "$accent", "opacity": 0.35}}
+                  ]}},
+              {"part": "moved",
+                "down": {"by": "FLAP", "distance": 48, "per": {"setting": "$hudSurfaces.full", "times": 0.01}},
+                "within": 48,
+                "content": {"part": "group",
+                  "parts": [
+                    {"part": "rectangle", "x": -26, "y": -2.5, "width": 52, "height": 5, "corners": 2.5,
+                      "color": "$accent"}
+                  ]}}
+            ]},
+          {"part": "group", "x": 152, "y": 36,
+            "parts": [
+              {"part": "bar", "x": -25, "y": -30, "width": 50, "height": 60, "upright": true, "by": "ELEVATOR",
+                "range": {"setting": "$hudSurfaces.full", "times": 0.02},
+                "color": {"color": "$accent", "opacity": 0.35}},
+              {"part": "moved",
+                "down": {"by": "ELEVATOR", "distance": -30, "per": {"setting": "$hudSurfaces.full", "times": 0.01}},
+                "within": 30,
+                "content": {"part": "group",
+                  "parts": [
+                    {"part": "rectangle", "x": -25, "y": -2.5, "width": 50, "height": 5, "corners": 2.5,
+                      "color": "$accent"}
+                  ]}}
+            ]},
+          {"part": "group", "x": 228, "y": 36,
+            "parts": [
+              {"part": "bar", "x": -25, "y": -30, "width": 50, "height": 60, "upright": true, "by": "ELEVATOR",
+                "range": {"setting": "$hudSurfaces.full", "times": 0.02},
+                "color": {"color": "$accent", "opacity": 0.35}},
+              {"part": "moved",
+                "down": {"by": "ELEVATOR", "distance": -30, "per": {"setting": "$hudSurfaces.full", "times": 0.01}},
+                "within": 30,
+                "content": {"part": "group",
+                  "parts": [
+                    {"part": "rectangle", "x": -25, "y": -2.5, "width": 50, "height": 5, "corners": 2.5,
+                      "color": "$accent"}
+                  ]}}
+            ]},
+          {"part": "group", "x": 190, "y": 90,
+            "parts": [
+              {"part": "bar", "x": -30, "y": -17, "width": 60, "height": 34, "by": "RUDDER",
+                "range": {"setting": "$hudSurfaces.full", "times": 0.02},
+                "color": {"color": "$accent", "opacity": 0.35}},
+              {"part": "moved",
+                "across": {"by": "RUDDER", "distance": 30, "per": {"setting": "$hudSurfaces.full", "times": 0.01}},
+                "within": 30,
+                "content": {"part": "group",
+                  "parts": [
+                    {"part": "rectangle", "x": -2.5, "y": -17, "width": 5, "height": 34, "corners": 2.5,
+                      "color": "$accent"}
+                  ]}}
+            ]}
+        ]}
     ]}
 }

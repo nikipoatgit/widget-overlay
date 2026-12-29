@@ -5,17 +5,44 @@
   "name": "Message",
   "category": "GLASS",
   "kinds": ["MESSAGE"],
-  "panel": {"shown": true, "color": "#10151e99", "round": false, "corners": 24, "padding": 18},
+  "panel": {"shown": true, "color": "#10151e99", "round": false, "corners": 28, "padding": 18},
   "settings": [
     {"group": "reading"},
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "glassMessage.icon", "type": "flag", "label": "Show icon", "default": true, "section": "CONTENT"},
     {"key": "textColor", "type": "color", "label": "Text", "default": "#ffffffff", "section": "COLORS"},
     {"key": "labelColor", "type": "color", "label": "Label text", "default": "#ffffffd9", "section": "COLORS"},
+    {"key": "accent", "type": "color", "label": "Accent", "default": "#8ad4ffff", "section": "COLORS"},
+    {"key": "glassMessage.font", "type": "choice", "label": "Font", "default": "Inter", "section": "TEXT"},
+    {"key": "glassMessage.valueSize", "type": "number", "label": "Text size", "default": 34, "min": 16, "max": 120,
+      "step": 2, "section": "TEXT"},
+    {"key": "glassMessage.labelSize", "type": "number", "label": "Label size", "default": 18, "min": 10, "max": 60,
+      "step": 1, "section": "TEXT"},
+    {"key": "glassMessage.width", "type": "number", "label": "Longest line", "default": 900, "min": 300, "max": 1600,
+      "step": 20, "section": "LAYOUT"},
+    {"key": "glassMessage.circle", "type": "number", "label": "Icon circle size", "default": 64, "min": 30,
+      "max": 160, "step": 2, "section": "DETAILS"},
     {"group": "glass"}
   ],
-  "applies": [],
-  "content": {"part": "column", "gap": 12,
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "labelColor", "glassMessage.labelSize"]},
+    {"when": "$glassMessage.icon", "settings": ["accent", "glassMessage.circle"]}
+  ],
+  "content": {"part": "row", "vertical": "Middle",
     "parts": [
-      {"part": "text", "show": "LABEL", "font": "Caption", "size": 20, "color": "$labelColor"},
-      {"part": "text", "show": "VALUE", "font": "Inter", "size": 34, "color": "$textColor"}
+      {"part": "icon", "when": "$glassMessage.icon", "gap": 18,
+        "size": {"setting": "$glassMessage.circle", "times": 0.54}, "color": "$accent",
+        "disc": {"size": "$glassMessage.circle", "color": {"color": "$accent", "opacity": 0.22}}},
+      {"part": "column", "gap": 14,
+        "parts": [
+          {"part": "text", "show": "LABEL", "when": "$showLabel", "font": "Caption",
+            "size": "$glassMessage.labelSize", "color": "$labelColor"},
+          {"part": "layers", "vertical": "Middle",
+            "height": {"capitalsOf": "$glassMessage.valueSize", "font": "$glassMessage.font"},
+            "parts": [
+              {"part": "text", "show": "VALUE", "font": "$glassMessage.font", "size": "$glassMessage.valueSize",
+                "room": "$glassMessage.width", "color": "$textColor"}
+            ]}
+        ]}
     ]}
 }

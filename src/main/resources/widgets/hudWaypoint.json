@@ -9,13 +9,55 @@
   "flip": false,
   "settings": [
     {"group": "reading"},
-    {"key": "textColor", "type": "color", "label": "Text", "default": "#62f5a4ff", "section": "COLORS"},
-    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#b4f9d2ff", "section": "COLORS"}
+    {"key": "showLabel", "type": "flag", "label": "Show label", "default": true, "section": "CONTENT"},
+    {"key": "waypoint.arrow", "type": "flag", "label": "Show arrow", "default": true, "section": "CONTENT"},
+    {"key": "waypoint.distance", "type": "flag", "label": "Show distance", "default": true, "section": "CONTENT"},
+    {"key": "hudColor", "type": "color", "label": "HUD colour", "default": "#62f5a4ff", "section": "COLORS"},
+    {"key": "labelColor", "type": "color", "label": "Label text", "default": "#b4f9d2ff", "section": "COLORS"},
+    {"key": "accent", "type": "color", "label": "Arrow", "default": "#ffffffff", "section": "COLORS"},
+    {"key": "hudWaypoint.font", "type": "choice", "label": "Font", "default": "B612", "section": "TEXT"},
+    {"key": "hudWaypoint.valueSize", "type": "number", "label": "Distance size", "default": 42, "min": 16,
+      "max": 160, "step": 2, "section": "TEXT"},
+    {"key": "hudWaypoint.labelSize", "type": "number", "label": "Label size", "default": 20, "min": 10, "max": 60,
+      "step": 1, "section": "TEXT"},
+    {"key": "hudWaypoint.arrowSize", "type": "number", "label": "Arrow size", "default": 170, "min": 40, "max": 400,
+      "step": 2, "section": "LAYOUT"},
+    {"key": "lineWidth", "type": "number", "label": "Line width", "default": 3, "min": 1, "max": 12, "step": 1,
+      "section": "DETAILS"}
   ],
-  "applies": [],
-  "content": {"part": "column", "gap": 12,
+  "applies": [
+    {"when": "$showLabel", "settings": ["label", "hudWaypoint.labelSize"]},
+    {"when": "$waypoint.arrow", "settings": ["accent", "hudWaypoint.arrowSize", "lineWidth"]},
+    {"when": "$waypoint.distance", "settings": ["unit", "decimals", "scale", "offset", "hudWaypoint.valueSize"]},
+    {"when": {"any": ["$showLabel", {"all": ["$waypoint.distance", "unitShown"]}]}, "settings": ["labelColor"]},
+    {"when": {"any": ["$showLabel", "$waypoint.distance"]}, "settings": ["hudWaypoint.font"]},
+    {"when": {"any": ["$waypoint.arrow", "$waypoint.distance"]}, "settings": ["hudColor"]}
+  ],
+  "content": {"part": "column", "align": "Center", "gap": 16,
     "parts": [
-      {"part": "text", "show": "LABEL", "font": "Caption", "size": 20, "color": "$labelColor"},
-      {"part": "text", "show": "VALUE", "font": "B612", "size": 34, "color": "$textColor", "unit": {"size": 0.52, "gap": 7}}
+      {"part": "text", "show": "LABEL", "when": "$showLabel", "font": "$hudWaypoint.font",
+        "size": "$hudWaypoint.labelSize", "spacing": 0.05, "color": "$labelColor"},
+      {"part": "group", "when": "$waypoint.arrow", "width": "$hudWaypoint.arrowSize",
+        "height": "$hudWaypoint.arrowSize",
+        "parts": [
+          {"part": "angleMarks", "x": {"setting": "$hudWaypoint.arrowSize", "times": 0.5},
+            "y": {"setting": "$hudWaypoint.arrowSize", "times": 0.5}, "every": 30, "end": 180, "mainEvery": 3,
+            "radius": {"setting": "$hudWaypoint.arrowSize", "times": 0.5}, "width": "$lineWidth",
+            "length": {"setting": "$hudWaypoint.arrowSize", "times": 0.05},
+            "mainLength": {"setting": "$hudWaypoint.arrowSize", "times": 0.1}, "color": "$hudColor"},
+          {"part": "turned", "when": {"value": "KNOWN"}, "x": {"setting": "$hudWaypoint.arrowSize", "times": 0.5},
+            "y": {"setting": "$hudWaypoint.arrowSize", "times": 0.5}, "by": "TARGET",
+            "content": {"part": "path", "paths": ["M 0 -52 L 27 30 L 0 15 L -27 30 Z"],
+              "scale": {"setting": "$hudWaypoint.arrowSize", "times": 0.00588}, "line": "$lineWidth",
+              "color": "$accent"}},
+          {"part": "turned", "when": {"value": "KNOWN"}, "x": {"setting": "$hudWaypoint.arrowSize", "times": 0.5},
+            "y": {"setting": "$hudWaypoint.arrowSize", "times": 0.5}, "by": "TARGET",
+            "content": {"part": "path", "paths": ["M 0 -52 L 27 30 L 0 15 L -27 30 Z"],
+              "scale": {"setting": "$hudWaypoint.arrowSize", "times": 0.00588},
+              "color": {"color": "$accent", "opacity": 0.25}}}
+        ]},
+      {"part": "text", "show": "VALUE", "when": "$waypoint.distance", "font": "$hudWaypoint.font",
+        "size": "$hudWaypoint.valueSize", "color": "$hudColor", "reserve": "DIGITS",
+        "unit": {"size": 0.52, "gapShare": 0.2, "color": "$labelColor"}, "align": "Center"}
     ]}
 }
