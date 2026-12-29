@@ -64,7 +64,9 @@ class TelemetryTest {
         assertTrue(telemetry.hasCapability(TelemetryCapability.RC_CHANNELS));
         assertFalse(telemetry.hasCapability(TelemetryCapability.SERVO_OUTPUTS));
         assertEquals(List.of(7), List.copyOf(telemetry.rcChannels.used().keySet()));
-        assertEquals(0, telemetry.rcChannels.used().get(7).sample(0), "it had none at first");
+        assertEquals(Double.NaN, telemetry.rcChannels.used().get(7).sample(0), "it had none at first");
+        assertEquals(Double.NaN, telemetry.rcChannels.used().get(7).sample(5), "nothing is made up in between");
+        assertEquals(1500, telemetry.rcChannels.used().get(7).sample(10));
         assertEquals("", telemetry.rcChannels.name(7));
     }
 }

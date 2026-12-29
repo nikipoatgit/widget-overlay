@@ -152,7 +152,7 @@ class TLogParserTest {
         assertEquals(-1, t.stickThrottle.latest());
         assertEquals(Set.of(1, 9), t.servoOutputs.used().keySet());
         assertEquals("Elevator", t.servoOutputs.name(9));
-        assertEquals(1700, t.servoOutputs.used().get(9).latest());
+        assertEquals(1700f, t.servoOutputs.used().get(9).latest());
         assertEquals("A text of the autopilot that is longer than fifty letters", t.message.sample(13_000_000));
         assertEquals("", t.message.sample(11_000_000));
     }

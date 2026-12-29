@@ -219,6 +219,29 @@ class BinParserTest {
     }
 
     @Test
+    void doesNotShowUnknownValuesAsZero(@TempDir Path directory) throws Exception {
+        Log log = attitudeLog().format(2, "CTUN", "QffB", "TimeUS,CRt,As,AsT").format(3, "GPA", "QBf", "TimeUS,I,HAcc")
+                .record(1, 1L, 0f).record(2, 2L, 1f, 0f, (byte) 0).record(3, 2L, (byte) 0, 0f);
+        Telemetry unknown = log.parse(directory);
+        assertFalse(unknown.hasCapability(AIR_SPEED));
+        assertFalse(unknown.hasCapability(GPS_ACCURACY));
+
+        Telemetry later = log.record(2, 3L, 1f, 20f, (byte) 1).record(3, 3L, (byte) 0, 1.5f).parse(directory);
+        assertEquals(Double.NaN, later.airSpeed.sample(2));
+        assertEquals(20, later.airSpeed.sample(3));
+        assertFalse(later.isEstimated(AIR_SPEED));
+        assertEquals(Double.NaN, later.gpsAccuracy.sample(2));
+        assertEquals(1.5, later.gpsAccuracy.sample(3));
+    }
+
+    @Test
+    void readsTheHeightAboveGroundFromTheFilterInUse(@TempDir Path directory) throws Exception {
+        Telemetry t = attitudeLog().format(2, "XKF5", "QBf", "TimeUS,C,HAGL").record(1, 1L, 0f)
+                .record(2, 2L, (byte) 0, 10f).record(2, 3L, (byte) 1, 12f).parse(directory);
+        assertEquals(12, t.heightAboveGround.latest());
+    }
+
+    @Test
     void newValuesDoNotMoveTheStartOfTheLog(@TempDir Path directory) throws Exception {
         Log log = attitudeLog().format(2, "VIBE", "QBfff", "TimeUS,IMU,VibeX,VibeY,VibeZ")
                 .format(3, "EV", "QB", "TimeUS,Id")

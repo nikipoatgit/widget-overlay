@@ -46,7 +46,7 @@ final class ControlSetup {
 
     private void addStick(Telemetry t, String name, int usualChannel, ContinuousTimeSeries<Float> stick) {
         int channel = (int) get("RCMAP_" + name.toUpperCase(Locale.ROOT), usualChannel);
-        ContinuousTimeSeries<Integer> pulses = t.rcChannels.used().get(channel);
+        ContinuousTimeSeries<Float> pulses = t.rcChannels.used().get(channel);
         if (pulses == null) {
             return;
         }
@@ -57,9 +57,9 @@ final class ControlSetup {
         // The throttle has no middle position to return to.
         double middle = stick == t.stickThrottle ? (min + max) / 2 : get(prefix + "TRIM", 1500);
         int sign = get(prefix + "REVERSED", 0) == 1 ? -1 : 1;
-        for (TimedValue<Integer> pulse : pulses.getBuffer()) {
+        for (TimedValue<Float> pulse : pulses.getBuffer()) {
             double way = pulse.value() < middle ? middle - min : max - middle;
-            float position = pulse.value() == 0 ? Float.NaN
+            float position = pulse.value().isNaN() ? Float.NaN
                     : way <= 0 ? 0 : (float) Math.clamp(sign * (pulse.value() - middle) / way, -1, 1);
             t.addExtra(TelemetryCapability.RC_STICKS, stick, pulse.timeUs(), position);
         }

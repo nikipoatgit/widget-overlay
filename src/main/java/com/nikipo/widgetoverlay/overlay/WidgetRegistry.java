@@ -363,9 +363,8 @@ public final class WidgetRegistry {
     private static Object channels(ChannelLog log, String usualName, long timeUs) {
         List<Channel> channels = new ArrayList<>();
         log.used().forEach((number, pulses) -> {
-            double microseconds = pulses.sample(timeUs);
             channels.add(new Channel(number, log.name(number).isEmpty() ? usualName + number : log.name(number),
-                    microseconds > 0 ? microseconds : Double.NaN));
+                    pulses.sample(timeUs)));
         });
         return channels.isEmpty() ? null : new Channels(channels);
     }

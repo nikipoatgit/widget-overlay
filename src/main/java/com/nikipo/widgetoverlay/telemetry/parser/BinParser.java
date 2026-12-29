@@ -69,6 +69,8 @@ public class BinParser implements TelemetryParser {
     private static final int CHANNELS = 16;
     /** CTUN.AsT if the airspeed was measured. */
     private static final int AIRSPEED_SENSOR = 1;
+    /** CTUN.AsT while there is no airspeed, not even an estimated one. */
+    private static final int AIRSPEED_UNKNOWN = 0;
     /** Commands of a mission with a place to fly to: waypoint, loiter, land, takeoff and spline waypoint. */
     private static final Set<Integer> WAYPOINT_COMMANDS = Set.of(16, 17, 18, 19, 21, 22, 82);
 
@@ -83,6 +85,7 @@ public class BinParser implements TelemetryParser {
     private final ContinuousTimeSeries<Float> windSpeed = linear();
     private final ContinuousTimeSeries<Float> windDirection = new ContinuousTimeSeries<>(Interpolation.ANGLE);
 
+    private final ContinuousTimeSeries<Float> gpsAccuracy = linear();
     private final ContinuousTimeSeries<Float> targetDistance = linear();
     private final ContinuousTimeSeries<Float> targetBearing = new ContinuousTimeSeries<>(Interpolation.ANGLE);
     private final FlowAngles flowAngles = new FlowAngles();
@@ -182,6 +185,7 @@ public class BinParser implements TelemetryParser {
         extras.forEach(Runnable::run);
         addFallbacks(telemetry);
         flowAngles.addTo(telemetry);
+        telemetry.addExtra(GPS_ACCURACY, telemetry.gpsAccuracy, gpsAccuracy);
         telemetry.addExtra(WAYPOINT, telemetry.targetDistance, targetDistance);
         telemetry.addExtra(WAYPOINT, telemetry.targetBearing, targetBearing);
         controlSetup.addTo(telemetry);
@@ -298,9 +302,12 @@ public class BinParser implements TelemetryParser {
                 }
                 Float airspeed = asFloat(fields.get("As"));
                 if (airspeed != null) {
-                    airspeedInUse.add(timeUs, airspeed);
                     Integer source = asInt(fields.get("AsT"));
-                    airspeedMeasured &= source != null && source == AIRSPEED_SENSOR;
+                    boolean known = source == null || source != AIRSPEED_UNKNOWN;
+                    airspeedInUse.add(timeUs, known ? airspeed : Float.NaN);
+                    if (known) {
+                        airspeedMeasured &= source != null && source == AIRSPEED_SENSOR;
+                    }
                 }
             }
 
@@ -347,7 +354,8 @@ public class BinParser implements TelemetryParser {
             }
 
             case "XKF5" -> {
-                if (timeUs == null || !isFirstInstance(fields))
+                // Only the filter in use writes this, so its number can change during the flight.
+                if (timeUs == null)
                     break;
                 addExtra(t, HEIGHT_ABOVE_GROUND, t.heightAboveGround, timeUs, asFloat(fields.get("HAGL")));
             }
@@ -383,9 +391,11 @@ public class BinParser implements TelemetryParser {
             }
 
             case "GPA" -> {
-                if (timeUs == null || !isFirstInstance(fields))
-                    break;
-                addExtra(t, GPS_ACCURACY, t.gpsAccuracy, timeUs, asFloat(fields.get("HAcc")));
+                Float accuracy = asFloat(fields.get("HAcc"));
+                if (timeUs != null && accuracy != null && isFirstInstance(fields)) {
+                    // 0 comes from receivers that do not tell it.
+                    gpsAccuracy.add(timeUs, accuracy > 0 ? accuracy : Float.NaN);
+                }
             }
 
             case "PM" -> {
