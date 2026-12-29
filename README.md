@@ -29,6 +29,18 @@ The [guide](https://nikipoatgit.github.io/widget-overlay/docs/use.html) explains
   <a href="test_sample/export-settings.png"><img src="test_sample/export-settings.png" height="200" alt="Export settings"></a>
 </p>
 
+## Widgets
+
+| | |
+|---|---|
+| **Flight** | Roll Pitch, Heading, Ground Speed, Air Speed, Altitude, Relative Altitude, Height Above Ground, Climb Rate, Vertical Speed, G Force, Angle Of Attack, Sideslip |
+| **Place** | Map, Position, Latitude, Longitude, Home, Waypoint |
+| **Battery** | Battery Remaining, Battery Voltage, Battery Current, Battery Power, Battery Used |
+| **Control** | Throttle, RC Sticks, RC Channels, Servo Outputs, Control Surfaces |
+| **Autopilot** | Flight Mode, Armed, Message, Vibration, Autopilot Load, Autopilot Temperature |
+| **GPS and radio** | GPS, Satellites, GPS Accuracy, RSSI |
+| **Wind** | Wind Speed, Wind Direction |
+
 ## Documentation
 
 **[Read the documentation](https://nikipoatgit.github.io/widget-overlay/)**: how to use the app and how the code works.
